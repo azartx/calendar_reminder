@@ -10,7 +10,7 @@ expect fun calendarEventsDatabaseBuilder(): RoomDatabase.Builder<CalendarEventsD
 object CalendarEventsDatabaseHolder {
     val instance by lazy {
         calendarEventsDatabaseBuilder()
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .fallbackToDestructiveMigration(false)
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)

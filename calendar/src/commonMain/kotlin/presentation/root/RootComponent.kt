@@ -1,24 +1,33 @@
 package com.solo4.calendarreminder.calendar.presentation.root
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.decompose.childContext
 import com.arkivanov.decompose.extensions.compose.stack.Children
+import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
+import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import com.arkivanov.essenty.backhandler.BackCallback
 import com.solo4.calendarreminder.calendar.presentation.addevent.AddEventComponent
 import com.solo4.calendarreminder.calendar.presentation.calendar.CalendarComponent
 import com.solo4.calendarreminder.calendar.presentation.daydetails.DayDetailsComponent
 import com.solo4.calendarreminder.calendar.presentation.eventdetails.EventDetailsComponent
+import com.solo4.calendarreminder.calendar.presentation.notes.NotesComponent
 import com.solo4.calendarreminder.calendar.presentation.settings.SettingsComponent
-import com.solo4.core.mvi.decompose.ViewComponent
 import com.solo4.core.mvi.decompose.IRootComponent
+import com.solo4.core.mvi.decompose.ViewComponent
 import org.koin.core.component.KoinComponent
 
 class RootComponent(
@@ -38,6 +47,26 @@ class RootComponent(
             childFactory = ::childFactory,
         )
 
+    private val selectedTab: MutableValue<RootTab> = MutableValue(
+        stateKeeper.consume(key = KEY_SELECTED_TAB, strategy = RootTab.serializer())
+            ?: RootTab.Calendar,
+    )
+
+    private val notesComponent = NotesComponent(childContext(key = "notes"), navigation)
+
+    private val switchToCalendarBackCallback = BackCallback(
+        isEnabled = selectedTab.value == RootTab.Notes,
+    ) {
+        selectTab(RootTab.Calendar)
+    }
+
+    init {
+        stateKeeper.register(key = KEY_SELECTED_TAB, strategy = RootTab.serializer()) {
+            selectedTab.value
+        }
+        backHandler.register(switchToCalendarBackCallback)
+    }
+
     private fun childFactory(
         navTarget: NavTarget,
         componentContext: ComponentContext
@@ -51,23 +80,59 @@ class RootComponent(
         }
     }
 
+    private fun selectTab(tab: RootTab) {
+        selectedTab.value = tab
+        switchToCalendarBackCallback.isEnabled = tab == RootTab.Notes
+    }
+
     @Composable
     fun Content(modifier: Modifier) {
+        val childStack by stack.subscribeAsState()
+        val currentTab by selectedTab.subscribeAsState()
+        val showTabBar = currentTab == RootTab.Notes ||
+            childStack.active.instance is CalendarComponent
+
         MaterialTheme {
-            Children(stack, modifier.fillMaxSize().statusBarsPadding()) {
+            Scaffold(
+                modifier = modifier
+                    .fillMaxSize()
+                    .statusBarsPadding(),
+                contentWindowInsets = WindowInsets(0),
+                bottomBar = {
+                    if (showTabBar) {
+                        RootTabBar(
+                            selectedTab = currentTab,
+                            onTabSelected = ::selectTab,
+                        )
+                    }
+                },
+            ) { innerPadding ->
                 Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    color = MaterialTheme.colorScheme.background,
                 ) {
-                    when (val child = it.instance) {
-                        is CalendarComponent -> child.Content(Modifier.fillMaxSize())
-                        is DayDetailsComponent -> child.Content(Modifier.fillMaxSize())
-                        is EventDetailsComponent -> child.Content(Modifier.fillMaxSize())
-                        is AddEventComponent -> child.Content(Modifier.fillMaxSize())
-                        is SettingsComponent -> child.Content(Modifier.fillMaxSize())
+                    when (currentTab) {
+                        RootTab.Calendar -> {
+                            Children(stack, Modifier.fillMaxSize()) {
+                                when (val child = it.instance) {
+                                    is CalendarComponent -> child.Content(Modifier.fillMaxSize())
+                                    is DayDetailsComponent -> child.Content(Modifier.fillMaxSize())
+                                    is EventDetailsComponent -> child.Content(Modifier.fillMaxSize())
+                                    is AddEventComponent -> child.Content(Modifier.fillMaxSize())
+                                    is SettingsComponent -> child.Content(Modifier.fillMaxSize())
+                                }
+                            }
+                        }
+                        RootTab.Notes -> notesComponent.Content(Modifier.fillMaxSize())
                     }
                 }
             }
         }
+    }
+
+    private companion object {
+        const val KEY_SELECTED_TAB = "selected_tab"
     }
 }

@@ -11,3 +11,24 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         )
     }
 }
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS notes_draft_table (id INTEGER NOT NULL, text TEXT NOT NULL, PRIMARY KEY(id))"
+        )
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS notes_history_table (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                title TEXT NOT NULL,
+                text TEXT NOT NULL,
+                created_at_millis INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+        connection.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_notes_history_table_created_at_millis ON notes_history_table (created_at_millis)"
+        )
+    }
+}

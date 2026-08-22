@@ -8,4 +8,17 @@
     <string name="week_day_sunday">Sun</string>
 
     <string name="screen_calendar_button_add_event_label">Add new event</string>
+
+    <string name="tab_calendar">Calendar</string>
+    <string name="tab_notes">Notes</string>
+
+    <string name="notes_accordion_entries">Записи</string>
+    <string name="notes_accordion_history">История</string>
+    <string name="notes_input_placeholder">Текст записи</string>
+    <string name="notes_autosave_success">Сохранено</string>
+    <string name="notes_add_to_history">В историю</string>
+    <string name="notes_save_to_history_dialog">Сохранить в истории и очистить поле ввода?</string>
+    <string name="notes_dialog_yes">Да</string>
+    <string name="notes_dialog_no">Нет</string>
+    <string name="notes_history_empty">История пуста</string>
 </resources>

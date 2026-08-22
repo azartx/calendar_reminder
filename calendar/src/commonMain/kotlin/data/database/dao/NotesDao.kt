@@ -1,0 +1,30 @@
+package com.solo4.calendarreminder.data.database.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import com.solo4.calendarreminder.data.database.entity.NotesDraftEntity
+import com.solo4.calendarreminder.data.database.entity.NotesHistoryEntity
+
+@Dao
+interface NotesDao {
+
+    @Query("SELECT text FROM notes_draft_table WHERE id = :id")
+    suspend fun getDraftText(id: Int = NotesDraftEntity.DRAFT_ID): String?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDraft(draft: NotesDraftEntity)
+
+    @Query(
+        """
+        SELECT * FROM notes_history_table
+        ORDER BY created_at_millis DESC, id DESC
+        LIMIT :limit OFFSET :offset
+        """
+    )
+    suspend fun getHistoryPage(limit: Int, offset: Int): List<NotesHistoryEntity>
+
+    @Insert
+    suspend fun insertHistory(entity: NotesHistoryEntity): Long
+}

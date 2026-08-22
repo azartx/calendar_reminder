@@ -10,6 +10,7 @@ import org.koin.dsl.module
 val sharedModule = module {
     single { getPlatformCalendar() }
     factory { CalendarEventsDatabaseHolder.instance.eventsDao() }
+    factory { CalendarEventsDatabaseHolder.instance.notesDao() }
     single { CalendarEventMapper() }
     single { getEventsNotificationManager(get(), get()) }
     single {

@@ -3,6 +3,7 @@ package com.solo4.calendarreminder.calendar.presentation.notes.content.mapper
 import com.solo4.calendarreminder.calendar.data.model.NotesHistory
 import com.solo4.calendarreminder.calendar.presentation.notes.content.model.HistoryListItem
 import com.solo4.core.calendar.CalendarWrapper
+import com.solo4.core.calendar.getDateFormatter
 
 class NotesHistoryMapper(
     private val calendar: CalendarWrapper,
@@ -23,6 +24,7 @@ class NotesHistoryMapper(
             items += HistoryListItem.Entry(
                 id = entry.id,
                 title = entry.title,
+                isCompleted = entry.isCompleted,
             )
         }
         return items
@@ -35,7 +37,12 @@ class NotesHistoryMapper(
         return "$year-$month-$day"
     }
 
-    private fun formatDateHeader(millis: Long): String {
+    fun formatDateTime(millis: Long): String {
+        val time = getDateFormatter().formatByPattern(millis, "HH:mm")
+        return "${formatDateHeader(millis)}, $time"
+    }
+
+    fun formatDateHeader(millis: Long): String {
         val day = calendar.dayOfMonthOf(millis)
         val month = calendar.monthOf(millis)
         val year = calendar.yearOf(millis)

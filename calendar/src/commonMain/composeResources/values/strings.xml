@@ -21,4 +21,8 @@
     <string name="notes_dialog_yes">Да</string>
     <string name="notes_dialog_no">Нет</string>
     <string name="notes_history_empty">История пуста</string>
+    <string name="notes_mark_completed">Пометить как завершенную</string>
+    <string name="notes_mark_uncompleted">Снять отметку о завершении</string>
+    <string name="notes_delete_dialog_title">Удалить запись</string>
+    <string name="notes_delete_dialog_description">Удалить запись «%1$s»?</string>
 </resources>

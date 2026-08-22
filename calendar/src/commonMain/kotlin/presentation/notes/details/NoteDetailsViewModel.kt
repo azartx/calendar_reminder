@@ -1,0 +1,100 @@
+package com.solo4.calendarreminder.calendar.presentation.notes.details
+
+import com.solo4.calendarreminder.calendar.data.repository.notes.NotesRepository
+import com.solo4.calendarreminder.calendar.data.repository.notes.historyTitleFrom
+import com.solo4.calendarreminder.calendar.presentation.notes.content.mapper.NotesHistoryMapper
+import com.solo4.calendarreminder.calendar.presentation.notes.details.state.NoteDetailsScreenState
+import com.solo4.core.mvi.decompose.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+class NoteDetailsViewModel(
+    private val historyId: Long,
+    private val notesRepository: NotesRepository,
+    private val historyMapper: NotesHistoryMapper,
+) : ViewModel() {
+
+    private val _screenState = MutableStateFlow(NoteDetailsScreenState())
+    val screenState = _screenState.asStateFlow()
+
+    private var onBackListener = {}
+
+    init {
+        viewModelScope.launch { loadNote() }
+    }
+
+    fun registerOnBackEvent(callback: () -> Unit) {
+        onBackListener = callback
+    }
+
+    fun onEditedTextChanged(value: String) {
+        _screenState.update { it.copy(editedText = value) }
+    }
+
+    fun onEditClicked() {
+        val note = _screenState.value.note ?: return
+        _screenState.update {
+            it.copy(isEditMode = true, editedText = note.text)
+        }
+    }
+
+    fun onEditSaved() {
+        val state = _screenState.value
+        val note = state.note ?: return
+        val newText = state.editedText
+        viewModelScope.launch {
+            val updated = note.copy(
+                title = historyTitleFrom(newText),
+                text = newText,
+            )
+            notesRepository.updateHistory(updated)
+            _screenState.update {
+                it.copy(note = updated, isEditMode = false, editedText = newText)
+            }
+        }
+    }
+
+    fun onCompletedChanged(isCompleted: Boolean) {
+        val note = _screenState.value.note ?: return
+        viewModelScope.launch {
+            notesRepository.setHistoryCompleted(note.id, isCompleted)
+            _screenState.update {
+                it.copy(note = note.copy(isCompleted = isCompleted))
+            }
+        }
+    }
+
+    fun onDeleteClicked() {
+        _screenState.update { it.copy(isDeleteDialogVisible = true) }
+    }
+
+    fun onDeleteDismissed() {
+        _screenState.update { it.copy(isDeleteDialogVisible = false) }
+    }
+
+    fun onDeleteConfirmed() {
+        viewModelScope.launch {
+            notesRepository.deleteHistory(historyId)
+            _screenState.update { it.copy(isDeleteDialogVisible = false) }
+            onBackListener.invoke()
+        }
+    }
+
+    private suspend fun loadNote() {
+        val note = notesRepository.getHistoryById(historyId)
+        if (note == null) {
+            onBackListener.invoke()
+            return
+        }
+        _screenState.update {
+            it.copy(
+                isLoading = false,
+                note = note,
+                formattedDate = historyMapper.formatDateTime(note.createdAtMillis),
+                editedText = note.text,
+            )
+        }
+    }
+}

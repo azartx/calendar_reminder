@@ -36,9 +36,39 @@ class NotesRepository(
                 title = historyTitleFrom(text),
                 text = text,
                 createdAtMillis = createdAtMillis,
+                isCompleted = false,
             )
             val id = notesDao.insertHistory(entity)
             entity.copy(id = id).toModel()
+        }
+    }
+
+    suspend fun getHistoryById(id: Long): NotesHistory? {
+        return withContext(Dispatchers.IO) {
+            notesDao.getHistoryById(id)?.toModel()
+        }
+    }
+
+    suspend fun updateHistory(note: NotesHistory) {
+        withContext(Dispatchers.IO) {
+            notesDao.updateHistory(
+                id = note.id,
+                title = note.title,
+                text = note.text,
+                isCompleted = note.isCompleted,
+            )
+        }
+    }
+
+    suspend fun setHistoryCompleted(id: Long, isCompleted: Boolean) {
+        withContext(Dispatchers.IO) {
+            notesDao.setHistoryCompleted(id, isCompleted)
+        }
+    }
+
+    suspend fun deleteHistory(id: Long) {
+        withContext(Dispatchers.IO) {
+            notesDao.deleteHistory(id)
         }
     }
 
@@ -48,6 +78,7 @@ class NotesRepository(
             title = title,
             text = text,
             createdAtMillis = createdAtMillis,
+            isCompleted = isCompleted,
         )
     }
 }

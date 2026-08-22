@@ -27,4 +27,22 @@ interface NotesDao {
 
     @Insert
     suspend fun insertHistory(entity: NotesHistoryEntity): Long
+
+    @Query("SELECT * FROM notes_history_table WHERE id = :id")
+    suspend fun getHistoryById(id: Long): NotesHistoryEntity?
+
+    @Query(
+        """
+        UPDATE notes_history_table
+        SET title = :title, text = :text, is_completed = :isCompleted
+        WHERE id = :id
+        """
+    )
+    suspend fun updateHistory(id: Long, title: String, text: String, isCompleted: Boolean)
+
+    @Query("UPDATE notes_history_table SET is_completed = :isCompleted WHERE id = :id")
+    suspend fun setHistoryCompleted(id: Long, isCompleted: Boolean)
+
+    @Query("DELETE FROM notes_history_table WHERE id = :id")
+    suspend fun deleteHistory(id: Long)
 }

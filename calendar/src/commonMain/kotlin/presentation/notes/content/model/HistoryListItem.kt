@@ -10,5 +10,6 @@ sealed interface HistoryListItem {
     data class Entry(
         val id: Long,
         val title: String,
+        val isCompleted: Boolean,
     ) : HistoryListItem
 }

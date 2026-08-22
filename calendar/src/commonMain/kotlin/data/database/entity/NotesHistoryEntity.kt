@@ -23,4 +23,7 @@ data class NotesHistoryEntity(
 
     @ColumnInfo(name = "created_at_millis")
     val createdAtMillis: Long,
+
+    @ColumnInfo(name = "is_completed", defaultValue = "0")
+    val isCompleted: Boolean = false,
 )

@@ -5,4 +5,5 @@ data class NotesHistory(
     val title: String,
     val text: String,
     val createdAtMillis: Long,
+    val isCompleted: Boolean,
 )

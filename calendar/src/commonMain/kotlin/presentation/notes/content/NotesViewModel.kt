@@ -134,6 +134,42 @@ class NotesViewModel(
         }
     }
 
+    fun refreshHistory() {
+        if (historyLoadJob?.isActive == true) return
+        historyLoadJob = viewModelScope.launch {
+            val keepCount = historyEntries.size.coerceAtLeast(HISTORY_PAGE_SIZE)
+            _screenState.update { it.copy(isHistoryLoading = true) }
+            val page = notesRepository.getHistoryPage(
+                limit = keepCount,
+                offset = 0,
+            )
+            historyEntries.clear()
+            historyEntries += page
+            historyOffset = page.size
+            _screenState.update {
+                it.copy(
+                    isHistoryLoading = false,
+                    canLoadMoreHistory = page.size >= keepCount,
+                    historyItems = historyMapper.toListItems(historyEntries),
+                )
+            }
+        }
+    }
+
+    fun setHistoryCompleted(id: Long, isCompleted: Boolean) {
+        viewModelScope.launch {
+            historyLoadJob?.join()
+            notesRepository.setHistoryCompleted(id, isCompleted)
+            val index = historyEntries.indexOfFirst { it.id == id }
+            if (index >= 0) {
+                historyEntries[index] = historyEntries[index].copy(isCompleted = isCompleted)
+                _screenState.update {
+                    it.copy(historyItems = historyMapper.toListItems(historyEntries))
+                }
+            }
+        }
+    }
+
     private fun scheduleAutosave() {
         autosaveJob?.cancel()
         hideSavedJob?.cancel()

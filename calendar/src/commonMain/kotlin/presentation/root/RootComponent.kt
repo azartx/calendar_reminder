@@ -25,6 +25,7 @@ import com.solo4.calendarreminder.calendar.presentation.calendar.CalendarCompone
 import com.solo4.calendarreminder.calendar.presentation.daydetails.DayDetailsComponent
 import com.solo4.calendarreminder.calendar.presentation.eventdetails.EventDetailsComponent
 import com.solo4.calendarreminder.calendar.presentation.notes.NotesComponent
+import com.solo4.calendarreminder.calendar.presentation.notes.NotesNavTarget
 import com.solo4.calendarreminder.calendar.presentation.settings.SettingsComponent
 import com.solo4.core.mvi.decompose.IRootComponent
 import com.solo4.core.mvi.decompose.ViewComponent
@@ -52,10 +53,10 @@ class RootComponent(
             ?: RootTab.Calendar,
     )
 
-    private val notesComponent = NotesComponent(childContext(key = "notes"), navigation)
+    private val notesComponent = NotesComponent(childContext(key = "notes"))
 
     private val switchToCalendarBackCallback = BackCallback(
-        isEnabled = selectedTab.value == RootTab.Notes,
+        isEnabled = isNotesListSelected(),
     ) {
         selectTab(RootTab.Calendar)
     }
@@ -65,6 +66,7 @@ class RootComponent(
             selectedTab.value
         }
         backHandler.register(switchToCalendarBackCallback)
+        notesComponent.stack.subscribe { updateSwitchToCalendarBackCallback() }
     }
 
     private fun childFactory(
@@ -82,14 +84,25 @@ class RootComponent(
 
     private fun selectTab(tab: RootTab) {
         selectedTab.value = tab
-        switchToCalendarBackCallback.isEnabled = tab == RootTab.Notes
+        updateSwitchToCalendarBackCallback()
+    }
+
+    private fun isNotesListSelected(): Boolean {
+        return selectedTab.value == RootTab.Notes &&
+            notesComponent.stack.value.active.configuration is NotesNavTarget.List
+    }
+
+    private fun updateSwitchToCalendarBackCallback() {
+        switchToCalendarBackCallback.isEnabled = isNotesListSelected()
     }
 
     @Composable
     fun Content(modifier: Modifier) {
         val childStack by stack.subscribeAsState()
         val currentTab by selectedTab.subscribeAsState()
-        val showTabBar = currentTab == RootTab.Notes ||
+        val notesStack by notesComponent.stack.subscribeAsState()
+        val showTabBar = (currentTab == RootTab.Notes &&
+            notesStack.active.configuration is NotesNavTarget.List) ||
             childStack.active.instance is CalendarComponent
 
         MaterialTheme {

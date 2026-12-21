@@ -18,7 +18,8 @@ class RestoreRemindersUseCase(
         val reminders = eventsDao.getAllEvents()
             .map(mapper::mapToCalendarEvent)
             .filter { event ->
-                event.scheduleBeforeMillis > 0L &&
+                event.scheduleBeforeMillis >= 0L &&
+                    event.eventTimeMillis > 0L &&
                     now < event.eventTimeMillis - event.scheduleBeforeMillis
             }
             .map { event ->

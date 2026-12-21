@@ -2,9 +2,10 @@ package com.solo4.calendarreminder.calendar.presentation.root
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -17,9 +18,11 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
+import com.arkivanov.decompose.router.stack.push
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.backhandler.BackCallback
+import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.solo4.calendarreminder.calendar.presentation.addevent.AddEventComponent
 import com.solo4.calendarreminder.calendar.presentation.calendar.CalendarComponent
 import com.solo4.calendarreminder.calendar.presentation.daydetails.DayDetailsComponent
@@ -27,9 +30,19 @@ import com.solo4.calendarreminder.calendar.presentation.eventdetails.EventDetail
 import com.solo4.calendarreminder.calendar.presentation.notes.NotesComponent
 import com.solo4.calendarreminder.calendar.presentation.notes.NotesNavTarget
 import com.solo4.calendarreminder.calendar.presentation.settings.SettingsComponent
+import com.solo4.calendarreminder.calendar.theme.CalendarReminderTheme
+import com.solo4.calendarreminder.data.database.dao.EventsDao
+import com.solo4.calendarreminder.data.mapper.CalendarEventMapper
 import com.solo4.core.mvi.decompose.IRootComponent
 import com.solo4.core.mvi.decompose.ViewComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 
 class RootComponent(
     componentContext: ComponentContext,
@@ -38,6 +51,11 @@ class RootComponent(
     KoinComponent {
 
     private val navigation = StackNavigation<NavTarget>()
+
+    private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+
+    private val eventsDao: EventsDao = get()
+    private val eventMapper: CalendarEventMapper = get()
 
     override val stack: Value<ChildStack<*, ViewComponent<NavTarget>>> =
         childStack(
@@ -67,6 +85,25 @@ class RootComponent(
         }
         backHandler.register(switchToCalendarBackCallback)
         notesComponent.stack.subscribe { updateSwitchToCalendarBackCallback() }
+        lifecycle.doOnDestroy {
+            backHandler.unregister(switchToCalendarBackCallback)
+            scope.cancel()
+        }
+    }
+
+    /**
+     * Opens event details by id, e.g. after a tap on a reminder notification.
+     */
+    @OptIn(com.arkivanov.decompose.DelicateDecomposeApi::class)
+    fun openEvent(eventId: Int) {
+        if (eventId <= 0) return
+        scope.launch {
+            val event = withContext(Dispatchers.IO) {
+                eventsDao.getEventById(eventId)?.let(eventMapper::mapToCalendarEvent)
+            } ?: return@launch
+            selectTab(RootTab.Calendar)
+            navigation.push(NavTarget.EventDetailsScreen(event))
+        }
     }
 
     private fun childFactory(
@@ -77,7 +114,12 @@ class RootComponent(
             is NavTarget.CalendarScreen -> CalendarComponent(componentContext, navigation)
             is NavTarget.DayDetailsScreen -> DayDetailsComponent(componentContext, navigation, navTarget.dayId)
             is NavTarget.EventDetailsScreen -> EventDetailsComponent(componentContext, navigation, navTarget.event)
-            is NavTarget.AddEventScreen -> AddEventComponent(componentContext, navigation, navTarget.concreteDay)
+            is NavTarget.AddEventScreen -> AddEventComponent(
+                componentContext,
+                navigation,
+                navTarget.concreteDay,
+                navTarget.event,
+            )
             is NavTarget.SettingsScreen -> SettingsComponent(componentContext, navigation)
         }
     }
@@ -103,11 +145,16 @@ class RootComponent(
         val notesStack by notesComponent.stack.subscribeAsState()
         val showTabBar = (currentTab == RootTab.Notes &&
             notesStack.active.configuration is NotesNavTarget.List) ||
-            childStack.active.instance is CalendarComponent
+            (currentTab == RootTab.Calendar &&
+                childStack.active.instance is CalendarComponent)
 
-        MaterialTheme {
-            Scaffold(
-                modifier = modifier
+        CalendarReminderTheme {
+            Surface(
+                modifier = modifier.fillMaxSize(),
+                color = androidx.compose.material3.MaterialTheme.colorScheme.background,
+            ) {
+                Scaffold(
+                modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding(),
                 contentWindowInsets = WindowInsets(0),
@@ -123,8 +170,12 @@ class RootComponent(
                 Surface(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding),
-                    color = MaterialTheme.colorScheme.background,
+                        .padding(innerPadding)
+                        .then(
+                            if (showTabBar) Modifier else Modifier.navigationBarsPadding()
+                        )
+                        .imePadding(),
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.background,
                 ) {
                     when (currentTab) {
                         RootTab.Calendar -> {
@@ -141,6 +192,7 @@ class RootComponent(
                         RootTab.Notes -> notesComponent.Content(Modifier.fillMaxSize())
                     }
                 }
+            }
             }
         }
     }

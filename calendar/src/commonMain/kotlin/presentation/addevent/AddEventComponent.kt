@@ -14,6 +14,7 @@ import com.solo4.calendarreminder.calendar.presentation.addevent.content.AddEven
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.AddEventViewModel
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.model.AddEventDayParam
 import com.solo4.calendarreminder.calendar.presentation.root.NavTarget
+import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.mvi.componentScope
 import com.solo4.core.mvi.decompose.DefaultLifecycleListener
 import com.solo4.core.mvi.decompose.LifecycleListener
@@ -26,7 +27,8 @@ import org.koin.core.scope.Scope
 class AddEventComponent(
     override val componentContext: ComponentContext,
     override val navigation: StackNavigation<NavTarget>,
-    private val concreteDay: Long?
+    private val concreteDay: Long?,
+    private val editingEvent: CalendarEvent? = null,
 ) : ViewComponent<NavTarget>,
     ComponentContext by componentContext,
     LifecycleListener by DefaultLifecycleListener(componentContext.lifecycle) {
@@ -34,7 +36,7 @@ class AddEventComponent(
     override val scope: Scope by componentScope()
 
     private val viewModel = viewModel<AddEventViewModel, AddEventComponent> {
-        parametersOf(AddEventDayParam(concreteDay))
+        parametersOf(AddEventDayParam(concreteDay, editingEvent))
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
@@ -54,8 +56,11 @@ class AddEventComponent(
             datePickerState = datePickerState,
             timePickerState = timePickerState,
             scheduleBeforeMillis = remember { viewModel.scheduleBeforeMillis },
-            onDismissDatePickerClick = viewModel::onDismissDatePickerClicked,
-            onDismissTimePickerClick = viewModel::onTimePickerDismissed,
+            isEditMode = viewModel.isEditMode,
+            onDatePickerConfirmClick = viewModel::onDatePickerConfirmed,
+            onDatePickerDismissClick = viewModel::onDatePickerCancelled,
+            onTimePickerConfirmClick = viewModel::onTimePickerConfirmed,
+            onTimePickerDismissClick = viewModel::onTimePickerCancelled,
             onSchedulingFilterChipClicked = viewModel::onSchedulingFilterChipClicked,
             onTitleTextFieldChanged = viewModel::onTitleTextFieldChanged,
             onDescriptionTextFieldChanged = viewModel::onDescriptionTextFieldChanged,

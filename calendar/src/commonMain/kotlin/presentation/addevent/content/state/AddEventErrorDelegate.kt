@@ -12,7 +12,8 @@ class AddEventErrorDelegate : ErrorDelegate<AddEventScreenState, AddEventErrorSt
 
     override suspend fun isScreenStateValid(state: AddEventScreenState): Boolean {
         val isTitleValid = state.title.isNotBlank()
-        val isDescriptionValid = state.description.isNotBlank()
+        // Description is optional: a short reminder may only have a title.
+        val isDescriptionValid = true
         val isValid = isTitleValid && isDescriptionValid
         _errorState.emit(
             AddEventErrorState(

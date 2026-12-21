@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +23,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import appcalendar.model.AppCalendarItemModel
 import appcalendar.model.AppCalendarModel
@@ -36,18 +38,22 @@ fun AppCalendar(
     onHorizontalSwipe: (HorizontalSwipeDirection) -> Unit,
     onItemClick: (AppCalendarItemModel) -> Unit
 ) {
-
-    var draggingPosition by remember { mutableFloatStateOf(0f) }
+    var dragAmount by remember { mutableFloatStateOf(0f) }
     Column(
-        modifier = modifier.pointerInput("") {
+        modifier = modifier.pointerInput(Unit) {
             this.detectHorizontalDragGestures(
+                onDragStart = { dragAmount = 0f },
                 onDragEnd = {
-                    onHorizontalSwipe.invoke(
-                        if (draggingPosition > 0) HorizontalSwipeDirection.RIGHT else HorizontalSwipeDirection.LEFT
-                    )
+                    if (dragAmount != 0f) {
+                        onHorizontalSwipe.invoke(
+                            if (dragAmount > 0) HorizontalSwipeDirection.RIGHT
+                            else HorizontalSwipeDirection.LEFT
+                        )
+                    }
+                    dragAmount = 0f
                 },
-                onHorizontalDrag = { _, dragAmount ->
-                    draggingPosition = dragAmount
+                onHorizontalDrag = { _, amount ->
+                    dragAmount += amount
                 }
             )
         }
@@ -59,36 +65,66 @@ fun AppCalendar(
         model.rows.forEach { rowData ->
             Row(modifier = Modifier.fillMaxWidth()) {
                 rowData.rowItems.forEach { rowItem ->
-                    Box(
-                        modifier = Modifier.defaultMinSize(48.dp).weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        val isItemSelected = rowItem.year == model.yearNow &&
-                            rowItem.month == model.monthNow &&
-                            rowItem.day == model.dayNow
-                        Canvas(
-                            modifier = Modifier
-                                .padding(4.dp)
-                                .size(48.dp)
-                                .clickable(onClick = { onItemClick.invoke(rowItem) })
-                        ) {
-                            drawRoundRect(
-                                color = if (isItemSelected)
-                                    Color.Black.copy(alpha = 0.3f) else Color.Black.copy(alpha = 0.1f),
-                                cornerRadius = CornerRadius(30f, 30f)
-                            )
-                        }
-                        if (rowItem.hasEvents) {
-                            Notifier(modifier = Modifier.padding(top = 3.dp, end = 3.dp).align(Alignment.TopEnd))
-                        }
-                        Text(
-                            modifier = Modifier.align(Alignment.Center),
-                            maxLines = 1,
-                            text = rowItem.day.toString()
-                        )
-                    }
+                    CalendarDayCell(
+                        rowItem = rowItem,
+                        model = model,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onItemClick.invoke(rowItem) },
+                    )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CalendarDayCell(
+    rowItem: AppCalendarItemModel,
+    model: AppCalendarModel,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val isToday = rowItem.year == model.yearNow &&
+        rowItem.month == model.monthNow &&
+        rowItem.day == model.dayNow
+    val isCurrentMonth = rowItem.year == model.year && rowItem.month == model.month
+
+    Box(
+        modifier = modifier.defaultMinSize(48.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(
+            modifier = Modifier
+                .padding(4.dp)
+                .size(44.dp)
+                .clickable(onClick = onClick)
+        ) {
+            if (isToday) {
+                drawRoundRect(
+                    color = colorScheme.primaryContainer,
+                    cornerRadius = CornerRadius(size.width / 2f, size.height / 2f)
+                )
+            }
+        }
+        Text(
+            modifier = Modifier.align(Alignment.Center),
+            maxLines = 1,
+            text = rowItem.day.toString(),
+            textAlign = TextAlign.Center,
+            color = when {
+                isToday -> colorScheme.onPrimaryContainer
+                isCurrentMonth -> colorScheme.onSurface
+                else -> colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+            },
+            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+        )
+        if (rowItem.hasEvents) {
+            Notifier(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 2.dp)
+            )
         }
     }
 }
@@ -103,7 +139,9 @@ private fun WeekDaysRow(modifier: Modifier, weekDayNames: WeekDayNames) {
             ) {
                 Text(
                     text = dayName,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
         }

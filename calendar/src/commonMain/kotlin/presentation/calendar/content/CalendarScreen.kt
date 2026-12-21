@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,6 +29,9 @@ import com.solo4.calendarreminder.calendar.appcalendar.model.WeekDayNames
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.model.HorizontalSwipeDirection
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.screen_calendar_button_add_event_label
+import com.solo4.calendarreminder.shared.calendar.generated.resources.screen_calendar_next_month_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.screen_calendar_previous_month_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.screen_calendar_settings_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.week_day_friday
 import com.solo4.calendarreminder.shared.calendar.generated.resources.week_day_monday
 import com.solo4.calendarreminder.shared.calendar.generated.resources.week_day_saturday
@@ -49,7 +53,7 @@ fun CalendarScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 10.dp)
+            .padding(horizontal = 16.dp)
     ) {
         Column(
             modifier = Modifier
@@ -64,7 +68,7 @@ fun CalendarScreen(
                 IconButton(onClick = onSettingsClick) {
                     Icon(
                         imageVector = Icons.Filled.Settings,
-                        contentDescription = "Settings",
+                        contentDescription = stringResource(Res.string.screen_calendar_settings_content_desc),
                     )
                 }
             }
@@ -81,13 +85,14 @@ fun CalendarScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                        contentDescription = "Previous month",
+                        contentDescription = stringResource(Res.string.screen_calendar_previous_month_content_desc),
                     )
                 }
                 Text(
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     text = calendarState.modelFormattedDate,
+                    style = MaterialTheme.typography.titleLarge,
                 )
                 IconButton(
                     onClick = {
@@ -96,7 +101,7 @@ fun CalendarScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = "Next month",
+                        contentDescription = stringResource(Res.string.screen_calendar_next_month_content_desc),
                     )
                 }
             }
@@ -113,9 +118,9 @@ fun CalendarScreen(
 
         Button(
             modifier = Modifier
-                .padding(bottom = 10.dp)
+                .padding(bottom = 16.dp)
                 .fillMaxWidth(),
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(12.dp),
             onClick = onAddEventClick
         ) {
             Text(text = stringResource(Res.string.screen_calendar_button_add_event_label))
@@ -133,7 +138,7 @@ fun rememberWeekDays(): WeekDayNames {
     val saturday = stringResource(Res.string.week_day_saturday)
     val sunday = stringResource(Res.string.week_day_sunday)
 
-    return remember(monday) {
+    return remember(monday, tuesday, wednesday, thursday, friday, saturday, sunday) {
         WeekDayNames(monday, tuesday, wednesday, thursday, friday, saturday, sunday)
     }
 }

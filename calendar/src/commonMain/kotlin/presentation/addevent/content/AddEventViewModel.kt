@@ -9,17 +9,19 @@ import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.A
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenState
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenStateDelegate
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.DATE_PATTERN
-import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.addTimezoneOffset
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.formatDateIdToDayMillis
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.getFormattedDateId
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.removeTimezoneOffset
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
 import com.solo4.calendarreminder.calendar.utils.getDefaultLocale
-import com.solo4.core.mvi.screenstate.ScreenStateDelegate
 import com.solo4.core.calendar.CalendarWrapper
+import com.solo4.core.calendar.getDateFormatter
 import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.calendar.model.Millis
+import com.solo4.core.mvi.screenstate.ScreenStateDelegate
 import com.solo4.core.mvi.decompose.ViewModel
+import com.solo4.core.permissions.Notifications
+import com.solo4.core.permissions.PermissionHandlerProvider
 import com.solo4.domain.eventmanager.EventsNotificationManager
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -28,35 +30,55 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+data class InitialSelection(
+    val dayStartMillis: Long,
+    val hour: Int,
+    val minute: Int,
+    val formattedDate: String,
+    val isTimeEnabled: Boolean = true,
+    val isNotificationEnabled: Boolean = false,
+    val scheduleBefore: Millis = Millis.MINUTES_15,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 class AddEventViewModel(
     private val addEventRepository: AddEventRepository,
     private val calendar: CalendarWrapper,
     private val eventsNotificationManager: EventsNotificationManager,
-    private val concreteDay: Long?
+    private val concreteDay: Long?,
+    private val editingEvent: CalendarEvent? = null,
+    private val initialSelection: InitialSelection = computeInitialSelection(calendar, concreteDay, editingEvent),
 ) : ViewModel(),
     ScreenStateDelegate<AddEventScreenState, AddEventErrorState, AddEventScreenEvent> by AddEventScreenStateDelegate(
-        initialSelectedDate = if (concreteDay == null)
-            calendar.millisNow.toDateByPattern() else calendar.addTimezoneOffset(
-            calendar.formatDateIdToDayMillis(concreteDay)
-        ).toDateByPattern()
+        initialSelectedDate = initialSelection.formattedDate,
+        initialTitle = editingEvent?.title.orEmpty(),
+        initialDescription = editingEvent?.description.orEmpty(),
+        initialTimeEnabled = initialSelection.isTimeEnabled,
+        initialNotificationEnabled = initialSelection.isNotificationEnabled,
+        initialScheduleBefore = initialSelection.scheduleBefore,
     ) {
 
+    val isEditMode: Boolean = editingEvent != null
+
     val scheduleBeforeMillis = Millis.entries
-        .filter { it != Millis.NONE && it.toMinutes() > 0L }
+        .filter { it != Millis.NONE }
         .sortedBy { it.millis }
+
+    private var confirmedDayStartMillis: Long = initialSelection.dayStartMillis
+    private var confirmedHour: Int = initialSelection.hour
+    private var confirmedMinute: Int = initialSelection.minute
 
     private val _datePickerState = MutableStateFlow(
         DatePickerState(
             getDefaultLocale(),
-            initialSelectedDateMillis = concreteDay
-                ?.let { calendar.addTimezoneOffset(calendar.formatDateIdToDayMillis(it)) }
-                ?: calendar.addTimezoneOffset(calendar.millisNow)
+            initialSelectedDateMillis = calendar.toDatePickerMillis(initialSelection.dayStartMillis)
         )
     )
     val datePickerState = _datePickerState.asStateFlow()
 
-    private val _timePickerState = MutableStateFlow(TimePickerState(0, 0, true))
+    private val _timePickerState = MutableStateFlow(
+        TimePickerState(initialSelection.hour, initialSelection.minute, true)
+    )
     val timePickerState = _timePickerState.asStateFlow()
 
     private val _navigationState = MutableSharedFlow<Unit>(
@@ -79,29 +101,47 @@ class AddEventViewModel(
 
     fun onDatePickerButtonPressed() {
         viewModelScope.launch {
+            handleEvent(AddEventScreenEvent.OnDatePickerButtonPressed(showOnlyTimePicker = false))
+        }
+    }
+
+    fun onDatePickerConfirmed() {
+        viewModelScope.launch {
+            confirmedDayStartMillis = getDateFromPicker()
+            val isTimeEnabled = screenState.value.isTimeEnabled
             handleEvent(
-                AddEventScreenEvent.OnDatePickerButtonPressed(showOnlyTimePicker = concreteDay != null)
+                AddEventScreenEvent.OnDatePickerConfirmed(
+                    selectedDate = formattedSelectedDate(isTimeEnabled),
+                    showTimePicker = isTimeEnabled,
+                )
             )
         }
     }
 
-    fun onDismissDatePickerClicked() {
+    fun onDatePickerCancelled() {
         viewModelScope.launch {
-            if (!screenState.value.isTimeEnabled) {
-                handleEvent(AddEventScreenEvent.OnDateOnlySelected(formattedSelectedDate(isTimeEnabled = false)))
-            } else {
-                handleEvent(AddEventScreenEvent.OnDismissDatePickerClicked)
-            }
+            _datePickerState.value.selectedDateMillis =
+                calendar.toDatePickerMillis(confirmedDayStartMillis)
+            handleEvent(AddEventScreenEvent.OnPickersDismissed)
         }
     }
 
-    fun onTimePickerDismissed() {
+    fun onTimePickerConfirmed() {
         viewModelScope.launch {
+            confirmedHour = _timePickerState.value.hour
+            confirmedMinute = _timePickerState.value.minute
             handleEvent(
                 AddEventScreenEvent.OnTimePickerDismissed(
                     selectedDate = formattedSelectedDate(isTimeEnabled = true)
                 )
             )
+        }
+    }
+
+    fun onTimePickerCancelled() {
+        viewModelScope.launch {
+            _timePickerState.value = TimePickerState(confirmedHour, confirmedMinute, true)
+            handleEvent(AddEventScreenEvent.OnPickersDismissed)
         }
     }
 
@@ -118,6 +158,13 @@ class AddEventViewModel(
 
     fun onNotificationEnabledChanged(isEnabled: Boolean) {
         viewModelScope.launch {
+            if (isEnabled) {
+                val permissionHandler = PermissionHandlerProvider.handler
+                if (permissionHandler != null && !permissionHandler.hasPermission(Notifications)) {
+                    val granted = permissionHandler.askPermission(Notifications)
+                    if (!granted) return@launch
+                }
+            }
             if (isEnabled && !screenState.value.isTimeEnabled) {
                 handleEvent(
                     AddEventScreenEvent.OnTimeEnabledChanged(
@@ -138,13 +185,12 @@ class AddEventViewModel(
 
     fun onSubmitButtonClicked() {
         viewModelScope.launch {
-            val eventDate = getDateFromPicker()
             val data = screenState.value
-
             if (!errorDelegate.isScreenStateValid(data)) return@launch
 
+            val eventDate = getDateFromPicker()
             val eventTimeMillis = if (data.isTimeEnabled) {
-                eventDate + timePickerState.value.millis
+                eventDate + _timePickerState.value.millis
             } else {
                 0L
             }
@@ -155,11 +201,8 @@ class AddEventViewModel(
                 Millis.NONE.millis
             }
             val event = CalendarEvent(
-                dayMillis = getFormattedDateId(
-                    day = calendar.dayOfMonthOf(eventDate),
-                    month = calendar.monthOf(eventDate),
-                    year = calendar.yearOf(eventDate)
-                ),
+                eventId = editingEvent?.eventId ?: 0,
+                dayMillis = calendar.formattedDayIdOf(eventDate),
                 title = data.title,
                 description = data.description,
                 eventTimeMillis = eventTimeMillis,
@@ -168,14 +211,14 @@ class AddEventViewModel(
             runCatching {
                 val eventId = addEventRepository.saveEvent(event)
                 val savedEvent = event.copy(eventId = eventId)
-                if (shouldNotify) {
-                    eventsNotificationManager.scheduleEvent(
-                        savedEvent,
-                        scheduleBeforeMillis
-                    )
-                }
+                eventsNotificationManager.rescheduleEvent(
+                    savedEvent,
+                    scheduleBeforeMillis
+                )
             }.onSuccess {
                 _navigationState.emit(Unit)
+            }.onFailure {
+                handleEvent(AddEventScreenEvent.OnSaveFailed)
             }
         }
     }
@@ -183,22 +226,89 @@ class AddEventViewModel(
     private fun formattedSelectedDate(isTimeEnabled: Boolean): String {
         val eventDate = getDateFromPicker()
         return if (isTimeEnabled) {
-            (eventDate + timePickerState.value.millis).toDateByPattern()
+            (eventDate + _timePickerState.value.millis).toDateByPattern()
         } else {
             eventDate.toDateByPattern(DATE_PATTERN)
         }
     }
 
     private fun getDateFromPicker(): Long {
-        return datePickerState.value.selectedDateMillis?.let(calendar::removeTimezoneOffset) ?: 0
+        return _datePickerState.value.selectedDateMillis
+            ?.let(calendar::removeTimezoneOffset)
+            ?: confirmedDayStartMillis
     }
+
+    private fun CalendarWrapper.formattedDayIdOf(dayStartMillis: Long): Long {
+        return getFormattedDateId(
+            day = dayOfMonthOf(dayStartMillis),
+            month = monthOf(dayStartMillis),
+            year = yearOf(dayStartMillis),
+        )
+    }
+}
+
+private fun computeInitialSelection(
+    calendar: CalendarWrapper,
+    concreteDay: Long?,
+    editingEvent: CalendarEvent?,
+): InitialSelection {
+    val now = calendar.millisNow
+    val formatter = getDateFormatter()
+
+    if (editingEvent != null) {
+        val dayStart = calendar.formatDateIdToDayMillis(editingEvent.dayMillis)
+        val hasTime = editingEvent.eventTimeMillis > 0L
+        val timeSource = if (hasTime) editingEvent.eventTimeMillis else now
+        val hour = formatter.formatByPattern(timeSource, "HH").toIntOrNull() ?: 0
+        val minute = formatter.formatByPattern(timeSource, "mm").toIntOrNull() ?: 0
+        val scheduleBefore = if (hasTime && editingEvent.scheduleBeforeMillis >= 0L) {
+            Millis.entries.firstOrNull { it != Millis.NONE && it.millis == editingEvent.scheduleBeforeMillis }
+                ?: Millis.AT_TIME
+        } else {
+            Millis.MINUTES_15
+        }
+        return InitialSelection(
+            dayStartMillis = dayStart,
+            hour = hour,
+            minute = minute,
+            formattedDate = if (hasTime) {
+                editingEvent.eventTimeMillis.toDateByPattern()
+            } else {
+                dayStart.toDateByPattern(DATE_PATTERN)
+            },
+            isTimeEnabled = hasTime,
+            isNotificationEnabled = hasTime && editingEvent.scheduleBeforeMillis >= 0L,
+            scheduleBefore = scheduleBefore,
+        )
+    }
+
+    val hour = formatter.formatByPattern(now, "HH").toIntOrNull() ?: 0
+    val minute = formatter.formatByPattern(now, "mm").toIntOrNull() ?: 0
+    val roundedTotalMinutes = minOf(((hour * 60 + minute + 4) / 5) * 5, 23 * 60 + 55)
+    val roundedHour = roundedTotalMinutes / 60
+    val roundedMinute = roundedTotalMinutes % 60
+
+    val dayStart = concreteDay?.let { calendar.formatDateIdToDayMillis(it) }
+        ?: calendar.millisOf(
+            year = calendar.yearOf(now),
+            month = calendar.monthOf(now),
+            day = calendar.dayOfMonthOf(now),
+        )
+    val millis = dayStart +
+        roundedHour * Millis.HOUR_1.millis +
+        roundedMinute * (Millis.HOUR_1.millis / 60)
+    return InitialSelection(
+        dayStartMillis = dayStart,
+        hour = roundedHour,
+        minute = roundedMinute,
+        formattedDate = millis.toDateByPattern(),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 private val TimePickerState.millis: Long
     get() {
         val hourMillis = hour * Millis.HOUR_1.millis
-        val minutesMillis = minute * Millis.MINUTES_1.millis
-
+        val minutesMillis = minute * (Millis.HOUR_1.millis / 60)
         return hourMillis + minutesMillis
     }

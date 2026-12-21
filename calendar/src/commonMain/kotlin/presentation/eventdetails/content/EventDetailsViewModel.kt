@@ -15,15 +15,22 @@ class EventDetailsViewModel(
     private val eventsNotificationManager: EventsNotificationManager,
 ) : ViewModel() {
 
-    // TODO implement errors after save the changed event
     private val _calendarEventState = MutableStateFlow(baseEvent)
     val calendarEventState: StateFlow<CalendarEvent> = _calendarEventState.asStateFlow()
 
     private var onBackListener = {}
 
-    // TODO change to mvi
     fun registerOnBackEvent(callback: () -> Unit) {
         onBackListener = callback
+    }
+
+    fun reloadEvent() {
+        if (baseEvent.eventId <= 0) return
+        viewModelScope.launch {
+            eventDetailsRepository.getEventById(baseEvent.eventId)?.let { event ->
+                _calendarEventState.value = event
+            }
+        }
     }
 
     fun removeEvent() {
@@ -32,20 +39,6 @@ class EventDetailsViewModel(
             eventDetailsRepository.removeEvent(baseEvent.eventId)
             onBackListener.invoke()
             onBackListener = {}
-        }
-    }
-
-    fun updateEvent(calendarEvent: CalendarEvent) {
-        _calendarEventState.tryEmit(calendarEvent)
-    }
-
-    fun saveEventChanges(calendarEvent: CalendarEvent) {
-        viewModelScope.launch {
-            eventDetailsRepository.saveEvent(calendarEvent)
-            eventsNotificationManager.rescheduleEvent(
-                calendarEvent,
-                calendarEvent.scheduleBeforeMillis
-            )
         }
     }
 }

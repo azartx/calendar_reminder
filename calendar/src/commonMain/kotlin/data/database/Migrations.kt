@@ -40,3 +40,15 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         )
     }
 }
+
+/**
+ * Reminder semantics changed: -1 now means "no reminder", 0 means "at event time".
+ * Existing rows with 0 had no reminder, so migrate them to -1.
+ */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "UPDATE events_table SET schedule_before_millis = -1 WHERE schedule_before_millis = 0"
+        )
+    }
+}

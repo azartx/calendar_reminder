@@ -4,25 +4,66 @@
     <string name="week_day_wednesday">Wed</string>
     <string name="week_day_thursday">Thu</string>
     <string name="week_day_friday">Fri</string>
-    <string name="week_day_saturday">Sat </string>
+    <string name="week_day_saturday">Sat</string>
     <string name="week_day_sunday">Sun</string>
 
     <string name="screen_calendar_button_add_event_label">Add new event</string>
+    <string name="screen_calendar_settings_content_desc">Settings</string>
+    <string name="screen_calendar_previous_month_content_desc">Previous month</string>
+    <string name="screen_calendar_next_month_content_desc">Next month</string>
 
     <string name="tab_calendar">Calendar</string>
     <string name="tab_notes">Notes</string>
 
-    <string name="notes_accordion_entries">Записи</string>
-    <string name="notes_accordion_history">История</string>
-    <string name="notes_input_placeholder">Текст записи</string>
-    <string name="notes_autosave_success">Сохранено</string>
-    <string name="notes_add_to_history">В историю</string>
-    <string name="notes_save_to_history_dialog">Сохранить в истории и очистить поле ввода?</string>
-    <string name="notes_dialog_yes">Да</string>
-    <string name="notes_dialog_no">Нет</string>
-    <string name="notes_history_empty">История пуста</string>
-    <string name="notes_mark_completed">Пометить как завершенную</string>
-    <string name="notes_mark_uncompleted">Снять отметку о завершении</string>
-    <string name="notes_delete_dialog_title">Удалить запись</string>
-    <string name="notes_delete_dialog_description">Удалить запись «%1$s»?</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+
+    <string name="day_details_remove_dialog_title">Remove the event</string>
+    <string name="day_details_remove_dialog_description">Are you sure you want to remove the event?</string>
+    <string name="day_details_no_events">No events on this day</string>
+    <string name="day_details_all_day">All day</string>
+    <string name="day_details_reminder">Reminder</string>
+    <string name="day_details_remove_event_content_desc">Remove event</string>
+
+    <string name="add_event_title">Create new event</string>
+    <string name="edit_event_title">Edit event</string>
+    <string name="add_event_title_placeholder">Title</string>
+    <string name="add_event_description_placeholder">Description</string>
+    <string name="add_event_preview_markdown_content_desc">Preview markdown</string>
+    <string name="add_event_show_source_content_desc">Show markdown source</string>
+    <string name="add_event_set_time">Set time</string>
+    <string name="add_event_send_notification">Send notification</string>
+    <string name="add_event_remind_before">Remind before</string>
+    <string name="add_event_submit">Save</string>
+    <string name="add_event_save_error">Could not save the event</string>
+    <string name="reminder_at_time">At event time</string>
+    <string name="reminder_before_minutes">%1$d min before</string>
+    <string name="reminder_before_hours">%1$d h before</string>
+    <string name="reminder_before_days">%1$d d before</string>
+    <string name="reminder_none">No reminder</string>
+
+    <string name="event_details_remove_dialog_title">Remove the event</string>
+    <string name="event_details_remove_dialog_description">Are you sure you want to remove the event \"%1$s\"?</string>
+    <string name="event_details_remove_content_desc">Remove event</string>
+    <string name="event_details_edit_content_desc">Edit event</string>
+    <string name="event_details_apply_content_desc">Apply changes</string>
+    <string name="event_details_no_time">No time</string>
+
+    <string name="notes_accordion_entries">Entries</string>
+    <string name="notes_accordion_history">History</string>
+    <string name="notes_input_placeholder">Note text</string>
+    <string name="notes_autosave_success">Saved</string>
+    <string name="notes_add_to_history">To history</string>
+    <string name="notes_save_to_history_dialog">Save to history and clear the input?</string>
+    <string name="notes_dialog_yes">Yes</string>
+    <string name="notes_dialog_no">No</string>
+    <string name="notes_history_empty">History is empty</string>
+    <string name="notes_mark_completed">Mark as completed</string>
+    <string name="notes_mark_uncompleted">Mark as not completed</string>
+    <string name="notes_delete_dialog_title">Delete note</string>
+    <string name="notes_delete_dialog_description">Delete note \"%1$s\"?</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_coming_soon">Settings will appear here soon</string>
 </resources>

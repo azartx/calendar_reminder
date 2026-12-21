@@ -5,5 +5,7 @@ data class AppCalendarModel(
     val modelFormattedDate: String,
     val dayNow: Int,
     val yearNow: Int,
-    val monthNow: Int
+    val monthNow: Int,
+    val year: Int,
+    val month: Int,
 )

@@ -1,8 +1,7 @@
 package com.solo4.calendarreminder.calendar.presentation.notes.content
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,11 +15,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -28,9 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -174,7 +172,6 @@ private fun EntriesAccordionContent(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HistoryAccordionContent(
     historyItems: List<HistoryListItem>,
@@ -279,62 +276,49 @@ private fun HistoryAccordionContent(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HistoryEntryRow(
     entry: HistoryListItem.Entry,
     onClick: () -> Unit,
     onCompletedToggle: () -> Unit,
 ) {
-    var isMenuVisible by remember { mutableStateOf(false) }
-    Box(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick = { isMenuVisible = true },
-                )
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                modifier = Modifier.weight(1f),
-                text = entry.title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (entry.isCompleted) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = entry.title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (entry.isCompleted) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            textDecoration = if (entry.isCompleted) {
+                androidx.compose.ui.text.style.TextDecoration.LineThrough
+            } else {
+                null
+            },
+        )
+        IconButton(onClick = onCompletedToggle) {
+            Icon(
+                imageVector = if (entry.isCompleted) {
+                    Icons.Filled.CheckCircle
                 } else {
-                    MaterialTheme.colorScheme.onSurface
+                    Icons.Filled.RadioButtonUnchecked
                 },
-            )
-            if (entry.isCompleted) {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = stringResource(Res.string.notes_mark_completed),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
-        DropdownMenu(
-            expanded = isMenuVisible,
-            onDismissRequest = { isMenuVisible = false },
-        ) {
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = stringResource(
-                            if (entry.isCompleted) {
-                                Res.string.notes_mark_uncompleted
-                            } else {
-                                Res.string.notes_mark_completed
-                            },
-                        ),
-                    )
-                },
-                onClick = {
-                    isMenuVisible = false
-                    onCompletedToggle()
+                contentDescription = stringResource(
+                    if (entry.isCompleted) Res.string.notes_mark_uncompleted
+                    else Res.string.notes_mark_completed
+                ),
+                tint = if (entry.isCompleted) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
                 },
             )
         }

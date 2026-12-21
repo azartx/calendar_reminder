@@ -1,21 +1,20 @@
 package com.solo4.calendarreminder.calendar
 
-import android.app.AlertDialog
+import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.arkivanov.decompose.retainedComponent
 import com.solo4.calendarreminder.calendar.domain.RestoreRemindersUseCase
 import com.solo4.calendarreminder.calendar.presentation.root.RootComponent
 import com.solo4.core.kmputils.MultiplatformContext
-import com.solo4.core.permissions.ExactAlarm
-import com.solo4.core.permissions.Notifications
+import com.solo4.core.permissions.PermissionHandlerProvider
 import com.solo4.core.permissions.PermissionsHandler
 import com.solo4.core.permissions.getPermissionHandler
-import com.solo4.domain.eventmanager.EventsNotificationManager
+import com.solo4.domain.eventmanager.NotificationExtras
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
@@ -38,20 +37,29 @@ class MainActivity : ComponentActivity() {
         }
     }.apply { setContext(this@MainActivity) }
 
-    private val eventNotificationManager: EventsNotificationManager by inject()
     private val restoreRemindersUseCase: RestoreRemindersUseCase by inject()
+
+    private lateinit var rootComponent: RootComponent
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
-        val rootComponent = retainedComponent { RootComponent(it) }
+        rootComponent = retainedComponent { RootComponent(it) }
         permissionHandler = getPermissionHandler(activityContext)
+        PermissionHandlerProvider.handler = permissionHandler
 
-        askPermissions()
+        handleEventIntent(intent)
 
         setContent {
             rootComponent.Content(Modifier)
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleEventIntent(intent)
     }
 
     override fun onResume() {
@@ -59,38 +67,11 @@ class MainActivity : ComponentActivity() {
         reconcileReminders()
     }
 
-    private fun askPermissions() {
-        if (!permissionHandler.hasPermission(Notifications)) {
-            lifecycleScope.launch {
-                val isNotificationPermissionGranted =
-                    permissionHandler.askPermission(Notifications)
-
-                if (!isNotificationPermissionGranted) {
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Уведомления запрещены",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-        }
-
-        if (!eventNotificationManager.canScheduleEvent()) {
-            AlertDialog.Builder(this)
-                .setTitle("Alarm manager permission")
-                .setMessage(
-                    "To ensure timely notifications of events you add, " +
-                        "you need to grant permission to wake up the app."
-                )
-                .setPositiveButton(android.R.string.ok) { d, _ ->
-                    lifecycleScope.launch {
-                        permissionHandler.askPermission(ExactAlarm)
-                    }
-                    d.dismiss()
-                }
-                .setNegativeButton(android.R.string.cancel) { d, _ -> d.dismiss() }
-                .show()
-        }
+    private fun handleEventIntent(intent: Intent?) {
+        val eventId = intent?.getIntExtra(NotificationExtras.EXTRA_EVENT_ID, -1) ?: -1
+        if (eventId <= 0) return
+        intent?.removeExtra(NotificationExtras.EXTRA_EVENT_ID)
+        rootComponent.openEvent(eventId)
     }
 
     private fun reconcileReminders() {

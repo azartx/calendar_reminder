@@ -1,6 +1,7 @@
 package com.solo4.calendarreminder.calendar.presentation.addevent.content
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
@@ -17,8 +19,10 @@ import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerState
@@ -33,11 +37,29 @@ import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventErrorState
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenState
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
+import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
+import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_description_placeholder
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_preview_markdown_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_remind_before
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_save_error
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_send_notification
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_set_time
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_show_source_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_submit
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_title
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_title_placeholder
+import com.solo4.calendarreminder.shared.calendar.generated.resources.edit_event_title
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_clock
+import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_at_time
+import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_before_days
+import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_before_hours
+import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_before_minutes
 import com.solo4.core.calendar.model.Millis
 import com.solo4.core.uicomponents.MarkdownEditor
 import com.solo4.core.uicomponents.Toolbar
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,8 +70,11 @@ fun AddEventScreen(
     datePickerState: DatePickerState,
     timePickerState: TimePickerState,
     scheduleBeforeMillis: List<Millis>,
-    onDismissDatePickerClick: () -> Unit,
-    onDismissTimePickerClick: () -> Unit,
+    isEditMode: Boolean,
+    onDatePickerConfirmClick: () -> Unit,
+    onDatePickerDismissClick: () -> Unit,
+    onTimePickerConfirmClick: () -> Unit,
+    onTimePickerDismissClick: () -> Unit,
     onSchedulingFilterChipClicked: (Millis) -> Unit,
     onTitleTextFieldChanged: (String) -> Unit,
     onDescriptionTextFieldChanged: (String) -> Unit,
@@ -62,13 +87,24 @@ fun AddEventScreen(
     var isMarkdownPreviewEnabled by remember { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxSize()) {
         Toolbar(
-            title = "Create new event",
+            title = stringResource(
+                if (isEditMode) Res.string.edit_event_title else Res.string.add_event_title
+            ),
             onBackPressed = onBackPressed
         )
         if (screenState.isDatePickerVisible) {
             DatePickerDialog(
-                onDismissRequest = onDismissDatePickerClick,
-                confirmButton = {},
+                onDismissRequest = onDatePickerDismissClick,
+                confirmButton = {
+                    TextButton(onClick = onDatePickerConfirmClick) {
+                        Text(text = stringResource(Res.string.action_ok))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onDatePickerDismissClick) {
+                        Text(text = stringResource(Res.string.action_cancel))
+                    }
+                },
             ) {
                 DatePicker(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -79,8 +115,17 @@ fun AddEventScreen(
 
         if (screenState.isTimePickerVisible) {
             DatePickerDialog(
-                onDismissRequest = onDismissTimePickerClick,
-                confirmButton = {},
+                onDismissRequest = onTimePickerDismissClick,
+                confirmButton = {
+                    TextButton(onClick = onTimePickerConfirmClick) {
+                        Text(text = stringResource(Res.string.action_ok))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onTimePickerDismissClick) {
+                        Text(text = stringResource(Res.string.action_cancel))
+                    }
+                },
             ) {
                 TimePicker(
                     modifier = Modifier
@@ -91,35 +136,41 @@ fun AddEventScreen(
             }
         }
 
-        TextField(
-            modifier = Modifier.fillMaxWidth(),
-            value = screenState.title,
-            placeholder = { Text(text = "Title") },
-            isError = !errorState.isTitleValid,
-            onValueChange = onTitleTextFieldChanged
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        MarkdownEditor(
+        Column(
             modifier = Modifier
+                .weight(1f)
                 .fillMaxWidth()
-                .weight(1f),
-            value = screenState.description,
-            isPreviewEnabled = isMarkdownPreviewEnabled,
-            onPreviewEnabledChange = { isMarkdownPreviewEnabled = it },
-            onValueChange = onDescriptionTextFieldChanged,
-            isError = !errorState.isDescriptionValid,
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 16.dp)
         ) {
             TextField(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
+                value = screenState.title,
+                placeholder = { Text(text = stringResource(Res.string.add_event_title_placeholder)) },
+                isError = !errorState.isTitleValid,
+                singleLine = true,
+                onValueChange = onTitleTextFieldChanged
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            MarkdownEditor(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                value = screenState.description,
+                isPreviewEnabled = isMarkdownPreviewEnabled,
+                onPreviewEnabledChange = { isMarkdownPreviewEnabled = it },
+                onValueChange = onDescriptionTextFieldChanged,
+                isError = !errorState.isDescriptionValid,
+                placeholder = stringResource(Res.string.add_event_description_placeholder),
+                previewContentDescription = stringResource(Res.string.add_event_preview_markdown_content_desc),
+                showSourceContentDescription = stringResource(Res.string.add_event_show_source_content_desc),
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            TextField(
+                modifier = Modifier.fillMaxWidth(),
                 value = screenState.selectedDate,
                 readOnly = true,
                 onValueChange = {},
@@ -133,61 +184,93 @@ fun AddEventScreen(
                     )
                 }
             )
-            Switch(
-                modifier = Modifier.padding(start = 8.dp),
-                checked = screenState.isTimeEnabled,
-                onCheckedChange = onTimeEnabledChanged
-            )
-        }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                modifier = Modifier.weight(1f),
-                text = "Send notification"
-            )
-            Switch(
-                checked = screenState.isNotificationEnabled,
-                onCheckedChange = onNotificationEnabledChanged
-            )
-        }
-
-        if (screenState.isNotificationEnabled) {
-            Text(
-                modifier = Modifier.padding(top = 8.dp),
-                text = "Send notification before minutes"
-            )
             Row(
                 modifier = Modifier
-                    .padding(vertical = 10.dp)
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                scheduleBeforeMillis.forEach { millis ->
-                    FilterChip(
-                        selected = screenState.selectedScheduleBeforeMillis == millis,
-                        onClick = { onSchedulingFilterChipClicked.invoke(millis) },
-                        label = { Text(text = millis.toMinutes().toString()) }
-                    )
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(Res.string.add_event_set_time),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Switch(
+                    checked = screenState.isTimeEnabled,
+                    onCheckedChange = onTimeEnabledChanged
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(Res.string.add_event_send_notification),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Switch(
+                    checked = screenState.isNotificationEnabled,
+                    onCheckedChange = onNotificationEnabledChanged
+                )
+            }
+
+            if (screenState.isNotificationEnabled) {
+                Text(
+                    modifier = Modifier.padding(top = 8.dp),
+                    text = stringResource(Res.string.add_event_remind_before),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier
+                        .padding(vertical = 8.dp)
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    scheduleBeforeMillis.forEach { millis ->
+                        FilterChip(
+                            selected = screenState.selectedScheduleBeforeMillis == millis,
+                            onClick = { onSchedulingFilterChipClicked.invoke(millis) },
+                            label = { Text(text = reminderLabel(millis)) }
+                        )
+                    }
                 }
             }
-        }
 
-        Button(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 20.dp),
-            shape = RoundedCornerShape(8.dp),
-            onClick = onSubmitButtonClicked
-        ) {
-            Text(
-                modifier = Modifier.padding(10.dp),
-                text = "Submit"
-            )
+            if (screenState.isSaveError) {
+                Text(
+                    modifier = Modifier.padding(top = 8.dp),
+                    text = stringResource(Res.string.add_event_save_error),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
+            Button(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 16.dp),
+                shape = RoundedCornerShape(12.dp),
+                onClick = onSubmitButtonClicked
+            ) {
+                Text(text = stringResource(Res.string.add_event_submit))
+            }
         }
+    }
+}
+
+@Composable
+private fun reminderLabel(millis: Millis): String {
+    return when {
+        millis == Millis.AT_TIME -> stringResource(Res.string.reminder_at_time)
+        millis.toMinutes() < 60L -> stringResource(Res.string.reminder_before_minutes, millis.toMinutes().toInt())
+        millis.toMinutes() < 24L * 60L -> stringResource(Res.string.reminder_before_hours, (millis.toMinutes() / 60L).toInt())
+        else -> stringResource(Res.string.reminder_before_days, (millis.toMinutes() / (24L * 60L)).toInt())
     }
 }

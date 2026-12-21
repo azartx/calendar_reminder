@@ -8,11 +8,23 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class AddEventScreenStateDelegate(
-    initialSelectedDate: String
+    initialSelectedDate: String,
+    initialTitle: String = "",
+    initialDescription: String = "",
+    initialTimeEnabled: Boolean = true,
+    initialNotificationEnabled: Boolean = false,
+    initialScheduleBefore: Millis = Millis.MINUTES_15,
 ) : ScreenStateDelegate<AddEventScreenState, AddEventErrorState, AddEventScreenEvent> {
 
     private val _screenState = MutableStateFlow(
-        AddEventScreenState(selectedDate = initialSelectedDate)
+        AddEventScreenState(
+            title = initialTitle,
+            description = initialDescription,
+            selectedDate = initialSelectedDate,
+            isTimeEnabled = initialTimeEnabled,
+            isNotificationEnabled = initialNotificationEnabled,
+            selectedScheduleBeforeMillis = initialScheduleBefore,
+        )
     )
     override val screenState: StateFlow<AddEventScreenState> = _screenState.asStateFlow()
 
@@ -24,19 +36,22 @@ class AddEventScreenStateDelegate(
             is AddEventScreenEvent.OnTitleTextChanged -> onTitleChanged(event.text)
             is AddEventScreenEvent.OnDescriptionTextChanged -> onDescriptionChanged(event.text)
             is AddEventScreenEvent.OnDatePickerButtonPressed -> onDatePickerButtonPressed(event.showOnlyTimePicker)
-            is AddEventScreenEvent.OnDismissDatePickerClicked -> onDismissDatePickerClicked()
+            is AddEventScreenEvent.OnDatePickerConfirmed -> onDatePickerConfirmed(event.selectedDate, event.showTimePicker)
+            is AddEventScreenEvent.OnPickersDismissed -> onPickersDismissed()
             is AddEventScreenEvent.OnDateOnlySelected -> onDateOnlySelected(event.selectedDate)
             is AddEventScreenEvent.OnTimePickerDismissed -> onTimePickerDismissed(event.selectedDate)
             is AddEventScreenEvent.OnTimeEnabledChanged -> onTimeEnabledChanged(event.isEnabled, event.selectedDate)
             is AddEventScreenEvent.OnNotificationEnabledChanged -> onNotificationEnabledChanged(event.isEnabled)
             is AddEventScreenEvent.OnSchedulingFilterChipClicked -> onSchedulingFilterChipClicked(event.millis)
+            AddEventScreenEvent.OnSaveFailed -> onSaveFailed()
         }
     }
 
     private suspend fun onTitleChanged(text: String) {
         _screenState.emit(
             _screenState.value.copy(
-                title = text
+                title = text,
+                isSaveError = false,
             )
         )
     }
@@ -44,7 +59,8 @@ class AddEventScreenStateDelegate(
     private suspend fun onDescriptionChanged(text: String) {
         _screenState.emit(
             _screenState.value.copy(
-                description = text
+                description = text,
+                isSaveError = false,
             )
         )
     }
@@ -59,11 +75,21 @@ class AddEventScreenStateDelegate(
         )
     }
 
-    private fun onDismissDatePickerClicked() {
+    private fun onDatePickerConfirmed(selectedDate: String, showTimePicker: Boolean) {
+        _screenState.tryEmit(
+            _screenState.value.copy(
+                selectedDate = selectedDate,
+                isDatePickerVisible = false,
+                isTimePickerVisible = showTimePicker,
+            )
+        )
+    }
+
+    private fun onPickersDismissed() {
         _screenState.tryEmit(
             _screenState.value.copy(
                 isDatePickerVisible = false,
-                isTimePickerVisible = true
+                isTimePickerVisible = false,
             )
         )
     }
@@ -113,6 +139,12 @@ class AddEventScreenStateDelegate(
             _screenState.value.copy(
                 selectedScheduleBeforeMillis = millis
             )
+        )
+    }
+
+    private fun onSaveFailed() {
+        _screenState.tryEmit(
+            _screenState.value.copy(isSaveError = true)
         )
     }
 }

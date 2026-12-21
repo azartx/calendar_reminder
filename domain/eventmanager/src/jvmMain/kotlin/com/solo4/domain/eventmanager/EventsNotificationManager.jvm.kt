@@ -47,7 +47,7 @@ internal class JvmEventsNotificationManager(
         scheduleBeforeMillis: Long,
     ) {
         if (event.eventId <= 0) return
-        if (scheduleBeforeMillis <= 0L) return
+        if (scheduleBeforeMillis < 0L) return
         if (!canScheduleEvent()) return
 
         val triggerAt = event.eventTimeMillis - scheduleBeforeMillis
@@ -77,7 +77,7 @@ internal class JvmEventsNotificationManager(
         scheduleBeforeMillis: Long,
     ) {
         cancelEvent(event.eventId)
-        if (scheduleBeforeMillis <= 0L) return
+        if (scheduleBeforeMillis < 0L) return
         scheduleEvent(event, scheduleBeforeMillis)
     }
 

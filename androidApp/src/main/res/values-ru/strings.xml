@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Calendar Reminder</string>
+    <string name="calendar_events_channel_name">Напоминания</string>
+    <string name="calendar_events_channel_description">Уведомления о предстоящих событиях</string>
+</resources>

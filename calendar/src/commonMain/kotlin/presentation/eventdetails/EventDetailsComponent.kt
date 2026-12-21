@@ -1,13 +1,16 @@
 package com.solo4.calendarreminder.calendar.presentation.eventdetails
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.decompose.DelicateDecomposeApi
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.pop
+import com.arkivanov.decompose.router.stack.push
+import com.arkivanov.essenty.lifecycle.doOnResume
 import com.solo4.calendarreminder.calendar.presentation.eventdetails.content.EventDetailsScreen
 import com.solo4.calendarreminder.calendar.presentation.eventdetails.content.EventDetailsViewModel
 import com.solo4.calendarreminder.calendar.presentation.root.NavTarget
@@ -38,16 +41,25 @@ class EventDetailsComponent(
         }
     }
 
+    @OptIn(DelicateDecomposeApi::class)
     @Composable
     fun Content(modifier: Modifier) {
+        LaunchedEffect(Unit) {
+            lifecycle.doOnResume {
+                viewModel.reloadEvent()
+            }
+        }
         val event by viewModel.calendarEventState.collectAsState()
         EventDetailsScreen(
-            modifier,
-            event,
-            onEventUpdated = viewModel::updateEvent,
-            onEventChangesSaved = viewModel::saveEventChanges,
-            navigation::pop,
-            viewModel::removeEvent
+            modifier = modifier,
+            event = event,
+            onEditClick = {
+                navigation.push(
+                    NavTarget.AddEventScreen(concreteDay = null, event = event)
+                )
+            },
+            onBackPressed = navigation::pop,
+            onRemoveEventClick = viewModel::removeEvent,
         )
     }
 

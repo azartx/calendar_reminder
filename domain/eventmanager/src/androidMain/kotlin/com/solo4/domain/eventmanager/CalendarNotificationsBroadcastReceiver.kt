@@ -12,6 +12,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.solo4.domain.eventmanager.mapper.CalendarEventMapper
 import com.solo4.domain.eventmanager.model.Event
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private const val CALENDAR_EVENTS_CHANNEL_ID = "CM_channel"
 private const val TAG = "CalendarNotificationsBroadcastReceiver"
@@ -45,7 +48,9 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
         val contentIntent = appContext.packageManager
             .getLaunchIntentForPackage(appContext.packageName)
             ?.apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
                 putExtra(NotificationExtras.EXTRA_EVENT_ID, event.eventId)
             }
             ?.let { launchIntent ->
@@ -63,14 +68,34 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
             appContext.packageName
         ).takeIf { it != 0 } ?: android.R.drawable.ic_menu_my_calendar
 
+        val cleanDescription = stripMarkdown(event.description).trim()
+        val timeText = if (event.eventTimeMillis > 0L) {
+            SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(event.eventTimeMillis))
+        } else {
+            null
+        }
+        val contentText = listOfNotNull(timeText, cleanDescription.takeIf { it.isNotBlank() })
+            .joinToString(" · ")
+        val bigText = listOfNotNull(
+            timeText,
+            cleanDescription.takeIf { it.isNotBlank() } ?: event.title
+        ).joinToString("\n")
+
         val notification = NotificationCompat.Builder(appContext, CALENDAR_EVENTS_CHANNEL_ID)
             .setContentTitle(event.title)
-            .setContentText(event.description)
+            .setContentText(contentText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
             .setSmallIcon(smallIcon)
             .setContentIntent(contentIntent)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_EVENT)
+            .apply {
+                if (event.eventTimeMillis > 0L) {
+                    setWhen(event.eventTimeMillis)
+                    setShowWhen(true)
+                }
+            }
             .build()
 
         try {
@@ -78,6 +103,18 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
         } catch (e: SecurityException) {
             Log.e(TAG, "Missing notification permission for eventId=${event.eventId}", e)
         }
+    }
+
+    private fun stripMarkdown(text: String): String {
+        return text
+            .replace(Regex("!\\[[^\\]]*]\\([^)]*\\)"), "")
+            .replace(Regex("\\[([^\\]]+)]\\([^)]*\\)"), "$1")
+            .replace(Regex("\\*\\*(.+?)\\*\\*"), "$1")
+            .replace(Regex("__(.+?)__"), "$1")
+            .replace(Regex("`([^`]+)`"), "$1")
+            .replace(Regex("(?m)^\\s{0,3}#{1,6}\\s+"), "")
+            .replace(Regex("(?m)^\\s*[-*+]\\s+"), "• ")
+            .trim()
     }
 
     private fun createNotificationChannelIfNeed(context: Context) {

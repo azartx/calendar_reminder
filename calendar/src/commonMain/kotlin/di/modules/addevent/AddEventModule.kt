@@ -16,6 +16,15 @@ val addEventModule = module {
         // domain
 
         // presentation
-        scoped { params -> AddEventViewModel(get(), get(), get(), params.get<AddEventDayParam>().dayId) }
+        scoped { params ->
+            val param = params.get<AddEventDayParam>()
+            AddEventViewModel(
+                addEventRepository = get(),
+                calendar = get(),
+                eventsNotificationManager = get(),
+                concreteDay = param.dayId,
+                editingEvent = param.editingEvent,
+            )
+        }
     }
 }

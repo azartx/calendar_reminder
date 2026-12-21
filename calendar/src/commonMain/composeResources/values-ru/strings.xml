@@ -1,0 +1,69 @@
+<resources>
+    <string name="week_day_monday">Пн</string>
+    <string name="week_day_tuesday">Вт</string>
+    <string name="week_day_wednesday">Ср</string>
+    <string name="week_day_thursday">Чт</string>
+    <string name="week_day_friday">Пт</string>
+    <string name="week_day_saturday">Сб</string>
+    <string name="week_day_sunday">Вс</string>
+
+    <string name="screen_calendar_button_add_event_label">Новое событие</string>
+    <string name="screen_calendar_settings_content_desc">Настройки</string>
+    <string name="screen_calendar_previous_month_content_desc">Предыдущий месяц</string>
+    <string name="screen_calendar_next_month_content_desc">Следующий месяц</string>
+
+    <string name="tab_calendar">Календарь</string>
+    <string name="tab_notes">Заметки</string>
+
+    <string name="action_ok">ОК</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+
+    <string name="day_details_remove_dialog_title">Удалить событие</string>
+    <string name="day_details_remove_dialog_description">Вы уверены, что хотите удалить событие?</string>
+    <string name="day_details_no_events">На этот день событий нет</string>
+    <string name="day_details_all_day">Весь день</string>
+    <string name="day_details_reminder">Напоминание</string>
+    <string name="day_details_remove_event_content_desc">Удалить событие</string>
+
+    <string name="add_event_title">Новое событие</string>
+    <string name="edit_event_title">Редактировать событие</string>
+    <string name="add_event_title_placeholder">Заголовок</string>
+    <string name="add_event_description_placeholder">Описание</string>
+    <string name="add_event_preview_markdown_content_desc">Предпросмотр markdown</string>
+    <string name="add_event_show_source_content_desc">Показать исходный markdown</string>
+    <string name="add_event_set_time">Указать время</string>
+    <string name="add_event_send_notification">Напомнить</string>
+    <string name="add_event_remind_before">Напомнить заранее</string>
+    <string name="add_event_submit">Сохранить</string>
+    <string name="add_event_save_error">Не удалось сохранить событие</string>
+    <string name="reminder_at_time">В момент события</string>
+    <string name="reminder_before_minutes">За %1$d мин</string>
+    <string name="reminder_before_hours">За %1$d ч</string>
+    <string name="reminder_before_days">За %1$d дн.</string>
+    <string name="reminder_none">Без напоминания</string>
+
+    <string name="event_details_remove_dialog_title">Удалить событие</string>
+    <string name="event_details_remove_dialog_description">Удалить событие «%1$s»?</string>
+    <string name="event_details_remove_content_desc">Удалить событие</string>
+    <string name="event_details_edit_content_desc">Редактировать событие</string>
+    <string name="event_details_apply_content_desc">Сохранить изменения</string>
+    <string name="event_details_no_time">Без времени</string>
+
+    <string name="notes_accordion_entries">Записи</string>
+    <string name="notes_accordion_history">История</string>
+    <string name="notes_input_placeholder">Текст записи</string>
+    <string name="notes_autosave_success">Сохранено</string>
+    <string name="notes_add_to_history">В историю</string>
+    <string name="notes_save_to_history_dialog">Сохранить в истории и очистить поле ввода?</string>
+    <string name="notes_dialog_yes">Да</string>
+    <string name="notes_dialog_no">Нет</string>
+    <string name="notes_history_empty">История пуста</string>
+    <string name="notes_mark_completed">Пометить как выполненную</string>
+    <string name="notes_mark_uncompleted">Снять отметку о выполнении</string>
+    <string name="notes_delete_dialog_title">Удалить запись</string>
+    <string name="notes_delete_dialog_description">Удалить запись «%1$s»?</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="settings_coming_soon">Здесь скоро появятся настройки</string>
+</resources>

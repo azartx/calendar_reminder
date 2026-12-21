@@ -16,7 +16,10 @@ sealed class NavTarget  {
     data class EventDetailsScreen(val event: CalendarEvent) : NavTarget()
 
     @Serializable
-    data class AddEventScreen(val concreteDay: Long?) : NavTarget()
+    data class AddEventScreen(
+        val concreteDay: Long?,
+        val event: CalendarEvent? = null,
+    ) : NavTarget()
 
     @Serializable
     data object SettingsScreen : NavTarget()

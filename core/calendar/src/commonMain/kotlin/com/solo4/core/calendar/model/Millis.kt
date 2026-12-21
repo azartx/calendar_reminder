@@ -1,17 +1,20 @@
-package com.solo4.core.calendar.model;
+package com.solo4.core.calendar.model
 
+/**
+ * Reminder offsets relative to the event time.
+ * [NONE] (-1) means no reminder; [AT_TIME] (0) fires at the event time.
+ */
 enum class Millis(val millis: Long) {
 
-    NONE(0),
-
-    MINUTES_15(900000),
-    MINUTES_1(60000),
-
-    SECONDS_15(15000),
-
-    HOUR_1(3600000);
+    NONE(-1),
+    AT_TIME(0),
+    MINUTES_5(300_000),
+    MINUTES_15(900_000),
+    MINUTES_30(1_800_000),
+    HOUR_1(3_600_000),
+    HOURS_24(86_400_000);
 
     fun toMinutes(): Long {
-        return this.millis / 60000
+        return millis / 60_000
     }
 }

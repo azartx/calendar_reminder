@@ -43,30 +43,6 @@ class NotesHistoryMapper(
     }
 
     fun formatDateHeader(millis: Long): String {
-        val day = calendar.dayOfMonthOf(millis)
-        val month = calendar.monthOf(millis)
-        val year = calendar.yearOf(millis)
-        return "$day ${genitiveMonthName(month)} $year года"
-    }
-
-    private fun genitiveMonthName(month: Int): String {
-        return GENITIVE_MONTHS.getOrElse(month - 1) { "" }
-    }
-
-    private companion object {
-        val GENITIVE_MONTHS = arrayOf(
-            "января",
-            "февраля",
-            "марта",
-            "апреля",
-            "мая",
-            "июня",
-            "июля",
-            "августа",
-            "сентября",
-            "октября",
-            "ноября",
-            "декабря",
-        )
+        return getDateFormatter().formatByPattern(millis, "d MMMM yyyy")
     }
 }

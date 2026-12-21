@@ -18,7 +18,9 @@ class CalendarModelFactory(
             rows = getCalendarWeeks(yearMonth),
             dayNow = calendar.dayOfMonthOf(calendar.millisNow),
             yearNow = calendar.yearOf(calendar.millisNow),
-            monthNow = calendar.monthOf(calendar.millisNow)
+            monthNow = calendar.monthOf(calendar.millisNow),
+            year = year,
+            month = month
         )
     }
 

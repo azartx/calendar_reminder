@@ -46,17 +46,13 @@ internal class AndroidEventsNotificationManager(
             Log.e(TAG, "Cannot schedule event without a valid eventId")
             return
         }
-        // 0 means "no reminder" (Millis.NONE)
-        if (scheduleBeforeMillis <= 0L) {
+        // Negative value means "no reminder"; 0 means "at event time".
+        if (scheduleBeforeMillis < 0L) {
             Log.d(TAG, "Skip scheduling: reminder disabled for eventId=${event.eventId}")
             return
         }
         if (!isFutureEvent(event, scheduleBeforeMillis)) {
             Log.w(TAG, "Past event can't be scheduled for notifying")
-            return
-        }
-        if (!canScheduleEvent()) {
-            Log.e(TAG, "Alarm manager can't schedule the event")
             return
         }
 
@@ -65,15 +61,33 @@ internal class AndroidEventsNotificationManager(
         val showIntent = createShowPendingIntent(event.eventId)
 
         try {
-            // setAlarmClock is required for reliable overnight/Doze delivery.
-            // setExactAndAllowWhileIdle is limited to ~1 fire / 9 minutes while idle,
-            // so clustered morning reminders are dropped or heavily delayed.
-            alarmManager.setAlarmClock(
-                AlarmManager.AlarmClockInfo(triggerAtMillis, showIntent),
-                operation
-            )
+            if (canScheduleEvent()) {
+                // setAlarmClock is required for reliable overnight/Doze delivery.
+                // setExactAndAllowWhileIdle is limited to ~1 fire / 9 minutes while idle,
+                // so clustered morning reminders are dropped or heavily delayed.
+                alarmManager.setAlarmClock(
+                    AlarmManager.AlarmClockInfo(triggerAtMillis, showIntent),
+                    operation
+                )
+            } else {
+                // Fallback when exact alarm access is not granted, so the reminder is not lost.
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMillis,
+                    operation
+                )
+            }
         } catch (e: SecurityException) {
-            Log.e(TAG, "Alarm manager is not allowed.", e)
+            Log.e(TAG, "Alarm manager is not allowed, falling back to inexact alarm.", e)
+            try {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMillis,
+                    operation
+                )
+            } catch (fallbackError: SecurityException) {
+                Log.e(TAG, "Inexact alarm fallback failed.", fallbackError)
+            }
         }
     }
 
@@ -89,7 +103,7 @@ internal class AndroidEventsNotificationManager(
         scheduleBeforeMillis: Long
     ) {
         cancelEvent(event.eventId)
-        if (scheduleBeforeMillis <= 0L) return
+        if (scheduleBeforeMillis < 0L) return
         scheduleEvent(event, scheduleBeforeMillis)
     }
 
@@ -138,7 +152,9 @@ internal class AndroidEventsNotificationManager(
         val launchIntent = _context.packageManager
             .getLaunchIntentForPackage(_context.packageName)
             ?.apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
                 putExtra(NotificationExtras.EXTRA_EVENT_ID, eventId)
             }
             ?: Intent().setPackage(_context.packageName)

@@ -40,6 +40,8 @@ fun MarkdownEditor(
     modifier: Modifier = Modifier,
     isError: Boolean = false,
     placeholder: String = "Description",
+    previewContentDescription: String = "Preview markdown",
+    showSourceContentDescription: String = "Show markdown source",
 ) {
     Column(modifier = modifier) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -54,9 +56,9 @@ fun MarkdownEditor(
                         Icons.Filled.Visibility
                     },
                     contentDescription = if (isPreviewEnabled) {
-                        "Show markdown source"
+                        showSourceContentDescription
                     } else {
-                        "Preview markdown"
+                        previewContentDescription
                     }
                 )
             }

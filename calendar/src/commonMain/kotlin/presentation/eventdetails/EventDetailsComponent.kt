@@ -58,6 +58,11 @@ class EventDetailsComponent(
                     NavTarget.AddEventScreen(concreteDay = null, event = event)
                 )
             },
+            onDuplicateClick = {
+                viewModel.duplicateEvent { duplicated ->
+                    navigation.push(NavTarget.EventDetailsScreen(duplicated))
+                }
+            },
             onBackPressed = navigation::pop,
             onRemoveEventClick = viewModel::removeEvent,
         )

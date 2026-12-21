@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,6 +24,7 @@ import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.t
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
+import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_duplicate_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_edit_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_remove_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_remove_dialog_description
@@ -45,6 +47,7 @@ fun EventDetailsScreen(
     modifier: Modifier,
     event: CalendarEvent,
     onEditClick: () -> Unit,
+    onDuplicateClick: () -> Unit,
     onBackPressed: () -> Unit,
     onRemoveEventClick: () -> Unit,
 ) {
@@ -67,6 +70,12 @@ fun EventDetailsScreen(
             title = event.title,
             onBackPressed = onBackPressed,
             actions = {
+                IconButton(onClick = onDuplicateClick) {
+                    Icon(
+                        imageVector = Icons.Default.ContentCopy,
+                        contentDescription = stringResource(Res.string.event_details_duplicate_content_desc)
+                    )
+                }
                 IconButton(onClick = { isDialogVisible = true }) {
                     Icon(
                         painterResource(Res.drawable.ic_delete),

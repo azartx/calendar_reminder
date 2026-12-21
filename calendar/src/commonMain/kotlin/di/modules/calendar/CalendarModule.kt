@@ -19,6 +19,6 @@ val calendarModule = module {
 
         // presentation
         scoped { CalendarViewModel(get(), get(), get() ,get()) }
-        scoped { CalendarModelFactory(get()) }
+        scoped { CalendarModelFactory(get(), get()) }
     }
 }

@@ -1,5 +1,6 @@
 package com.solo4.calendarreminder.calendar.di.modules
 
+import com.solo4.calendarreminder.calendar.data.repository.settings.SettingsRepository
 import com.solo4.calendarreminder.calendar.domain.RestoreRemindersUseCase
 import com.solo4.calendarreminder.data.database.CalendarEventsDatabaseHolder
 import com.solo4.calendarreminder.data.mapper.CalendarEventMapper
@@ -11,6 +12,8 @@ val sharedModule = module {
     single { getPlatformCalendar() }
     factory { CalendarEventsDatabaseHolder.instance.eventsDao() }
     factory { CalendarEventsDatabaseHolder.instance.notesDao() }
+    factory { CalendarEventsDatabaseHolder.instance.settingsDao() }
+    single { SettingsRepository(get()) }
     single { CalendarEventMapper() }
     single { getEventsNotificationManager(get(), get()) }
     single {

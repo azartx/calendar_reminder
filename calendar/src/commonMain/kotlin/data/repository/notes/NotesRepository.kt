@@ -24,9 +24,19 @@ class NotesRepository(
         }
     }
 
-    suspend fun getHistoryPage(limit: Int, offset: Int): List<NotesHistory> {
+    suspend fun getHistoryPage(
+        limit: Int,
+        offset: Int,
+        query: String = "",
+        isCompleted: Boolean? = null,
+    ): List<NotesHistory> {
         return withContext(Dispatchers.IO) {
-            notesDao.getHistoryPage(limit = limit, offset = offset).map { it.toModel() }
+            notesDao.getHistoryPage(
+                query = query,
+                isCompleted = isCompleted,
+                limit = limit,
+                offset = offset,
+            ).map { it.toModel() }
         }
     }
 
@@ -40,6 +50,20 @@ class NotesRepository(
             )
             val id = notesDao.insertHistory(entity)
             entity.copy(id = id).toModel()
+        }
+    }
+
+    suspend fun restoreToHistory(note: NotesHistory) {
+        withContext(Dispatchers.IO) {
+            notesDao.insertHistoryWithId(
+                NotesHistoryEntity(
+                    id = note.id,
+                    title = note.title,
+                    text = note.text,
+                    createdAtMillis = note.createdAtMillis,
+                    isCompleted = note.isCompleted,
+                )
+            )
         }
     }
 

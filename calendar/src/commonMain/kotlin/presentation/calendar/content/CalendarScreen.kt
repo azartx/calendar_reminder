@@ -110,7 +110,7 @@ fun CalendarScreen(
                     .padding(vertical = 20.dp)
                     .fillMaxWidth(),
                 model = calendarState,
-                weekDayNames = rememberWeekDays(),
+                weekDayNames = rememberWeekDays(weekStartsOnSunday = calendarState.weekStartsOnSunday),
                 onItemClick = { onCalendarDayClicked.invoke(it.dayId) },
                 onHorizontalSwipe = onCalendarHorizontalSwipe,
             )
@@ -129,7 +129,7 @@ fun CalendarScreen(
 }
 
 @Composable
-fun rememberWeekDays(): WeekDayNames {
+fun rememberWeekDays(weekStartsOnSunday: Boolean = false): WeekDayNames {
     val monday = stringResource(Res.string.week_day_monday)
     val tuesday = stringResource(Res.string.week_day_tuesday)
     val wednesday = stringResource(Res.string.week_day_wednesday)
@@ -138,7 +138,11 @@ fun rememberWeekDays(): WeekDayNames {
     val saturday = stringResource(Res.string.week_day_saturday)
     val sunday = stringResource(Res.string.week_day_sunday)
 
-    return remember(monday, tuesday, wednesday, thursday, friday, saturday, sunday) {
-        WeekDayNames(monday, tuesday, wednesday, thursday, friday, saturday, sunday)
+    return remember(monday, tuesday, wednesday, thursday, friday, saturday, sunday, weekStartsOnSunday) {
+        if (weekStartsOnSunday) {
+            WeekDayNames(sunday, monday, tuesday, wednesday, thursday, friday, saturday)
+        } else {
+            WeekDayNames(monday, tuesday, wednesday, thursday, friday, saturday, sunday)
+        }
     }
 }

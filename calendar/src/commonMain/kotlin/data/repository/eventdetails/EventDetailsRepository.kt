@@ -18,6 +18,12 @@ class EventDetailsRepository(
         }
     }
 
+    suspend fun saveEvent(event: CalendarEvent): Int {
+        return withContext(Dispatchers.IO) {
+            eventsDao.setDayEvent(eventMapper.mapToDayEventRelation(event)).toInt()
+        }
+    }
+
     suspend fun removeEvent(eventId: Int) {
         withContext(Dispatchers.IO) {
             eventsDao.removeEventById(eventId)

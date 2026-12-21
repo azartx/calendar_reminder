@@ -6,10 +6,12 @@ import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import com.solo4.calendarreminder.data.database.dao.EventsDao
 import com.solo4.calendarreminder.data.database.dao.NotesDao
+import com.solo4.calendarreminder.data.database.dao.SettingsDao
 import com.solo4.calendarreminder.data.database.entity.DayEntity
 import com.solo4.calendarreminder.data.database.entity.EventEntity
 import com.solo4.calendarreminder.data.database.entity.NotesDraftEntity
 import com.solo4.calendarreminder.data.database.entity.NotesHistoryEntity
+import com.solo4.calendarreminder.data.database.entity.SettingEntity
 
 @Database(
     entities = [
@@ -17,13 +19,15 @@ import com.solo4.calendarreminder.data.database.entity.NotesHistoryEntity
         EventEntity::class,
         NotesDraftEntity::class,
         NotesHistoryEntity::class,
+        SettingEntity::class,
     ],
-    version = 5
+    version = 6
 )
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class CalendarEventsDatabase : RoomDatabase() {
     abstract fun eventsDao(): EventsDao
     abstract fun notesDao(): NotesDao
+    abstract fun settingsDao(): SettingsDao
 }
 
 @Suppress("KotlinNoActualForExpect")

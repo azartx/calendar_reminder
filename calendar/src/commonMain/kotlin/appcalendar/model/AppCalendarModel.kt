@@ -8,4 +8,5 @@ data class AppCalendarModel(
     val monthNow: Int,
     val year: Int,
     val month: Int,
+    val weekStartsOnSunday: Boolean = false,
 )

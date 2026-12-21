@@ -19,14 +19,24 @@ interface NotesDao {
     @Query(
         """
         SELECT * FROM notes_history_table
+        WHERE (:query = '' OR title LIKE '%' || :query || '%' OR text LIKE '%' || :query || '%')
+          AND (:isCompleted IS NULL OR is_completed = :isCompleted)
         ORDER BY created_at_millis DESC, id DESC
         LIMIT :limit OFFSET :offset
         """
     )
-    suspend fun getHistoryPage(limit: Int, offset: Int): List<NotesHistoryEntity>
+    suspend fun getHistoryPage(
+        query: String,
+        isCompleted: Boolean?,
+        limit: Int,
+        offset: Int,
+    ): List<NotesHistoryEntity>
 
     @Insert
     suspend fun insertHistory(entity: NotesHistoryEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertHistoryWithId(entity: NotesHistoryEntity): Long
 
     @Query("SELECT * FROM notes_history_table WHERE id = :id")
     suspend fun getHistoryById(id: Long): NotesHistoryEntity?

@@ -1,5 +1,6 @@
 package com.solo4.domain.eventmanager
 
+import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -18,6 +19,9 @@ import java.util.Locale
 
 private const val CALENDAR_EVENTS_CHANNEL_ID = "CM_channel"
 private const val TAG = "CalendarNotificationsBroadcastReceiver"
+private const val ACTION_SNOOZE = "com.solo4.domain.eventmanager.ACTION_SNOOZE"
+private const val SNOOZE_REQUEST_CODE_OFFSET = 100_000
+private const val SNOOZE_DELAY_MILLIS = 15 * 60 * 1000L
 
 class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
 
@@ -38,6 +42,11 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
         }
 
         val notificationManager = NotificationManagerCompat.from(appContext)
+        if (intent?.action == ACTION_SNOOZE) {
+            notificationManager.cancel(event.eventId)
+            scheduleSnooze(appContext, mapper.map(event))
+            return
+        }
         if (!notificationManager.areNotificationsEnabled()) {
             Log.w(TAG, "Notifications are disabled; skip notify for eventId=${event.eventId}")
             return
@@ -81,12 +90,30 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
             cleanDescription.takeIf { it.isNotBlank() } ?: event.title
         ).joinToString("\n")
 
+        val snoozeLabel = appContext.resources.getIdentifier(
+            "calendar_notification_snooze",
+            "string",
+            appContext.packageName
+        ).takeIf { it != 0 }?.let(appContext::getString) ?: "Snooze 15 min"
+
+        val snoozeIntent = Intent(appContext, CalendarNotificationsBroadcastReceiver::class.java).apply {
+            action = ACTION_SNOOZE
+            putExtra(Event::class.simpleName, mapper.map(event))
+        }
+        val snoozePendingIntent = PendingIntent.getBroadcast(
+            appContext,
+            event.eventId + SNOOZE_REQUEST_CODE_OFFSET,
+            snoozeIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val notification = NotificationCompat.Builder(appContext, CALENDAR_EVENTS_CHANNEL_ID)
             .setContentTitle(event.title)
             .setContentText(contentText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
             .setSmallIcon(smallIcon)
             .setContentIntent(contentIntent)
+            .addAction(0, snoozeLabel, snoozePendingIntent)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_EVENT)
@@ -102,6 +129,57 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
             notificationManager.notify(event.eventId, notification)
         } catch (e: SecurityException) {
             Log.e(TAG, "Missing notification permission for eventId=${event.eventId}", e)
+        }
+    }
+
+    private fun scheduleSnooze(appContext: Context, event: Event) {
+        val alarmManager = appContext.getSystemService(AlarmManager::class.java) ?: return
+        val showIntent = appContext.packageManager
+            .getLaunchIntentForPackage(appContext.packageName)
+            ?.apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(NotificationExtras.EXTRA_EVENT_ID, event.eventId)
+            }
+            ?.let { launchIntent ->
+                PendingIntent.getActivity(
+                    appContext,
+                    event.eventId,
+                    launchIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            }
+        val triggerIntent = Intent(appContext, CalendarNotificationsBroadcastReceiver::class.java).apply {
+            putExtra(Event::class.simpleName, event)
+        }
+        val operation = PendingIntent.getBroadcast(
+            appContext,
+            event.eventId,
+            triggerIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val triggerAtMillis = System.currentTimeMillis() + SNOOZE_DELAY_MILLIS
+        try {
+            val canScheduleExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                alarmManager.canScheduleExactAlarms()
+            } else {
+                true
+            }
+            if (canScheduleExact && showIntent != null) {
+                alarmManager.setAlarmClock(
+                    AlarmManager.AlarmClockInfo(triggerAtMillis, showIntent),
+                    operation
+                )
+            } else {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMillis,
+                    operation
+                )
+            }
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Cannot schedule snoozed reminder for eventId=${event.eventId}", e)
         }
     }
 

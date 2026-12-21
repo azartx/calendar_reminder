@@ -1,5 +1,6 @@
 package com.solo4.calendarreminder.calendar.presentation.root
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.arkivanov.decompose.ComponentContext
@@ -29,6 +31,8 @@ import com.solo4.calendarreminder.calendar.presentation.daydetails.DayDetailsCom
 import com.solo4.calendarreminder.calendar.presentation.eventdetails.EventDetailsComponent
 import com.solo4.calendarreminder.calendar.presentation.notes.NotesComponent
 import com.solo4.calendarreminder.calendar.presentation.notes.NotesNavTarget
+import com.solo4.calendarreminder.calendar.data.repository.settings.SettingsRepository
+import com.solo4.calendarreminder.calendar.data.repository.settings.ThemeMode
 import com.solo4.calendarreminder.calendar.presentation.settings.SettingsComponent
 import com.solo4.calendarreminder.calendar.theme.CalendarReminderTheme
 import com.solo4.calendarreminder.data.database.dao.EventsDao
@@ -56,6 +60,7 @@ class RootComponent(
 
     private val eventsDao: EventsDao = get()
     private val eventMapper: CalendarEventMapper = get()
+    private val settingsRepository: SettingsRepository = get()
 
     override val stack: Value<ChildStack<*, ViewComponent<NavTarget>>> =
         childStack(
@@ -85,6 +90,7 @@ class RootComponent(
         }
         backHandler.register(switchToCalendarBackCallback)
         notesComponent.stack.subscribe { updateSwitchToCalendarBackCallback() }
+        scope.launch { settingsRepository.load() }
         lifecycle.doOnDestroy {
             backHandler.unregister(switchToCalendarBackCallback)
             scope.cancel()
@@ -147,8 +153,14 @@ class RootComponent(
             notesStack.active.configuration is NotesNavTarget.List) ||
             (currentTab == RootTab.Calendar &&
                 childStack.active.instance is CalendarComponent)
+        val appSettings by settingsRepository.settings.collectAsState()
+        val isDarkTheme = when (appSettings.themeMode) {
+            ThemeMode.System -> isSystemInDarkTheme()
+            ThemeMode.Light -> false
+            ThemeMode.Dark -> true
+        }
 
-        CalendarReminderTheme {
+        CalendarReminderTheme(isDarkTheme = isDarkTheme) {
             Surface(
                 modifier = modifier.fillMaxSize(),
                 color = androidx.compose.material3.MaterialTheme.colorScheme.background,

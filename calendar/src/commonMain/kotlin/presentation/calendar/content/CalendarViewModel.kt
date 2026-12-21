@@ -27,6 +27,9 @@ class CalendarViewModel(
 
     fun loadScreenData() {
         viewModelScope.launch {
+            _calendarModel.emit(
+                calendarFactory.createMonthModels(calendarDate.first, calendarDate.second)
+            )
             updateDaysEventsState()
         }
     }

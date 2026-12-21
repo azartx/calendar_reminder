@@ -46,6 +46,7 @@
     <string name="event_details_remove_dialog_title">Удалить событие</string>
     <string name="event_details_remove_dialog_description">Удалить событие «%1$s»?</string>
     <string name="event_details_remove_content_desc">Удалить событие</string>
+    <string name="event_details_duplicate_content_desc">Дублировать событие</string>
     <string name="event_details_edit_content_desc">Редактировать событие</string>
     <string name="event_details_apply_content_desc">Сохранить изменения</string>
     <string name="event_details_no_time">Без времени</string>
@@ -63,7 +64,22 @@
     <string name="notes_mark_uncompleted">Снять отметку о выполнении</string>
     <string name="notes_delete_dialog_title">Удалить запись</string>
     <string name="notes_delete_dialog_description">Удалить запись «%1$s»?</string>
+    <string name="notes_search_placeholder">Поиск по заметкам</string>
+    <string name="notes_filter_all">Все</string>
+    <string name="notes_filter_active">Активные</string>
+    <string name="notes_filter_completed">Выполненные</string>
+    <string name="notes_deleted">Запись удалена</string>
+    <string name="notes_undo">Отменить</string>
+    <string name="notes_delete_content_desc">Удалить запись</string>
 
     <string name="settings_title">Настройки</string>
-    <string name="settings_coming_soon">Здесь скоро появятся настройки</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_week_start">Первый день недели</string>
+    <string name="settings_week_monday">Понедельник</string>
+    <string name="settings_week_sunday">Воскресенье</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_version">Calendar Reminder 1.0</string>
 </resources>

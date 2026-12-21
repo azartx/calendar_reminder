@@ -33,6 +33,19 @@ class EventDetailsViewModel(
         }
     }
 
+    fun duplicateEvent(onDuplicated: (CalendarEvent) -> Unit) {
+        val source = _calendarEventState.value
+        viewModelScope.launch {
+            val copy = source.copy(eventId = 0)
+            val newId = eventDetailsRepository.saveEvent(copy)
+            val saved = copy.copy(eventId = newId)
+            if (saved.eventTimeMillis > 0L && saved.scheduleBeforeMillis >= 0L) {
+                eventsNotificationManager.rescheduleEvent(saved, saved.scheduleBeforeMillis)
+            }
+            onDuplicated(saved)
+        }
+    }
+
     fun removeEvent() {
         viewModelScope.launch {
             eventsNotificationManager.cancelEvent(baseEvent.eventId)

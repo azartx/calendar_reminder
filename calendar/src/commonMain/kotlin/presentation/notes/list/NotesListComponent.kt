@@ -48,8 +48,9 @@ class NotesListComponent(
             modifier = modifier,
             screenState = screenState,
             onTextChanged = viewModel::onTextChanged,
-            onEntriesAccordionClick = viewModel::onEntriesAccordionClick,
-            onHistoryAccordionClick = viewModel::onHistoryAccordionClick,
+            onTabSelected = viewModel::onTabSelected,
+            onSearchQueryChanged = viewModel::onSearchQueryChanged,
+            onHistoryFilterSelected = viewModel::onHistoryFilterSelected,
             onAddToHistoryClick = viewModel::onAddToHistoryClick,
             onSaveToHistoryConfirmed = viewModel::onSaveToHistoryConfirmed,
             onSaveToHistoryDismissed = viewModel::onSaveToHistoryDismissed,
@@ -57,6 +58,9 @@ class NotesListComponent(
                 navigation.push(NotesNavTarget.Details(historyId))
             },
             onHistoryCompletedToggle = viewModel::setHistoryCompleted,
+            onHistoryDeleteClick = viewModel::deleteHistory,
+            onUndoDeleteClick = viewModel::undoDelete,
+            onDeleteSnackbarDismissed = viewModel::onDeleteSnackbarDismissed,
             onLoadMoreHistory = viewModel::loadNextHistoryPage,
             onLeaveScreen = viewModel::flushPendingSave,
         )

@@ -3,50 +3,59 @@ package com.solo4.calendarreminder.calendar.presentation.calendar.content.factor
 import appcalendar.model.AppCalendarItemModel
 import appcalendar.model.AppCalendarModel
 import appcalendar.model.AppCalendarRow
+import com.solo4.calendarreminder.calendar.data.repository.settings.SettingsRepository
+import com.solo4.calendarreminder.calendar.data.repository.settings.WeekStart
 import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.YearMonth
 import com.solo4.core.calendar.model.WeekDay
 
 class CalendarModelFactory(
-    private val calendar: CalendarWrapper
+    private val calendar: CalendarWrapper,
+    private val settingsRepository: SettingsRepository,
 ) {
 
     fun createMonthModels(year: Int, month: Int): AppCalendarModel {
         val yearMonth = YearMonth.create(year, month)
+        val weekStartsOnSunday = settingsRepository.settings.value.weekStart == WeekStart.Sunday
         return AppCalendarModel(
             modelFormattedDate = "${calendar.getDisplayMonthName(month)} $year",
-            rows = getCalendarWeeks(yearMonth),
+            rows = getCalendarWeeks(yearMonth, weekStartsOnSunday),
             dayNow = calendar.dayOfMonthOf(calendar.millisNow),
             yearNow = calendar.yearOf(calendar.millisNow),
             monthNow = calendar.monthOf(calendar.millisNow),
             year = year,
-            month = month
+            month = month,
+            weekStartsOnSunday = weekStartsOnSunday,
         )
     }
 
-    private fun getCalendarWeeks(calendar: YearMonth): List<AppCalendarRow> {
-        return getMonthCalendarDays(calendar).chunked(7).map { AppCalendarRow(it) }
+    private fun getCalendarWeeks(calendar: YearMonth, weekStartsOnSunday: Boolean): List<AppCalendarRow> {
+        return getMonthCalendarDays(calendar, weekStartsOnSunday).chunked(7).map { AppCalendarRow(it) }
     }
 
-    private fun getMonthCalendarDays(calendar: YearMonth): List<AppCalendarItemModel> {
-
+    private fun getMonthCalendarDays(
+        calendar: YearMonth,
+        weekStartsOnSunday: Boolean,
+    ): List<AppCalendarItemModel> {
         val days = mutableListOf<AppCalendarItemModel>()
 
+        val weekStartNumber = if (weekStartsOnSunday) {
+            WeekDay.Sunday.number
+        } else {
+            WeekDay.Monday.number
+        }
         val firstDayWeekNumber = calendar.dayOfWeekNumber(1)
         val lastDayWeekNumber = calendar.dayOfWeekNumber(calendar.days)
 
-        val isFirstDayMonday = firstDayWeekNumber == WeekDay.Monday.number
-        val isLastDaySunday = lastDayWeekNumber == WeekDay.Sunday.number
+        val daysBefore = (firstDayWeekNumber - weekStartNumber + 7) % 7
+        val daysAfter = 6 - ((lastDayWeekNumber - weekStartNumber + 7) % 7)
 
-        if (!isFirstDayMonday) {
-
+        if (daysBefore > 0) {
             val previousMonthYear = if (calendar.month == 1) calendar.year - 1 else calendar.year
             val previousMonthNumber = if (calendar.month == 1) 12 else calendar.month - 1
             val previousMonth = YearMonth.create(previousMonthYear, previousMonthNumber)
 
-            val needDays = firstDayWeekNumber - 1
-
-            for (day in (previousMonth.days - needDays)..< previousMonth.days) {
+            for (day in (previousMonth.days - daysBefore + 1)..previousMonth.days) {
                 days.add(
                     AppCalendarItemModel(
                         day = day,
@@ -69,15 +78,12 @@ class CalendarModelFactory(
             )
         }
 
-        if (!isLastDaySunday) {
-
-            val needDays = 7 - lastDayWeekNumber
-
+        if (daysAfter > 0) {
             val nextMonthYear = if (calendar.month == 12) calendar.year + 1 else calendar.year
             val nextMonthNumber = if (calendar.month == 12) 1 else calendar.month + 1
             val nextMonth = YearMonth.create(nextMonthYear, nextMonthNumber)
 
-            for (day in 1..needDays) {
+            for (day in 1..daysAfter) {
                 days.add(
                     AppCalendarItemModel(
                         day = day,

@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import com.solo4.calendarreminder.data.database.entity.DayEntity
 import com.solo4.calendarreminder.data.database.entity.DayEventRelation
 import com.solo4.calendarreminder.data.database.entity.EventEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface EventsDao {
@@ -48,6 +49,27 @@ interface EventsDao {
         """
     )
     suspend fun getEventsBetweenDays(startDayId: Long, endDayId: Long): List<EventEntity>
+
+    @Query(
+        """
+        SELECT * FROM events_table
+        WHERE day_id BETWEEN :startDayId AND :endDayId
+        ORDER BY day_id ASC,
+                 CASE WHEN event_time_millis = 0 THEN 0 ELSE 1 END,
+                 event_time_millis ASC
+        """
+    )
+    fun observeEventsBetweenDays(startDayId: Long, endDayId: Long): Flow<List<EventEntity>>
+
+    @Query(
+        """
+        SELECT * FROM events_table
+        WHERE day_id = :dayId
+        ORDER BY CASE WHEN event_time_millis = 0 THEN 0 ELSE 1 END,
+                 event_time_millis ASC
+        """
+    )
+    fun observeDayEvents(dayId: Long): Flow<List<EventEntity>>
 
     @Insert(entity = DayEntity::class, onConflict = OnConflictStrategy.IGNORE)
     suspend fun setDay(dayEntity: DayEntity)

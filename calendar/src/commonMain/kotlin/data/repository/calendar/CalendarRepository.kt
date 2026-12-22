@@ -1,10 +1,13 @@
 package com.solo4.calendarreminder.calendar.data.repository.calendar
 
 import com.solo4.calendarreminder.data.database.dao.EventsDao
+import com.solo4.calendarreminder.data.database.entity.EventEntity
 import com.solo4.calendarreminder.data.mapper.CalendarEventMapper
 import com.solo4.core.calendar.model.CalendarEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class CalendarRepository(
@@ -18,6 +21,16 @@ class CalendarRepository(
                 dayEventRelation = eventsDao.getDayById(yearMonthDay) ?: return@withContext emptyList()
             ).sortedWith(dayEventComparator)
         }
+    }
+
+    fun observeMonthEvents(startDayId: Long, endDayId: Long): Flow<List<CalendarEvent>> {
+        return eventsDao.observeEventsBetweenDays(startDayId, endDayId)
+            .map { entities -> entities.map(mapper::mapToCalendarEvent) }
+    }
+
+    fun observeDayEvents(dayId: Long): Flow<List<CalendarEvent>> {
+        return eventsDao.observeDayEvents(dayId)
+            .map { entities -> entities.map(mapper::mapToCalendarEvent) }
     }
 
     suspend fun hasDayEvents(dayId: Long): Boolean {

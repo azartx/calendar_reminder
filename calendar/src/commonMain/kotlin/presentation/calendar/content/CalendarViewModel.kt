@@ -10,6 +10,7 @@ import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.g
 import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.mvi.decompose.ViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -32,6 +33,8 @@ class CalendarViewModel(
             calendar.monthOf(calendar.millisNow)
 
     private var selectedDayId: Long? = todayDayId()
+    private var currentMonthEvents: List<CalendarEvent> = emptyList()
+    private var observationJob: Job? = null
 
     private val _screenState = MutableStateFlow(
         CalendarScreenState(
@@ -44,84 +47,90 @@ class CalendarViewModel(
     val screenState = _screenState.asStateFlow()
 
     fun loadScreenData() {
-        viewModelScope.launch {
-            reloadMonthAndSelection()
-        }
+        observeCurrentMonth()
     }
 
     fun onDaySelected(dayId: Long) {
-        viewModelScope.launch {
-            selectedDayId = dayId
-            val current = _screenState.value
-            _screenState.value = current.copy(
-                selectedDayId = dayId,
-                selectedDayEvents = calendarRepository.getMonthEvents(dayId),
-                selectedDayPickerMillis = pickerMillisOf(dayId),
-            )
-        }
+        selectedDayId = dayId
+        val current = _screenState.value
+        _screenState.value = current.copy(
+            selectedDayId = dayId,
+            selectedDayEvents = eventsForDay(currentMonthEvents, dayId),
+            selectedDayPickerMillis = pickerMillisOf(dayId),
+        )
     }
 
     fun onTodayClick() {
-        viewModelScope.launch {
-            val now = calendar.millisNow
-            calendarDate = calendar.yearOf(now) to calendar.monthOf(now)
-            selectedDayId = todayDayId()
-            reloadMonthAndSelection()
-        }
+        val now = calendar.millisNow
+        calendarDate = calendar.yearOf(now) to calendar.monthOf(now)
+        selectedDayId = todayDayId()
+        observeCurrentMonth()
     }
 
     fun onDatePicked(datePickerUtcMillis: Long) {
-        viewModelScope.launch {
-            val localDayStart = calendar.fromDatePickerMillis(datePickerUtcMillis)
-            val year = calendar.yearOf(localDayStart)
-            val month = calendar.monthOf(localDayStart)
-            val day = calendar.dayOfMonthOf(localDayStart)
-            val dayId = getFormattedDateId(day = day, month = month, year = year)
-            calendarDate = year to month
-            selectedDayId = dayId
-            reloadMonthAndSelection()
-        }
+        val localDayStart = calendar.fromDatePickerMillis(datePickerUtcMillis)
+        val year = calendar.yearOf(localDayStart)
+        val month = calendar.monthOf(localDayStart)
+        val day = calendar.dayOfMonthOf(localDayStart)
+        val dayId = getFormattedDateId(day = day, month = month, year = year)
+        calendarDate = year to month
+        selectedDayId = dayId
+        observeCurrentMonth()
     }
 
     fun onCalendarSwiped(swipeDirection: HorizontalSwipeDirection) {
-        viewModelScope.launch {
-            if (swipeDirection == HorizontalSwipeDirection.LEFT) {
-                loadPreviousCalendar()
-            } else {
-                loadNextCalendar()
-            }
-            val now = calendar.millisNow
-            val todayYearMonth = calendar.yearOf(now) to calendar.monthOf(now)
-            selectedDayId = if (calendarDate == todayYearMonth) todayDayId() else null
-            reloadMonthAndSelection()
+        if (swipeDirection == HorizontalSwipeDirection.LEFT) {
+            loadPreviousCalendar()
+        } else {
+            loadNextCalendar()
         }
+        val now = calendar.millisNow
+        val todayYearMonth = calendar.yearOf(now) to calendar.monthOf(now)
+        selectedDayId = if (calendarDate == todayYearMonth) todayDayId() else null
+        observeCurrentMonth()
     }
 
-    private suspend fun reloadMonthAndSelection() {
+    private fun observeCurrentMonth() {
+        observationJob?.cancel()
         val model = calendarFactory.createMonthModels(calendarDate.first, calendarDate.second)
         val allDayIds = model.rows.flatMap { row -> row.rowItems.map { it.dayId } }
         val minDayId = allDayIds.minOrNull()
         val maxDayId = allDayIds.maxOrNull()
-        val eventDayIds = if (minDayId != null && maxDayId != null) {
-            calendarRepository.getDayIdsWithEvents(minDayId, maxDayId)
-        } else {
-            emptySet()
+        if (minDayId == null || maxDayId == null) {
+            currentMonthEvents = emptyList()
+            _screenState.value = CalendarScreenState(
+                calendarModel = model,
+                selectedDayId = selectedDayId,
+                selectedDayEvents = emptyList(),
+                selectedDayPickerMillis = selectedDayId?.let(::pickerMillisOf),
+            )
+            return
         }
-        val updatedModel = calendarItemMapper.updateEventVisibility(model) { dayId ->
-            dayId in eventDayIds
+        observationJob = viewModelScope.launch {
+            calendarRepository.observeMonthEvents(minDayId, maxDayId).collect { events ->
+                currentMonthEvents = events
+                val eventDayIds = events.map { it.dayMillis }.toSet()
+                val updatedModel = calendarItemMapper.updateEventVisibility(model) { dayId ->
+                    dayId in eventDayIds
+                }
+                val selectedDay = selectedDayId
+                _screenState.value = CalendarScreenState(
+                    calendarModel = updatedModel,
+                    selectedDayId = selectedDay,
+                    selectedDayEvents = selectedDay?.let { eventsForDay(events, it) } ?: emptyList(),
+                    selectedDayPickerMillis = selectedDay?.let(::pickerMillisOf),
+                )
+            }
         }
-        val selectedDay = selectedDayId
-        val events = if (selectedDay != null && selectedDay in allDayIds) {
-            calendarRepository.getMonthEvents(selectedDay)
-        } else {
-            emptyList()
-        }
-        _screenState.value = CalendarScreenState(
-            calendarModel = updatedModel,
-            selectedDayId = selectedDay,
-            selectedDayEvents = events,
-            selectedDayPickerMillis = selectedDay?.let(::pickerMillisOf),
-        )
+    }
+
+    private fun eventsForDay(events: List<CalendarEvent>, dayId: Long): List<CalendarEvent> {
+        return events
+            .filter { it.dayMillis == dayId }
+            .sortedWith(
+                compareBy<CalendarEvent> { if (it.eventTimeMillis == 0L) 0 else 1 }
+                    .thenBy { it.eventTimeMillis }
+            )
     }
 
     private fun loadNextCalendar() {

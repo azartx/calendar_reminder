@@ -9,6 +9,8 @@ import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.domain.eventmanager.EventsNotificationManager
 import com.solo4.domain.eventmanager.ScheduledReminder
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -66,6 +68,8 @@ class RestoreRemindersUseCaseTest {
         override suspend fun hasEvents(dayId: Long): Boolean = false
         override suspend fun getDayIdsWithEvents(startDayId: Long, endDayId: Long): List<Long> = emptyList()
         override suspend fun getEventsBetweenDays(startDayId: Long, endDayId: Long): List<EventEntity> = emptyList()
+        override fun observeEventsBetweenDays(startDayId: Long, endDayId: Long): Flow<List<EventEntity>> = emptyFlow()
+        override fun observeDayEvents(dayId: Long): Flow<List<EventEntity>> = emptyFlow()
         override suspend fun setDay(dayEntity: DayEntity) = Unit
         override suspend fun setEvent(eventEntity: EventEntity): Long = eventEntity.id.toLong()
         override suspend fun setEvents(eventEntity: List<EventEntity>) = Unit

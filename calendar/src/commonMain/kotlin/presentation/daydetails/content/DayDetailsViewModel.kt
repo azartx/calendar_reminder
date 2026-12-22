@@ -7,9 +7,9 @@ import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.f
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
 import com.solo4.calendarreminder.calendar.presentation.daydetails.content.state.DayDetailsScreenState
 import com.solo4.core.calendar.CalendarWrapper
-import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.mvi.decompose.ViewModel
 import com.solo4.domain.eventmanager.EventsNotificationManager
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -29,9 +29,14 @@ class DayDetailsViewModel(
     val currentDate = calendar.formatDateIdToDayMillis(dayId)
         .toDateByPattern(DATE_PATTERN)
 
+    private var observeJob: Job? = null
+
     fun loadDayEvents() {
-        viewModelScope.launch {
-            _screenState.emit(DayDetailsScreenState.Content(loadSortedEvents()))
+        observeJob?.cancel()
+        observeJob = viewModelScope.launch {
+            calendarRepository.observeDayEvents(dayId).collect { events ->
+                _screenState.emit(DayDetailsScreenState.Content(events))
+            }
         }
     }
 
@@ -39,16 +44,6 @@ class DayDetailsViewModel(
         viewModelScope.launch {
             eventsNotificationManager.cancelEvent(eventId)
             dayDetailsRepository.removeEvent(eventId)
-            _screenState.emit(DayDetailsScreenState.Content(loadSortedEvents()))
         }
-    }
-
-    private suspend fun loadSortedEvents(): List<CalendarEvent> {
-        // All-day events (eventTimeMillis == 0) go first, then by time ascending.
-        return calendarRepository.getMonthEvents(dayId)
-            .sortedWith(
-                compareBy<CalendarEvent> { if (it.eventTimeMillis == 0L) 0 else 1 }
-                    .thenBy { it.eventTimeMillis }
-            )
     }
 }

@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.solo4.calendarreminder.data.database.entity.NotesDraftEntity
 import com.solo4.calendarreminder.data.database.entity.NotesHistoryEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface NotesDao {
@@ -31,6 +32,21 @@ interface NotesDao {
         limit: Int,
         offset: Int,
     ): List<NotesHistoryEntity>
+
+    @Query(
+        """
+        SELECT * FROM notes_history_table
+        WHERE (:query = '' OR title LIKE '%' || :query || '%' OR text LIKE '%' || :query || '%')
+          AND (:isCompleted IS NULL OR is_completed = :isCompleted)
+        ORDER BY created_at_millis DESC, id DESC
+        LIMIT :limit OFFSET 0
+        """
+    )
+    fun observeHistoryPage(
+        query: String,
+        isCompleted: Boolean?,
+        limit: Int,
+    ): Flow<List<NotesHistoryEntity>>
 
     @Insert
     suspend fun insertHistory(entity: NotesHistoryEntity): Long

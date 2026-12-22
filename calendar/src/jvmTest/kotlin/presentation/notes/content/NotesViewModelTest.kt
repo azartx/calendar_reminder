@@ -16,6 +16,9 @@ import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.Test
@@ -110,7 +113,12 @@ class NotesViewModelTest {
     private class FakeNotesDao : NotesDao {
         var draft: String = ""
         val history = linkedMapOf<Long, NotesHistoryEntity>()
+        private val historyFlow = MutableStateFlow<List<NotesHistoryEntity>>(emptyList())
         private var nextId = 1L
+
+        private fun notifyHistoryChanged() {
+            historyFlow.value = history.values.toList()
+        }
 
         override suspend fun getDraftText(id: Int): String? = draft.takeIf { it.isNotEmpty() }
 
@@ -124,6 +132,28 @@ class NotesViewModelTest {
             limit: Int,
             offset: Int,
         ): List<NotesHistoryEntity> {
+            return filter(query, isCompleted).drop(offset).take(limit)
+        }
+
+        override fun observeHistoryPage(
+            query: String,
+            isCompleted: Boolean?,
+            limit: Int,
+        ): Flow<List<NotesHistoryEntity>> {
+            return historyFlow.map { list ->
+                list.filter { entity ->
+                    val matchesQuery = query.isBlank() ||
+                        entity.title.contains(query, ignoreCase = true) ||
+                        entity.text.contains(query, ignoreCase = true)
+                    val matchesFilter = isCompleted == null || entity.isCompleted == isCompleted
+                    matchesQuery && matchesFilter
+                }
+                    .sortedWith(compareByDescending<NotesHistoryEntity> { it.createdAtMillis }.thenByDescending { it.id })
+                    .take(limit)
+            }
+        }
+
+        private fun filter(query: String, isCompleted: Boolean?): List<NotesHistoryEntity> {
             return history.values
                 .filter { entity ->
                     val matchesQuery = query.isBlank() ||
@@ -133,19 +163,19 @@ class NotesViewModelTest {
                     matchesQuery && matchesFilter
                 }
                 .sortedWith(compareByDescending<NotesHistoryEntity> { it.createdAtMillis }.thenByDescending { it.id })
-                .drop(offset)
-                .take(limit)
         }
 
         override suspend fun insertHistory(entity: NotesHistoryEntity): Long {
             val id = nextId++
             history[id] = entity.copy(id = id)
+            notifyHistoryChanged()
             return id
         }
 
         override suspend fun insertHistoryWithId(entity: NotesHistoryEntity): Long {
             history[entity.id] = entity
             if (entity.id >= nextId) nextId = entity.id + 1
+            notifyHistoryChanged()
             return entity.id
         }
 
@@ -156,19 +186,23 @@ class NotesViewModelTest {
         override suspend fun updateHistory(id: Long, title: String, text: String, isCompleted: Boolean) {
             val current = history[id] ?: return
             history[id] = current.copy(title = title, text = text, isCompleted = isCompleted)
+            notifyHistoryChanged()
         }
 
         override suspend fun setHistoryCompleted(id: Long, isCompleted: Boolean) {
             val current = history[id] ?: return
             history[id] = current.copy(isCompleted = isCompleted)
+            notifyHistoryChanged()
         }
 
         override suspend fun deleteHistory(id: Long) {
             history.remove(id)
+            notifyHistoryChanged()
         }
 
         override suspend fun clearHistory() {
             history.clear()
+            notifyHistoryChanged()
         }
 
         override suspend fun clearDraft() {

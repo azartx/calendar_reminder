@@ -7,6 +7,8 @@ import com.solo4.calendarreminder.data.database.entity.NotesHistoryEntity
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class NotesRepository(
@@ -40,6 +42,18 @@ class NotesRepository(
                 offset = offset,
             ).map { it.toModel() }
         }
+    }
+
+    fun observeHistory(
+        limit: Int,
+        query: String = "",
+        isCompleted: Boolean? = null,
+    ): Flow<List<NotesHistory>> {
+        return notesDao.observeHistoryPage(
+            query = query,
+            isCompleted = isCompleted,
+            limit = limit,
+        ).map { entities -> entities.map { it.toModel() } }
     }
 
     suspend fun saveToHistory(text: String, createdAtMillis: Long): NotesHistory {

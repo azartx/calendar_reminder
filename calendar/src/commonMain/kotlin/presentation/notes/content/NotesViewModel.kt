@@ -26,20 +26,19 @@ class NotesViewModel(
     val screenState = _screenState.asStateFlow()
 
     private val historyEntries = mutableListOf<NotesHistory>()
-    private var historyOffset = 0
-    private var historyGeneration = 0
+    private var historyLoadedLimit = HISTORY_PAGE_SIZE
+    private var observationJob: Job? = null
     private var lastPersistedText: String? = null
     private var autosaveJob: Job? = null
     private var searchJob: Job? = null
     private var hideSavedJob: Job? = null
-    private var historyLoadJob: Job? = null
 
     init {
+        observeHistory()
         viewModelScope.launch {
             val draft = notesRepository.getDraftText()
             lastPersistedText = draft
             _screenState.update { it.copy(text = draft) }
-            refreshHistory()
         }
     }
 
@@ -58,9 +57,6 @@ class NotesViewModel(
 
     fun onTabSelected(tab: NotesTab) {
         _screenState.update { it.copy(selectedTab = tab) }
-        if (tab == NotesTab.History) {
-            refreshHistory()
-        }
     }
 
     fun onSearchQueryChanged(value: String) {
@@ -68,13 +64,15 @@ class NotesViewModel(
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
             delay(SEARCH_DEBOUNCE_MS)
-            refreshHistory()
+            historyLoadedLimit = HISTORY_PAGE_SIZE
+            observeHistory()
         }
     }
 
     fun onHistoryFilterSelected(filter: NotesHistoryFilter) {
         _screenState.update { it.copy(historyFilter = filter) }
-        refreshHistory()
+        historyLoadedLimit = HISTORY_PAGE_SIZE
+        observeHistory()
     }
 
     fun onAddToHistoryClick() {
@@ -107,79 +105,23 @@ class NotesViewModel(
                     isSaveToHistoryDialogVisible = false,
                 )
             }
-            refreshHistory()
         }
     }
 
     fun loadNextHistoryPage() {
         val state = _screenState.value
-        if (historyLoadJob?.isActive == true || state.isHistoryLoading || !state.canLoadMoreHistory) {
-            return
-        }
-        val generation = historyGeneration
-        historyLoadJob = viewModelScope.launch {
-            _screenState.update { it.copy(isHistoryLoading = true) }
-            val page = notesRepository.getHistoryPage(
-                limit = HISTORY_PAGE_SIZE,
-                offset = historyOffset,
-                query = state.searchQuery,
-                isCompleted = state.historyFilter.toCompletedOrNull(),
-            )
-            if (generation != historyGeneration) return@launch
-            historyEntries += page
-            historyOffset += page.size
-            _screenState.update {
-                it.copy(
-                    isHistoryLoading = false,
-                    canLoadMoreHistory = page.size >= HISTORY_PAGE_SIZE,
-                    historyItems = historyMapper.toListItems(historyEntries),
-                )
-            }
-        }
+        if (state.isHistoryLoading || !state.canLoadMoreHistory) return
+        historyLoadedLimit += HISTORY_PAGE_SIZE
+        observeHistory()
     }
 
     fun refreshHistory() {
-        val state = _screenState.value
-        val generation = ++historyGeneration
-        historyLoadJob?.cancel()
-        val keepCount = historyEntries.size.coerceAtLeast(HISTORY_PAGE_SIZE)
-        historyLoadJob = viewModelScope.launch {
-            _screenState.update { it.copy(isHistoryLoading = true) }
-            val page = notesRepository.getHistoryPage(
-                limit = keepCount,
-                offset = 0,
-                query = state.searchQuery,
-                isCompleted = state.historyFilter.toCompletedOrNull(),
-            )
-            if (generation != historyGeneration) return@launch
-            historyEntries.clear()
-            historyEntries += page
-            historyOffset = page.size
-            _screenState.update {
-                it.copy(
-                    isHistoryLoading = false,
-                    canLoadMoreHistory = page.size >= keepCount,
-                    historyItems = historyMapper.toListItems(historyEntries),
-                )
-            }
-        }
+        observeHistory()
     }
 
     fun setHistoryCompleted(id: Long, isCompleted: Boolean) {
         viewModelScope.launch {
             notesRepository.setHistoryCompleted(id, isCompleted)
-            val state = _screenState.value
-            if (state.historyFilter != NotesHistoryFilter.All || state.searchQuery.isNotBlank()) {
-                refreshHistory()
-                return@launch
-            }
-            val index = historyEntries.indexOfFirst { it.id == id }
-            if (index >= 0) {
-                historyEntries[index] = historyEntries[index].copy(isCompleted = isCompleted)
-                _screenState.update {
-                    it.copy(historyItems = historyMapper.toListItems(historyEntries))
-                }
-            }
         }
     }
 
@@ -189,16 +131,7 @@ class NotesViewModel(
                 ?: notesRepository.getHistoryById(id)
                 ?: return@launch
             notesRepository.deleteHistory(id)
-            historyEntries.removeAll { it.id == id }
-            if (historyOffset > historyEntries.size) {
-                historyOffset = historyEntries.size
-            }
-            _screenState.update {
-                it.copy(
-                    historyItems = historyMapper.toListItems(historyEntries),
-                    deletedNote = note,
-                )
-            }
+            _screenState.update { it.copy(deletedNote = note) }
         }
     }
 
@@ -207,13 +140,37 @@ class NotesViewModel(
         viewModelScope.launch {
             notesRepository.restoreToHistory(note)
             _screenState.update { it.copy(deletedNote = null) }
-            refreshHistory()
         }
     }
 
     fun onDeleteSnackbarDismissed(id: Long) {
         _screenState.update { state ->
             if (state.deletedNote?.id == id) state.copy(deletedNote = null) else state
+        }
+    }
+
+    private fun observeHistory() {
+        val state = _screenState.value
+        val query = state.searchQuery
+        val isCompleted = state.historyFilter.toCompletedOrNull()
+        observationJob?.cancel()
+        _screenState.update { it.copy(isHistoryLoading = true) }
+        observationJob = viewModelScope.launch {
+            notesRepository.observeHistory(
+                limit = historyLoadedLimit,
+                query = query,
+                isCompleted = isCompleted,
+            ).collect { notes ->
+                historyEntries.clear()
+                historyEntries += notes
+                _screenState.update {
+                    it.copy(
+                        isHistoryLoading = false,
+                        canLoadMoreHistory = notes.size >= historyLoadedLimit,
+                        historyItems = historyMapper.toListItems(notes),
+                    )
+                }
+            }
         }
     }
 

@@ -1,6 +1,11 @@
 package com.solo4.calendarreminder.calendar.presentation.calendar.content
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -16,6 +21,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,6 +53,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -65,6 +73,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_o
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_search_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_select_day_hint
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_select_month_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_swipe_hint
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_today_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.day_details_all_day
 import com.solo4.calendarreminder.shared.calendar.generated.resources.day_details_no_events
@@ -97,6 +106,8 @@ fun CalendarScreen(
     onAddEventClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onSearchClick: () -> Unit,
+    onPreviousMonthClick: () -> Unit,
+    onNextMonthClick: () -> Unit,
     onCalendarHorizontalSwipe: (HorizontalSwipeDirection) -> Unit,
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
@@ -165,11 +176,7 @@ fun CalendarScreen(
                 .padding(top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(
-                onClick = {
-                    onCalendarHorizontalSwipe(HorizontalSwipeDirection.LEFT)
-                }
-            ) {
+            IconButton(onClick = onPreviousMonthClick) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = stringResource(Res.string.screen_calendar_previous_month_content_desc),
@@ -188,33 +195,35 @@ fun CalendarScreen(
                 text = screenState.calendarModel.modelFormattedDate,
                 style = MaterialTheme.typography.titleLarge,
             )
-            IconButton(
-                onClick = {
-                    onCalendarHorizontalSwipe(HorizontalSwipeDirection.RIGHT)
-                }
-            ) {
+            IconButton(onClick = onNextMonthClick) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = stringResource(Res.string.screen_calendar_next_month_content_desc),
                 )
             }
         }
+        CalendarSwipeHint(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 2.dp),
+        )
         AnimatedContent(
             modifier = Modifier
-                .padding(vertical = 12.dp)
+                .padding(vertical = 8.dp)
                 .fillMaxWidth(),
-            targetState = screenState.calendarModel,
+            targetState = screenState.calendarModel to screenState.slideNewMonthFromLeft,
             transitionSpec = {
-                val forward = targetState.year * 12 + targetState.month >
-                    initialState.year * 12 + initialState.month
+                val slideFromLeft = targetState.second
                 val duration = 220
-                (slideInHorizontally(tween(duration)) { width -> if (forward) width / 3 else -width / 3 } +
-                    fadeIn(tween(duration))) togetherWith
-                    (slideOutHorizontally(tween(duration)) { width -> if (forward) -width / 3 else width / 3 } +
-                        fadeOut(tween(duration)))
+                (slideInHorizontally(tween(duration)) { width ->
+                    if (slideFromLeft) -width / 3 else width / 3
+                } + fadeIn(tween(duration))) togetherWith
+                    (slideOutHorizontally(tween(duration)) { width ->
+                        if (slideFromLeft) width / 3 else -width / 3
+                    } + fadeOut(tween(duration)))
             },
             label = "monthTransition",
-        ) { model ->
+        ) { (model, _) ->
             AppCalendar(
                 modifier = Modifier.fillMaxWidth(),
                 model = model,
@@ -363,6 +372,49 @@ private fun AgendaEventRow(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun CalendarSwipeHint(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "calendarSwipeHint")
+    val shiftDp by transition.animateFloat(
+        initialValue = -4f,
+        targetValue = 4f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "calendarSwipeHintShift",
+    )
+    val shiftPx = with(LocalDensity.current) { shiftDp.dp.toPx() }
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            contentDescription = null,
+            modifier = Modifier
+                .size(16.dp)
+                .graphicsLayer { translationX = shiftPx },
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+        )
+        Text(
+            modifier = Modifier.padding(horizontal = 4.dp),
+            text = stringResource(Res.string.calendar_swipe_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            modifier = Modifier
+                .size(16.dp)
+                .graphicsLayer { translationX = -shiftPx },
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+        )
     }
 }
 

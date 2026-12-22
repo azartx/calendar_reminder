@@ -61,7 +61,9 @@ class CalendarComponent(
             onSearchClick = {
                 navigation.push(NavTarget.SearchScreen)
             },
-            onCalendarHorizontalSwipe = viewModel::onCalendarSwiped
+            onPreviousMonthClick = viewModel::onPreviousMonthClicked,
+            onNextMonthClick = viewModel::onNextMonthClicked,
+            onCalendarHorizontalSwipe = viewModel::onCalendarSwiped,
         )
     }
 

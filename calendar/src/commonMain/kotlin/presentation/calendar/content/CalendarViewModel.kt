@@ -21,6 +21,7 @@ data class CalendarScreenState(
     val selectedDayEvents: List<CalendarEvent>,
     val selectedDayPickerMillis: Long?,
     val hasEventsInMonth: Boolean = false,
+    val slideNewMonthFromLeft: Boolean = false,
 )
 
 class CalendarViewModel(
@@ -36,6 +37,7 @@ class CalendarViewModel(
     private var selectedDayId: Long? = todayDayId()
     private var currentMonthEvents: List<CalendarEvent> = emptyList()
     private var observationJob: Job? = null
+    private var slideNewMonthFromLeft: Boolean = false
 
     private val _screenState = MutableStateFlow(
         CalendarScreenState(
@@ -63,7 +65,10 @@ class CalendarViewModel(
 
     fun onTodayClick() {
         val now = calendar.millisNow
-        calendarDate = calendar.yearOf(now) to calendar.monthOf(now)
+        val targetYear = calendar.yearOf(now)
+        val targetMonth = calendar.monthOf(now)
+        slideNewMonthFromLeft = isBeforeCurrentMonth(targetYear, targetMonth)
+        calendarDate = targetYear to targetMonth
         selectedDayId = todayDayId()
         observeCurrentMonth()
     }
@@ -74,6 +79,7 @@ class CalendarViewModel(
         val month = calendar.monthOf(localDayStart)
         val day = calendar.dayOfMonthOf(localDayStart)
         val dayId = getFormattedDateId(day = day, month = month, year = year)
+        slideNewMonthFromLeft = isBeforeCurrentMonth(year, month)
         calendarDate = year to month
         selectedDayId = dayId
         observeCurrentMonth()
@@ -81,14 +87,42 @@ class CalendarViewModel(
 
     fun onCalendarSwiped(swipeDirection: HorizontalSwipeDirection) {
         if (swipeDirection == HorizontalSwipeDirection.LEFT) {
+            // Finger right -> left: go back; the new month slides in from the right.
             loadPreviousCalendar()
+            slideNewMonthFromLeft = false
         } else {
+            // Finger left -> right: advance; the new month slides in from the left, following the finger.
             loadNextCalendar()
+            slideNewMonthFromLeft = true
         }
         val now = calendar.millisNow
         val todayYearMonth = calendar.yearOf(now) to calendar.monthOf(now)
         selectedDayId = if (calendarDate == todayYearMonth) todayDayId() else null
         observeCurrentMonth()
+    }
+
+    fun onPreviousMonthClicked() {
+        loadPreviousCalendar()
+        slideNewMonthFromLeft = true
+        clearSelectionForNonCurrentMonth()
+        observeCurrentMonth()
+    }
+
+    fun onNextMonthClicked() {
+        loadNextCalendar()
+        slideNewMonthFromLeft = false
+        clearSelectionForNonCurrentMonth()
+        observeCurrentMonth()
+    }
+
+    private fun clearSelectionForNonCurrentMonth() {
+        val now = calendar.millisNow
+        val todayYearMonth = calendar.yearOf(now) to calendar.monthOf(now)
+        selectedDayId = if (calendarDate == todayYearMonth) todayDayId() else null
+    }
+
+    private fun isBeforeCurrentMonth(year: Int, month: Int): Boolean {
+        return year < calendarDate.first || (year == calendarDate.first && month < calendarDate.second)
     }
 
     private fun observeCurrentMonth() {
@@ -104,6 +138,7 @@ class CalendarViewModel(
                 selectedDayId = selectedDayId,
                 selectedDayEvents = emptyList(),
                 selectedDayPickerMillis = selectedDayId?.let(::pickerMillisOf),
+                slideNewMonthFromLeft = slideNewMonthFromLeft,
             )
             return
         }
@@ -121,6 +156,7 @@ class CalendarViewModel(
                     selectedDayEvents = selectedDay?.let { eventsForDay(events, it) } ?: emptyList(),
                     selectedDayPickerMillis = selectedDay?.let(::pickerMillisOf),
                     hasEventsInMonth = events.isNotEmpty(),
+                    slideNewMonthFromLeft = slideNewMonthFromLeft,
                 )
             }
         }

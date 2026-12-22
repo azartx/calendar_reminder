@@ -2,6 +2,8 @@ package com.solo4.domain.eventmanager
 
 import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.model.RepeatFrequency
+import com.solo4.core.calendar.recurrence.nextOccurrenceForReminder
 import com.solo4.core.kmputils.MultiplatformContext
 import java.awt.Color
 import java.awt.Image
@@ -60,17 +62,50 @@ internal class JvmEventsNotificationManager(
         if (reminderIndex !in 0 until MAX_REMINDERS_PER_EVENT) return
         if (!canScheduleEvent()) return
 
-        val triggerAt = event.eventTimeMillis - scheduleBeforeMillis
+        val occurrence = if (event.repeatFrequency == RepeatFrequency.NONE) {
+            event
+        } else {
+            event.nextOccurrenceForReminder(calendar.millisNow, scheduleBeforeMillis, calendar)
+                ?: return
+        }
+
+        val triggerAt = occurrence.eventTimeMillis - scheduleBeforeMillis
         val delayMillis = triggerAt - calendar.millisNow
         if (delayMillis <= 0L) return
 
-        val key = taskKey(event.eventId, reminderIndex)
+        val key = taskKey(occurrence.eventId, reminderIndex)
         scheduledTasks.remove(key)?.cancel(false)
 
         val future = scheduler.schedule(
             {
-                showNotification(event)
                 scheduledTasks.remove(key)
+                showNotification(occurrence)
+                scheduleNextOccurrenceIfRecurring(occurrence, scheduleBeforeMillis, reminderIndex)
+            },
+            delayMillis,
+            TimeUnit.MILLISECONDS,
+        )
+        scheduledTasks[key] = future
+    }
+
+    private fun scheduleNextOccurrenceIfRecurring(
+        event: CalendarEvent,
+        scheduleBeforeMillis: Long,
+        reminderIndex: Int,
+    ) {
+        if (event.repeatFrequency == RepeatFrequency.NONE) return
+        val triggerAt = event.eventTimeMillis - scheduleBeforeMillis
+        val threshold = maxOf(calendar.millisNow, triggerAt) + 1L
+        val next = event.nextOccurrenceForReminder(threshold, scheduleBeforeMillis, calendar) ?: return
+        val delayMillis = next.eventTimeMillis - scheduleBeforeMillis - calendar.millisNow
+        if (delayMillis <= 0L) return
+        val key = taskKey(next.eventId, reminderIndex)
+        scheduledTasks.remove(key)?.cancel(false)
+        val future = scheduler.schedule(
+            {
+                scheduledTasks.remove(key)
+                showNotification(next)
+                scheduleNextOccurrenceIfRecurring(next, scheduleBeforeMillis, reminderIndex)
             },
             delayMillis,
             TimeUnit.MILLISECONDS,

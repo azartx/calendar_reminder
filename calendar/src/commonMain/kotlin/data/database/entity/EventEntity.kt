@@ -28,4 +28,10 @@ data class EventEntity(
 
     @ColumnInfo(name = "reminder_offsets", defaultValue = "''")
     val reminderOffsets: String = "",
+
+    @ColumnInfo(name = "repeat_frequency", defaultValue = "'NONE'")
+    val repeatFrequency: String = "NONE",
+
+    @ColumnInfo(name = "repeat_end_day_id")
+    val repeatEndDayId: Long? = null,
 )

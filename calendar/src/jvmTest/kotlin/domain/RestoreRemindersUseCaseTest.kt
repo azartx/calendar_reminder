@@ -12,6 +12,9 @@ import com.solo4.domain.eventmanager.ScheduledReminder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -85,6 +88,50 @@ class RestoreRemindersUseCaseTest {
         assertEquals(listOf(0, 1, 2, 0), manager.reminders.map { it.reminderIndex })
     }
 
+    @Test
+    fun restoresNextOccurrenceForRecurringEvent() = runBlocking {
+        val now = LocalDateTime.of(2026, 12, 21, 9, 50)
+            .toInstant(ZoneOffset.UTC)
+            .toEpochMilli()
+        val calendar = FixedUtcCalendar(now)
+        val eventTime = LocalDateTime.of(2026, 12, 21, 10, 0)
+            .toInstant(ZoneOffset.UTC)
+            .toEpochMilli()
+        val events = listOf(
+            EventEntity(
+                id = 20,
+                dayId = 20261221L,
+                title = "Daily",
+                description = "",
+                eventTimeMillis = eventTime,
+                scheduleBeforeMillis = 0L,
+                reminderOffsets = "0,900000",
+                repeatFrequency = "DAILY",
+                repeatEndDayId = 20261223L,
+            )
+        )
+        val manager = RecordingNotificationManager()
+
+        RestoreRemindersUseCase(
+            eventsDao = FakeEventsDao(events),
+            mapper = CalendarEventMapper(),
+            eventsNotificationManager = manager,
+            calendar = calendar,
+        ).invoke()
+
+        assertEquals(2, manager.reminders.size)
+        assertEquals(listOf(0, 1), manager.reminders.map { it.reminderIndex })
+        assertEquals(listOf(0L, 900_000L), manager.reminders.map { it.scheduleBeforeMillis })
+        assertEquals(listOf(20261221L, 20261222L), manager.reminders.map { it.event.dayMillis })
+        assertEquals(
+            listOf(
+                LocalDateTime.of(2026, 12, 21, 10, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
+                LocalDateTime.of(2026, 12, 22, 10, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
+            ),
+            manager.reminders.map { it.event.eventTimeMillis },
+        )
+    }
+
     private fun eventEntity(id: Int, eventTime: Long, before: Long) = EventEntity(
         id = id,
         dayId = 20261221L,
@@ -128,6 +175,30 @@ class RestoreRemindersUseCaseTest {
             this.reminders += reminders
         }
         override fun canScheduleEvent(): Boolean = true
+    }
+
+    private class FixedUtcCalendar(override val millisNow: Long) : CalendarWrapper {
+        override val timeZoneOffset: Int = 0
+
+        override fun timeZoneOffsetAt(millis: Long): Int = 0
+
+        override fun yearOf(dateMillis: Long): Int =
+            Instant.ofEpochMilli(dateMillis).atZone(ZoneOffset.UTC).year
+
+        override fun monthOf(dateMillis: Long): Int =
+            Instant.ofEpochMilli(dateMillis).atZone(ZoneOffset.UTC).monthValue
+
+        override fun dayOfMonthOf(dateMillis: Long): Int =
+            Instant.ofEpochMilli(dateMillis).atZone(ZoneOffset.UTC).dayOfMonth
+
+        override fun millisOf(year: Int, month: Int, day: Int): Long =
+            LocalDateTime.of(year, month, day, 0, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
+
+        override fun toDatePickerMillis(localDayStartMillis: Long): Long = localDayStartMillis
+
+        override fun fromDatePickerMillis(datePickerUtcMillis: Long): Long = datePickerUtcMillis
+
+        override fun getDisplayMonthName(month: Int): String = ""
     }
 
     private class FakeCalendar(private val now: Long) : CalendarWrapper {

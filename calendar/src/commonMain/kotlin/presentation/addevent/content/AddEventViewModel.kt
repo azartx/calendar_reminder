@@ -21,6 +21,7 @@ import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.getDateFormatter
 import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.calendar.model.Millis
+import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.core.mvi.screenstate.ScreenStateDelegate
 import com.solo4.core.mvi.decompose.ViewModel
 import com.solo4.core.permissions.Notifications
@@ -44,6 +45,8 @@ data class InitialSelection(
     val isTimeEnabled: Boolean = true,
     val isNotificationEnabled: Boolean = false,
     val scheduleBefore: Set<Millis> = setOf(Millis.MINUTES_15),
+    val repeatFrequency: RepeatFrequency = RepeatFrequency.NONE,
+    val repeatEndDayId: Long? = null,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,6 +74,8 @@ class AddEventViewModel(
         initialTimeEnabled = initialSelection.isTimeEnabled,
         initialNotificationEnabled = initialSelection.isNotificationEnabled,
         initialScheduleBefore = initialSelection.scheduleBefore,
+        initialRepeatFrequency = initialSelection.repeatFrequency,
+        initialRepeatEndDayId = initialSelection.repeatEndDayId,
     ) {
 
     val isEditMode: Boolean = editingEvent != null
@@ -98,6 +103,16 @@ class AddEventViewModel(
         TimePickerState(initialSelection.hour, initialSelection.minute, true)
     )
     val timePickerState = _timePickerState.asStateFlow()
+
+    private val _repeatEndDatePickerState = MutableStateFlow(
+        DatePickerState(
+            getDefaultLocale(),
+            initialSelectedDateMillis = initialSelection.repeatEndDayId?.let { dayId ->
+                calendar.toDatePickerMillis(calendar.formatDateIdToDayMillis(dayId))
+            },
+        )
+    )
+    val repeatEndDatePickerState = _repeatEndDatePickerState.asStateFlow()
 
     private val _navigationState = MutableSharedFlow<Unit>(
         extraBufferCapacity = 1,
@@ -201,6 +216,35 @@ class AddEventViewModel(
         }
     }
 
+    fun onRepeatFrequencySelected(frequency: RepeatFrequency) {
+        viewModelScope.launch {
+            if (frequency == RepeatFrequency.NONE) {
+                _repeatEndDatePickerState.value.selectedDateMillis = null
+            }
+            handleEvent(AddEventScreenEvent.OnRepeatFrequencySelected(frequency))
+        }
+    }
+
+    fun onRepeatEndDateConfirmed() {
+        viewModelScope.launch {
+            val selectedMillis = _repeatEndDatePickerState.value.selectedDateMillis ?: return@launch
+            val localDayStart = calendar.removeTimezoneOffset(selectedMillis)
+            val dayId = getFormattedDateId(
+                day = calendar.dayOfMonthOf(localDayStart),
+                month = calendar.monthOf(localDayStart),
+                year = calendar.yearOf(localDayStart),
+            )
+            handleEvent(AddEventScreenEvent.OnRepeatEndDaySelected(dayId))
+        }
+    }
+
+    fun onRepeatEndDateCleared() {
+        viewModelScope.launch {
+            _repeatEndDatePickerState.value.selectedDateMillis = null
+            handleEvent(AddEventScreenEvent.OnRepeatEndDaySelected(null))
+        }
+    }
+
     fun onTemplateSelected(template: EventTemplate) {
         viewModelScope.launch {
             handleEvent(AddEventScreenEvent.OnTitleTextChanged(template.title))
@@ -229,6 +273,16 @@ class AddEventViewModel(
             if (!errorDelegate.isScreenStateValid(data)) return@launch
 
             val eventDate = getDateFromPicker()
+            val startDayId = calendar.formattedDayIdOf(eventDate)
+            val repeatFrequency = data.repeatFrequency
+            val repeatEndDayId = data.repeatEndDayId
+            if (repeatFrequency != RepeatFrequency.NONE &&
+                repeatEndDayId != null &&
+                repeatEndDayId < startDayId
+            ) {
+                errorDelegate.updateError { it.copy(isRepeatEndValid = false) }
+                return@launch
+            }
             val eventTimeMillis = if (data.isTimeEnabled) {
                 eventDate + _timePickerState.value.millis
             } else {
@@ -248,12 +302,14 @@ class AddEventViewModel(
             val scheduleBeforeMillis = reminderOffsets.firstOrNull() ?: Millis.NONE.millis
             val event = CalendarEvent(
                 eventId = editingEvent?.eventId ?: 0,
-                dayMillis = calendar.formattedDayIdOf(eventDate),
+                dayMillis = startDayId,
                 title = data.title,
                 description = data.description,
                 eventTimeMillis = eventTimeMillis,
                 scheduleBeforeMillis = scheduleBeforeMillis,
                 reminderOffsetsMillis = reminderOffsets,
+                repeatFrequency = repeatFrequency,
+                repeatEndDayId = if (repeatFrequency == RepeatFrequency.NONE) null else repeatEndDayId,
             )
             runCatching {
                 val eventId = addEventRepository.saveEvent(event)
@@ -331,6 +387,8 @@ private fun computeInitialSelection(
             isTimeEnabled = hasTime,
             isNotificationEnabled = hasTime && editingOffsets.isNotEmpty(),
             scheduleBefore = scheduleBefore,
+            repeatFrequency = editingEvent.repeatFrequency,
+            repeatEndDayId = editingEvent.repeatEndDayId,
         )
     }
 

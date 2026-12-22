@@ -104,3 +104,17 @@ val MIGRATION_8_9 = object : Migration(8, 9) {
         )
     }
 }
+
+/**
+ * Recurring events: rule string and optional inclusive end day (YYYYMMDD).
+ */
+val MIGRATION_9_10 = object : Migration(9, 10) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "ALTER TABLE events_table ADD COLUMN repeat_frequency TEXT NOT NULL DEFAULT 'NONE'"
+        )
+        connection.execSQL(
+            "ALTER TABLE events_table ADD COLUMN repeat_end_day_id INTEGER"
+        )
+    }
+}

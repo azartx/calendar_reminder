@@ -1,9 +1,11 @@
 package com.solo4.calendarreminder.calendar.presentation.addevent.content.state
 
 import com.solo4.core.calendar.model.Millis
+import com.solo4.core.calendar.model.RepeatFrequency
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class AddEventScreenStateDelegateTest {
 
@@ -44,5 +46,21 @@ class AddEventScreenStateDelegateTest {
 
         delegate.handleEvent(AddEventScreenEvent.OnSchedulingFilterChipsReplaced(emptySet()))
         assertEquals(setOf(Millis.MINUTES_15), delegate.screenState.value.selectedScheduleBeforeMillis)
+    }
+
+    @Test
+    fun repeatSelectionClearsEndDateWhenDisabled() = runBlocking {
+        val delegate = AddEventScreenStateDelegate(
+            initialSelectedDate = "22.12.2026 10:00",
+        )
+
+        delegate.handleEvent(AddEventScreenEvent.OnRepeatFrequencySelected(RepeatFrequency.WEEKLY))
+        delegate.handleEvent(AddEventScreenEvent.OnRepeatEndDaySelected(20270131L))
+        assertEquals(RepeatFrequency.WEEKLY, delegate.screenState.value.repeatFrequency)
+        assertEquals(20270131L, delegate.screenState.value.repeatEndDayId)
+
+        delegate.handleEvent(AddEventScreenEvent.OnRepeatFrequencySelected(RepeatFrequency.NONE))
+        assertEquals(RepeatFrequency.NONE, delegate.screenState.value.repeatFrequency)
+        assertNull(delegate.screenState.value.repeatEndDayId)
     }
 }

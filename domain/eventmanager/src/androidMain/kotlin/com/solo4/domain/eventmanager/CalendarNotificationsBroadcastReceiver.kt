@@ -11,6 +11,9 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.solo4.core.calendar.getPlatformCalendar
+import com.solo4.core.calendar.model.RepeatFrequency
+import com.solo4.core.calendar.recurrence.nextOccurrenceForReminder
 import com.solo4.domain.eventmanager.mapper.CalendarEventMapper
 import com.solo4.domain.eventmanager.model.Event
 import java.text.SimpleDateFormat
@@ -48,6 +51,8 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
             scheduleSnooze(appContext, parcelEvent)
             return
         }
+        scheduleNextRecurringOccurrenceIfNeeded(appContext, parcelEvent, mapper)
+
         if (!notificationManager.areNotificationsEnabled()) {
             Log.w(TAG, "Notifications are disabled; skip notify for eventId=${event.eventId}")
             return
@@ -134,6 +139,28 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
         } catch (e: SecurityException) {
             Log.e(TAG, "Missing notification permission for eventId=${event.eventId}", e)
         }
+    }
+
+    private fun scheduleNextRecurringOccurrenceIfNeeded(
+        appContext: Context,
+        parcelEvent: Event,
+        mapper: CalendarEventMapper,
+    ) {
+        if (parcelEvent.repeatFrequency == RepeatFrequency.NONE) return
+        val offset = parcelEvent.reminderOffsetMillis
+        if (offset < 0L) return
+        val calendar = getPlatformCalendar()
+        val event = mapper.map(parcelEvent)
+        val triggerAtMillis = parcelEvent.eventTimeMillis - offset
+        val threshold = maxOf(calendar.millisNow, triggerAtMillis) + 1L
+        val nextOccurrence = event.nextOccurrenceForReminder(threshold, offset, calendar) ?: return
+        scheduleAndroidReminder(
+            context = appContext,
+            calendar = calendar,
+            event = nextOccurrence,
+            scheduleBeforeMillis = offset,
+            reminderIndex = parcelEvent.reminderIndex,
+        )
     }
 
     private fun scheduleSnooze(appContext: Context, event: Event) {

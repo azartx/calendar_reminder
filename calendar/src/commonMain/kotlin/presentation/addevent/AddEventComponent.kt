@@ -55,6 +55,7 @@ class AddEventComponent(
         val errorState by viewModel.errorDelegate.errorState.collectAsState()
         val datePickerState by viewModel.datePickerState.collectAsState()
         val timePickerState by viewModel.timePickerState.collectAsState()
+        val repeatEndDatePickerState by viewModel.repeatEndDatePickerState.collectAsState()
         val templates by viewModel.templates.collectAsState()
         LaunchedEffect(viewModel) {
             viewModel.navigationState.collectLatest { navigation.pop() }
@@ -65,6 +66,7 @@ class AddEventComponent(
             errorState = errorState,
             datePickerState = datePickerState,
             timePickerState = timePickerState,
+            repeatEndDatePickerState = repeatEndDatePickerState,
             scheduleBeforeMillis = remember { viewModel.scheduleBeforeMillis },
             isEditMode = viewModel.isEditMode,
             templates = templates,
@@ -75,6 +77,9 @@ class AddEventComponent(
             onTimePickerConfirmClick = viewModel::onTimePickerConfirmed,
             onTimePickerDismissClick = viewModel::onTimePickerCancelled,
             onSchedulingFilterChipClicked = viewModel::onSchedulingFilterChipClicked,
+            onRepeatFrequencySelected = viewModel::onRepeatFrequencySelected,
+            onRepeatEndDateConfirmed = viewModel::onRepeatEndDateConfirmed,
+            onRepeatEndDateCleared = viewModel::onRepeatEndDateCleared,
             onTitleTextFieldChanged = viewModel::onTitleTextFieldChanged,
             onDescriptionTextFieldChanged = viewModel::onDescriptionTextFieldChanged,
             onDatePickerButtonPressed = viewModel::onDatePickerButtonPressed,

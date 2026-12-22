@@ -19,6 +19,10 @@ data class CalendarEvent(
      * Null means a legacy payload/row that only has [scheduleBeforeMillis].
      */
     val reminderOffsetsMillis: List<Long>? = null,
+    /** Recurrence rule; NONE means a one-off event. */
+    val repeatFrequency: RepeatFrequency = RepeatFrequency.NONE,
+    /** Inclusive last day (YYYYMMDD) of the recurrence, null = repeats forever. */
+    val repeatEndDayId: Long? = null,
 ) {
     /** Normalized, sorted offsets (>= 0) for this event. */
     val reminderOffsets: List<Long>

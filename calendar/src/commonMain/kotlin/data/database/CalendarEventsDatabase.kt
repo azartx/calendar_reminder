@@ -24,7 +24,7 @@ import com.solo4.calendarreminder.data.database.entity.SettingEntity
         SettingEntity::class,
         EventTemplateEntity::class,
     ],
-    version = 9
+    version = 10
 )
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class CalendarEventsDatabase : RoomDatabase() {

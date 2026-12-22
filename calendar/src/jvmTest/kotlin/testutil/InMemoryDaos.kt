@@ -53,21 +53,35 @@ class InMemoryEventsDao : EventsDao {
     }
 
     override suspend fun getEventsBetweenDays(startDayId: Long, endDayId: Long): List<EventEntity> {
-        return events
-            .filter { it.dayId in startDayId..endDayId }
-            .sortedWith(compareBy<EventEntity> { it.dayId }.thenBy { if (it.eventTimeMillis == 0L) 0 else 1 }.thenBy { it.eventTimeMillis })
+        return eventsInRange(startDayId, endDayId)
     }
 
     override fun observeEventsBetweenDays(startDayId: Long, endDayId: Long): Flow<List<EventEntity>> {
-        return flowOf(
-            events
-                .filter { it.dayId in startDayId..endDayId }
-                .sortedWith(compareBy<EventEntity> { it.dayId }.thenBy { if (it.eventTimeMillis == 0L) 0 else 1 }.thenBy { it.eventTimeMillis })
-        )
+        return flowOf(eventsInRange(startDayId, endDayId))
     }
 
     override fun observeDayEvents(dayId: Long): Flow<List<EventEntity>> {
-        return flowOf(events.filter { it.dayId == dayId }.sortedForDay())
+        return flowOf(eventsForDay(dayId))
+    }
+
+    private fun eventsInRange(startDayId: Long, endDayId: Long): List<EventEntity> {
+        return events
+            .filter { entity -> matchesRange(entity, startDayId, endDayId) }
+            .sortedWith(compareBy<EventEntity> { it.dayId }.thenBy { if (it.eventTimeMillis == 0L) 0 else 1 }.thenBy { it.eventTimeMillis })
+    }
+
+    private fun eventsForDay(dayId: Long): List<EventEntity> {
+        return events
+            .filter { entity -> matchesRange(entity, dayId, dayId) }
+            .sortedForDay()
+    }
+
+    private fun matchesRange(entity: EventEntity, startDayId: Long, endDayId: Long): Boolean {
+        if (entity.dayId in startDayId..endDayId) return true
+        if (entity.repeatFrequency == "NONE") return false
+        if (entity.dayId > endDayId) return false
+        val end = entity.repeatEndDayId
+        return end == null || end >= startDayId
     }
 
     override suspend fun setDay(dayEntity: DayEntity) {

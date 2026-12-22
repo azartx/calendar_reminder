@@ -11,7 +11,7 @@ import org.koin.dsl.module
 val calendarModule = module {
     scope<CalendarComponent> {
         //data
-        scoped { CalendarRepository(get(), get()) }
+        scoped { CalendarRepository(get(), get(), get()) }
         scoped { CalendarEventMapper() }
 
         // domain

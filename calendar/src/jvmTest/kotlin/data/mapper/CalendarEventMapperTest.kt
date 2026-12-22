@@ -2,6 +2,7 @@ package com.solo4.calendarreminder.data.mapper
 
 import com.solo4.calendarreminder.data.database.entity.EventEntity
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.model.RepeatFrequency
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -53,6 +54,30 @@ class CalendarEventMapperTest {
 
         assertEquals(listOf(900_000L), restored.reminderOffsets)
         assertEquals(900_000L, restored.scheduleBeforeMillis)
+    }
+
+    @Test
+    fun mapsRepeatFieldsToEntityAndBack() {
+        val event = CalendarEvent(
+            eventId = 9,
+            dayMillis = 20261222L,
+            title = "Weekly",
+            description = "",
+            eventTimeMillis = 10_000L,
+            repeatFrequency = RepeatFrequency.WEEKLY,
+            repeatEndDayId = 20270131L,
+        )
+
+        val entity = mapper.mapToDayEventRelation(event)
+        assertEquals("WEEKLY", entity.repeatFrequency)
+        assertEquals(20270131L, entity.repeatEndDayId)
+
+        val restored = mapper.mapToCalendarEvent(entity)
+        assertEquals(RepeatFrequency.WEEKLY, restored.repeatFrequency)
+        assertEquals(20270131L, restored.repeatEndDayId)
+
+        val unknown = mapper.mapToCalendarEvent(entity.copy(repeatFrequency = "SOMETHING_ELSE"))
+        assertEquals(RepeatFrequency.NONE, unknown.repeatFrequency)
     }
 
     @Test

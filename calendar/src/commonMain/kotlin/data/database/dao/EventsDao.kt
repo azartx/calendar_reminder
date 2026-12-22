@@ -54,7 +54,12 @@ interface EventsDao {
     @Query(
         """
         SELECT * FROM events_table
-        WHERE day_id BETWEEN :startDayId AND :endDayId
+        WHERE (day_id BETWEEN :startDayId AND :endDayId)
+           OR (
+               repeat_frequency != 'NONE'
+               AND day_id <= :endDayId
+               AND (repeat_end_day_id IS NULL OR repeat_end_day_id >= :startDayId)
+           )
         ORDER BY day_id ASC,
                  CASE WHEN event_time_millis = 0 THEN 0 ELSE 1 END,
                  event_time_millis ASC
@@ -65,7 +70,12 @@ interface EventsDao {
     @Query(
         """
         SELECT * FROM events_table
-        WHERE day_id BETWEEN :startDayId AND :endDayId
+        WHERE (day_id BETWEEN :startDayId AND :endDayId)
+           OR (
+               repeat_frequency != 'NONE'
+               AND day_id <= :endDayId
+               AND (repeat_end_day_id IS NULL OR repeat_end_day_id >= :startDayId)
+           )
         ORDER BY day_id ASC,
                  CASE WHEN event_time_millis = 0 THEN 0 ELSE 1 END,
                  event_time_millis ASC
@@ -77,6 +87,11 @@ interface EventsDao {
         """
         SELECT * FROM events_table
         WHERE day_id = :dayId
+           OR (
+               repeat_frequency != 'NONE'
+               AND day_id <= :dayId
+               AND (repeat_end_day_id IS NULL OR repeat_end_day_id >= :dayId)
+           )
         ORDER BY CASE WHEN event_time_millis = 0 THEN 0 ELSE 1 END,
                  event_time_millis ASC
         """

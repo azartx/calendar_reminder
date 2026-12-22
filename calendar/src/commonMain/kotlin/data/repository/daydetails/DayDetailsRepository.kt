@@ -12,6 +12,12 @@ class DayDetailsRepository(
     private val mapper: CalendarEventMapper,
 ) {
 
+    suspend fun getEventById(eventId: Int): CalendarEvent? {
+        return withContext(Dispatchers.IO) {
+            eventsDao.getEventById(eventId)?.let(mapper::mapToCalendarEvent)
+        }
+    }
+
     suspend fun removeEvent(eventId: Int) {
         withContext(Dispatchers.IO) {
             eventsDao.removeEventById(eventId)

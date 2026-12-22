@@ -1,6 +1,7 @@
 package com.solo4.calendarreminder.calendar.presentation.addevent.content.state
 
 import com.solo4.core.calendar.model.Millis
+import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.core.mvi.screenstate.ScreenState
 
 data class AddEventScreenState(
@@ -12,5 +13,7 @@ data class AddEventScreenState(
     val isTimeEnabled: Boolean = true,
     val isNotificationEnabled: Boolean = false,
     val selectedScheduleBeforeMillis: Set<Millis> = setOf(Millis.MINUTES_15),
+    val repeatFrequency: RepeatFrequency = RepeatFrequency.NONE,
+    val repeatEndDayId: Long? = null,
     val isSaveError: Boolean = false,
 ) : ScreenState

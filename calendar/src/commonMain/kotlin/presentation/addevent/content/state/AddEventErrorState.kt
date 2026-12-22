@@ -4,5 +4,6 @@ import com.solo4.core.mvi.errorscreenstate.ErrorState
 
 data class AddEventErrorState(
     val isTitleValid: Boolean = true,
-    val isDescriptionValid: Boolean = true
+    val isDescriptionValid: Boolean = true,
+    val isRepeatEndValid: Boolean = true,
 ) : ErrorState

@@ -3,7 +3,9 @@ package com.solo4.calendarreminder.calendar.data.repository.calendar
 import com.solo4.calendarreminder.data.database.dao.EventsDao
 import com.solo4.calendarreminder.data.database.entity.EventEntity
 import com.solo4.calendarreminder.data.mapper.CalendarEventMapper
+import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.recurrence.expandOccurrences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
@@ -12,25 +14,32 @@ import kotlinx.coroutines.withContext
 
 class CalendarRepository(
     private val mapper: CalendarEventMapper,
-    private val eventsDao: EventsDao
+    private val eventsDao: EventsDao,
+    private val calendar: CalendarWrapper,
 ) {
 
     suspend fun getMonthEvents(yearMonthDay: Long): List<CalendarEvent> {
         return withContext(Dispatchers.IO) {
-            mapper.mapToCalendarEvents(
-                dayEventRelation = eventsDao.getDayById(yearMonthDay) ?: return@withContext emptyList()
-            ).sortedWith(dayEventComparator)
+            val relation = eventsDao.getDayById(yearMonthDay) ?: return@withContext emptyList()
+            val events = mapper.mapToCalendarEvents(dayEventRelation = relation)
+            events.flatMap { event ->
+                event.expandOccurrences(yearMonthDay, yearMonthDay, calendar)
+            }.sortedWith(dayEventComparator)
         }
     }
 
     fun observeMonthEvents(startDayId: Long, endDayId: Long): Flow<List<CalendarEvent>> {
         return eventsDao.observeEventsBetweenDays(startDayId, endDayId)
-            .map { entities -> entities.map(mapper::mapToCalendarEvent) }
+            .map { entities ->
+                expandEntities(entities, startDayId, endDayId)
+            }
     }
 
     fun observeDayEvents(dayId: Long): Flow<List<CalendarEvent>> {
         return eventsDao.observeDayEvents(dayId)
-            .map { entities -> entities.map(mapper::mapToCalendarEvent) }
+            .map { entities ->
+                expandEntities(entities, dayId, dayId)
+            }
     }
 
     suspend fun hasDayEvents(dayId: Long): Boolean {
@@ -41,12 +50,30 @@ class CalendarRepository(
 
     suspend fun getDayIdsWithEvents(startDayId: Long, endDayId: Long): Set<Long> {
         return withContext(Dispatchers.IO) {
-            eventsDao.getDayIdsWithEvents(startDayId, endDayId).toSet()
+            val events = eventsDao.getEventsBetweenDays(startDayId, endDayId)
+                .map(mapper::mapToCalendarEvent)
+            events.flatMap { event ->
+                event.expandOccurrences(startDayId, endDayId, calendar)
+            }.map { it.dayMillis }.toSet()
         }
     }
 
+    private fun expandEntities(
+        entities: List<EventEntity>,
+        startDayId: Long,
+        endDayId: Long,
+    ): List<CalendarEvent> {
+        return entities
+            .flatMap { entity ->
+                mapper.mapToCalendarEvent(entity)
+                    .expandOccurrences(startDayId, endDayId, calendar)
+            }
+            .sortedWith(dayEventComparator)
+    }
+
     private companion object {
-        val dayEventComparator = compareBy<CalendarEvent> { if (it.eventTimeMillis == 0L) 0 else 1 }
+        val dayEventComparator = compareBy<CalendarEvent> { it.dayMillis }
+            .thenBy { if (it.eventTimeMillis == 0L) 0 else 1 }
             .thenBy { it.eventTimeMillis }
     }
 }

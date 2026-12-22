@@ -62,7 +62,7 @@
 
 ## Features
 * edit event functionality
-* repeat events functionality
+* [x] повторяющиеся события (ежедневно/еженедельно/ежемесячно/ежегодно, дата окончания, миграция 9→10, разворачивание вхождений в запросах, планирование следующего срабатывания на Android/JVM, backup, тесты)
 * favourites
 * notes
 * periodic events with event tags

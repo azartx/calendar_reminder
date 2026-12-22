@@ -2,6 +2,8 @@ package com.solo4.domain.eventmanager
 
 import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.model.RepeatFrequency
+import com.solo4.core.calendar.recurrence.nextOccurrenceForReminder
 import com.solo4.core.kmputils.MultiplatformContext
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionSound
@@ -39,13 +41,19 @@ internal class IosEventsNotificationManager(
         if (event.eventTimeMillis <= 0L) return
         if (scheduleBeforeMillis < 0L) return
         if (reminderIndex !in 0 until MAX_REMINDERS_PER_EVENT) return
-        val triggerAtMillis = event.eventTimeMillis - scheduleBeforeMillis
+        val occurrence = if (event.repeatFrequency == RepeatFrequency.NONE) {
+            event
+        } else {
+            event.nextOccurrenceForReminder(calendar.millisNow, scheduleBeforeMillis, calendar)
+                ?: return
+        }
+        val triggerAtMillis = occurrence.eventTimeMillis - scheduleBeforeMillis
         val delayMillis = triggerAtMillis - calendar.millisNow
         if (delayMillis <= 0L) return
 
         val content = UNMutableNotificationContent().apply {
-            setTitle(event.title)
-            setBody(event.description)
+            setTitle(occurrence.title)
+            setBody(occurrence.description)
             setSound(UNNotificationSound.defaultSound)
         }
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(

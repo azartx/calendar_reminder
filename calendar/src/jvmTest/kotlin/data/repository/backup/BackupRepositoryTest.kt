@@ -13,6 +13,7 @@ import com.solo4.calendarreminder.data.mapper.CalendarEventMapper
 import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.calendar.model.Millis
+import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.domain.eventmanager.EventsNotificationManager
 import com.solo4.domain.eventmanager.ScheduledReminder
 import kotlinx.coroutines.runBlocking
@@ -56,6 +57,8 @@ class BackupRepositoryTest {
             eventTimeMillis = 10_000L,
             scheduleBeforeMillis = 0L,
             reminderOffsetsMillis = listOf(0L, 5_000L),
+            repeatFrequency = RepeatFrequency.WEEKLY,
+            repeatEndDayId = 20270131L,
         )
         val pastEvent = CalendarEvent(
             dayMillis = 20261221L,
@@ -111,6 +114,8 @@ class BackupRepositoryTest {
         val restoredFutureModel = fixture.mapper.mapToCalendarEvent(restoredFuture)
         assertEquals(listOf(0L, 5_000L), restoredFutureModel.reminderOffsets)
         assertEquals(listOf(0L, 5_000L), restoredFutureModel.reminderOffsetsMillis)
+        assertEquals(RepeatFrequency.WEEKLY, restoredFutureModel.repeatFrequency)
+        assertEquals(20270131L, restoredFutureModel.repeatEndDayId)
 
         val restoredNotes = fixture.notesDao.getAllHistory()
         assertEquals(1, restoredNotes.size)

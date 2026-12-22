@@ -1,6 +1,7 @@
 package com.solo4.calendarreminder.calendar.presentation.addevent.content.state
 
 import com.solo4.core.calendar.model.Millis
+import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.core.mvi.errorscreenstate.ErrorDelegate
 import com.solo4.core.mvi.screenstate.ScreenStateDelegate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +15,8 @@ class AddEventScreenStateDelegate(
     initialTimeEnabled: Boolean = true,
     initialNotificationEnabled: Boolean = false,
     initialScheduleBefore: Set<Millis> = setOf(Millis.MINUTES_15),
+    initialRepeatFrequency: RepeatFrequency = RepeatFrequency.NONE,
+    initialRepeatEndDayId: Long? = null,
 ) : ScreenStateDelegate<AddEventScreenState, AddEventErrorState, AddEventScreenEvent> {
 
     private val _screenState = MutableStateFlow(
@@ -24,6 +27,8 @@ class AddEventScreenStateDelegate(
             isTimeEnabled = initialTimeEnabled,
             isNotificationEnabled = initialNotificationEnabled,
             selectedScheduleBeforeMillis = initialScheduleBefore,
+            repeatFrequency = initialRepeatFrequency,
+            repeatEndDayId = if (initialRepeatFrequency == RepeatFrequency.NONE) null else initialRepeatEndDayId,
         )
     )
     override val screenState: StateFlow<AddEventScreenState> = _screenState.asStateFlow()
@@ -44,6 +49,8 @@ class AddEventScreenStateDelegate(
             is AddEventScreenEvent.OnNotificationEnabledChanged -> onNotificationEnabledChanged(event.isEnabled)
             is AddEventScreenEvent.OnSchedulingFilterChipClicked -> onSchedulingFilterChipClicked(event.millis)
             is AddEventScreenEvent.OnSchedulingFilterChipsReplaced -> onSchedulingFilterChipsReplaced(event.millis)
+            is AddEventScreenEvent.OnRepeatFrequencySelected -> onRepeatFrequencySelected(event.frequency)
+            is AddEventScreenEvent.OnRepeatEndDaySelected -> onRepeatEndDaySelected(event.dayId)
             AddEventScreenEvent.OnSaveFailed -> onSaveFailed()
         }
     }
@@ -152,6 +159,21 @@ class AddEventScreenStateDelegate(
             _screenState.value.copy(
                 selectedScheduleBeforeMillis = millis.ifEmpty { setOf(Millis.MINUTES_15) }
             )
+        )
+    }
+
+    private fun onRepeatFrequencySelected(frequency: RepeatFrequency) {
+        _screenState.tryEmit(
+            _screenState.value.copy(
+                repeatFrequency = frequency,
+                repeatEndDayId = if (frequency == RepeatFrequency.NONE) null else _screenState.value.repeatEndDayId,
+            )
+        )
+    }
+
+    private fun onRepeatEndDaySelected(dayId: Long?) {
+        _screenState.tryEmit(
+            _screenState.value.copy(repeatEndDayId = dayId)
         )
     }
 

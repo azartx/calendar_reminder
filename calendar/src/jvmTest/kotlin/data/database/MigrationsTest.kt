@@ -154,6 +154,50 @@ class MigrationsTest {
         assertEquals("", queryString("SELECT reminder_offsets FROM events_table WHERE title = 'New'"))
     }
 
+    @Test
+    fun migration9to10_addsRepeatColumnsWithDefaults() {
+        connection.execSQL(
+            """
+            CREATE TABLE events_table (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                day_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL,
+                event_time_millis INTEGER NOT NULL,
+                schedule_before_millis INTEGER NOT NULL DEFAULT 0,
+                reminder_offsets TEXT NOT NULL DEFAULT ''
+            )
+            """.trimIndent()
+        )
+        connection.execSQL(
+            """
+            INSERT INTO events_table (id, day_id, title, description, event_time_millis, schedule_before_millis, reminder_offsets)
+            VALUES (1, 20261221, 'Existing', '', 2000, 900000, '900000')
+            """.trimIndent()
+        )
+
+        MIGRATION_9_10.migrate(connection)
+
+        assertEquals("NONE", queryString("SELECT repeat_frequency FROM events_table WHERE id = 1"))
+        assertEquals(true, queryIsNull("SELECT repeat_end_day_id FROM events_table WHERE id = 1"))
+        connection.execSQL(
+            "INSERT INTO events_table (day_id, title, description, event_time_millis, repeat_frequency, repeat_end_day_id) " +
+                "VALUES (20261221, 'Repeating', '', 1000, 'DAILY', 20261231)"
+        )
+        assertEquals("DAILY", queryString("SELECT repeat_frequency FROM events_table WHERE title = 'Repeating'"))
+        assertEquals(20261231L, queryLong("SELECT repeat_end_day_id FROM events_table WHERE title = 'Repeating'"))
+    }
+
+    private fun queryIsNull(sql: String): Boolean {
+        val statement = connection.prepare(sql)
+        return try {
+            assertTrue(statement.step())
+            statement.isNull(0)
+        } finally {
+            statement.close()
+        }
+    }
+
     private fun queryString(sql: String): String {
         val statement = connection.prepare(sql)
         return try {

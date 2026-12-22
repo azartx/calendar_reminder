@@ -5,6 +5,7 @@ import com.solo4.calendarreminder.data.database.entity.DayEventRelation
 import com.solo4.calendarreminder.data.database.entity.EventEntity
 import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.calendar.model.Millis
+import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.domain.eventmanager.MAX_REMINDERS_PER_EVENT
 
 class CalendarEventMapper {
@@ -51,6 +52,8 @@ class CalendarEventMapper {
             eventTimeMillis = event.eventTimeMillis,
             scheduleBeforeMillis = reminders.firstOrNull() ?: Millis.NONE.millis,
             reminderOffsetsMillis = reminders,
+            repeatFrequency = parseRepeatFrequency(event.repeatFrequency),
+            repeatEndDayId = event.repeatEndDayId,
         )
     }
 
@@ -64,7 +67,13 @@ class CalendarEventMapper {
             eventTimeMillis = event.eventTimeMillis,
             scheduleBeforeMillis = reminders.firstOrNull() ?: Millis.NONE.millis,
             reminderOffsets = encodeReminderOffsets(reminders),
+            repeatFrequency = event.repeatFrequency.name,
+            repeatEndDayId = event.repeatEndDayId,
         )
+    }
+
+    private fun parseRepeatFrequency(raw: String): RepeatFrequency {
+        return RepeatFrequency.entries.firstOrNull { it.name == raw } ?: RepeatFrequency.NONE
     }
 
     companion object {

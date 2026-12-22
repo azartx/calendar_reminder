@@ -3,6 +3,7 @@ package com.solo4.calendarreminder.calendar.domain
 import com.solo4.calendarreminder.data.database.dao.EventsDao
 import com.solo4.calendarreminder.data.mapper.CalendarEventMapper
 import com.solo4.core.calendar.CalendarWrapper
+import com.solo4.core.calendar.recurrence.nextOccurrenceForReminder
 import com.solo4.domain.eventmanager.EventsNotificationManager
 import com.solo4.domain.eventmanager.MAX_REMINDERS_PER_EVENT
 import com.solo4.domain.eventmanager.ScheduledReminder
@@ -23,18 +24,14 @@ class RestoreRemindersUseCase(
         val reminders = events.flatMap { event ->
             if (event.eventTimeMillis <= 0L) return@flatMap emptyList()
             event.reminderOffsets.mapIndexedNotNull { index, offset ->
-                if (offset >= 0L &&
-                    index < MAX_REMINDERS_PER_EVENT &&
-                    now < event.eventTimeMillis - offset
-                ) {
-                    ScheduledReminder(
-                        event = event,
-                        scheduleBeforeMillis = offset,
-                        reminderIndex = index,
-                    )
-                } else {
-                    null
-                }
+                if (offset < 0L || index >= MAX_REMINDERS_PER_EVENT) return@mapIndexedNotNull null
+                val occurrence = event.nextOccurrenceForReminder(now, offset, calendar)
+                    ?: return@mapIndexedNotNull null
+                ScheduledReminder(
+                    event = occurrence,
+                    scheduleBeforeMillis = offset,
+                    reminderIndex = index,
+                )
             }
         }
 

@@ -41,6 +41,11 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.event_deta
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_remove_dialog_title
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_save_template_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_share_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.event_repeats_daily
+import com.solo4.calendarreminder.shared.calendar.generated.resources.event_repeats_monthly
+import com.solo4.calendarreminder.shared.calendar.generated.resources.event_repeats_until
+import com.solo4.calendarreminder.shared.calendar.generated.resources.event_repeats_weekly
+import com.solo4.calendarreminder.shared.calendar.generated.resources.event_repeats_yearly
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
 import com.solo4.calendarreminder.shared.calendar.generated.resources.template_saved
 import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_at_time
@@ -49,6 +54,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_b
 import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_before_minutes
 import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.calendar.model.Millis
+import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.core.uicomponents.Dialog
 import com.solo4.core.uicomponents.MarkdownText
 import com.solo4.core.uicomponents.Toolbar
@@ -158,6 +164,18 @@ fun EventDetailsScreen(
                         textAlign = TextAlign.End
                     )
                 }
+                val repeatLabel = event.repeatLabel()
+                if (repeatLabel != null) {
+                    Text(
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .fillMaxWidth(),
+                        text = repeatLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.End
+                    )
+                }
                 MarkdownText(
                     markdown = event.description,
                     modifier = Modifier
@@ -193,6 +211,20 @@ private fun CalendarEvent.toShareText(): String {
             append(description)
         }
     }
+}
+
+@Composable
+private fun CalendarEvent.repeatLabel(): String? {
+    if (repeatFrequency == RepeatFrequency.NONE) return null
+    val baseLabel = when (repeatFrequency) {
+        RepeatFrequency.NONE -> return null
+        RepeatFrequency.DAILY -> stringResource(Res.string.event_repeats_daily)
+        RepeatFrequency.WEEKLY -> stringResource(Res.string.event_repeats_weekly)
+        RepeatFrequency.MONTHLY -> stringResource(Res.string.event_repeats_monthly)
+        RepeatFrequency.YEARLY -> stringResource(Res.string.event_repeats_yearly)
+    }
+    val endDayId = repeatEndDayId ?: return baseLabel
+    return "$baseLabel ${stringResource(Res.string.event_repeats_until, endDayId.dayIdToDisplayDate())}"
 }
 
 @Composable

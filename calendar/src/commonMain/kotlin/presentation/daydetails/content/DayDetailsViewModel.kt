@@ -2,6 +2,7 @@ package com.solo4.calendarreminder.calendar.presentation.daydetails.content
 
 import com.solo4.calendarreminder.calendar.data.repository.calendar.CalendarRepository
 import com.solo4.calendarreminder.calendar.data.repository.daydetails.DayDetailsRepository
+import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.calendarreminder.calendar.data.repository.notes.NotesRepository
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.DATE_PATTERN
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.formatDateIdToDayMillis
@@ -56,9 +57,15 @@ class DayDetailsViewModel(
 
     fun removeEvent(eventId: Int) {
         viewModelScope.launch {
-            val event = (_screenState.value as? DayDetailsScreenState.Content)
+            val observed = (_screenState.value as? DayDetailsScreenState.Content)
                 ?.dayEvents
                 ?.firstOrNull { it.eventId == eventId }
+            // For a recurring occurrence keep the original series definition for undo.
+            val event = if (observed != null && observed.repeatFrequency != RepeatFrequency.NONE) {
+                dayDetailsRepository.getEventById(eventId) ?: observed
+            } else {
+                observed
+            }
             eventsNotificationManager.cancelEvent(eventId)
             dayDetailsRepository.removeEvent(eventId)
             if (event != null) {

@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.data.model.EventTemplate
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventErrorState
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenState
+import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.dayIdToDisplayDate
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
@@ -56,6 +58,11 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_preview_markdown_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_remind_before
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_remind_before_hint
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_repeat
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_repeat_clear_end_date
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_repeat_end_error
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_repeat_end_none
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_repeat_until
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_save_error
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_send_notification
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_set_time
@@ -71,7 +78,13 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_a
 import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_before_days
 import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_before_hours
 import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_before_minutes
+import com.solo4.calendarreminder.shared.calendar.generated.resources.repeat_daily
+import com.solo4.calendarreminder.shared.calendar.generated.resources.repeat_monthly
+import com.solo4.calendarreminder.shared.calendar.generated.resources.repeat_none
+import com.solo4.calendarreminder.shared.calendar.generated.resources.repeat_weekly
+import com.solo4.calendarreminder.shared.calendar.generated.resources.repeat_yearly
 import com.solo4.core.calendar.model.Millis
+import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.core.uicomponents.MarkdownEditor
 import com.solo4.core.uicomponents.Toolbar
 import org.jetbrains.compose.resources.painterResource
@@ -85,6 +98,7 @@ fun AddEventScreen(
     errorState: AddEventErrorState,
     datePickerState: DatePickerState,
     timePickerState: TimePickerState,
+    repeatEndDatePickerState: DatePickerState,
     scheduleBeforeMillis: List<Millis>,
     isEditMode: Boolean,
     templates: List<EventTemplate>,
@@ -95,6 +109,9 @@ fun AddEventScreen(
     onTimePickerConfirmClick: () -> Unit,
     onTimePickerDismissClick: () -> Unit,
     onSchedulingFilterChipClicked: (Millis) -> Unit,
+    onRepeatFrequencySelected: (RepeatFrequency) -> Unit,
+    onRepeatEndDateConfirmed: () -> Unit,
+    onRepeatEndDateCleared: () -> Unit,
     onTitleTextFieldChanged: (String) -> Unit,
     onDescriptionTextFieldChanged: (String) -> Unit,
     onDatePickerButtonPressed: () -> Unit,
@@ -104,6 +121,7 @@ fun AddEventScreen(
     onBackPressed: () -> Unit,
 ) {
     var isMarkdownPreviewEnabled by remember { mutableStateOf(false) }
+    var isRepeatEndPickerVisible by remember { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxSize()) {
         Toolbar(
             title = stringResource(
@@ -152,6 +170,32 @@ fun AddEventScreen(
                         .align(Alignment.CenterHorizontally)
                         .padding(top = 10.dp),
                     state = timePickerState
+                )
+            }
+        }
+
+        if (isRepeatEndPickerVisible) {
+            DatePickerDialog(
+                onDismissRequest = { isRepeatEndPickerVisible = false },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            onRepeatEndDateConfirmed()
+                            isRepeatEndPickerVisible = false
+                        }
+                    ) {
+                        Text(text = stringResource(Res.string.action_ok))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { isRepeatEndPickerVisible = false }) {
+                        Text(text = stringResource(Res.string.action_cancel))
+                    }
+                },
+            ) {
+                DatePicker(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    state = repeatEndDatePickerState,
                 )
             }
         }
@@ -324,6 +368,60 @@ fun AddEventScreen(
                 }
             }
 
+            Text(
+                modifier = Modifier.padding(top = 12.dp),
+                text = stringResource(Res.string.add_event_repeat),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier
+                    .padding(vertical = 8.dp)
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RepeatFrequency.entries.forEach { frequency ->
+                    FilterChip(
+                        selected = screenState.repeatFrequency == frequency,
+                        onClick = { onRepeatFrequencySelected(frequency) },
+                        label = { Text(text = repeatLabel(frequency)) },
+                    )
+                }
+            }
+            if (screenState.repeatFrequency != RepeatFrequency.NONE) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { isRepeatEndPickerVisible = true }) {
+                        Icon(
+                            imageVector = Icons.Filled.CalendarMonth,
+                            contentDescription = null,
+                        )
+                        Text(
+                            modifier = Modifier.padding(start = 4.dp),
+                            text = screenState.repeatEndDayId?.let { dayId ->
+                                stringResource(Res.string.add_event_repeat_until, dayId.dayIdToDisplayDate())
+                            } ?: stringResource(Res.string.add_event_repeat_end_none),
+                        )
+                    }
+                    if (screenState.repeatEndDayId != null) {
+                        TextButton(onClick = onRepeatEndDateCleared) {
+                            Text(text = stringResource(Res.string.add_event_repeat_clear_end_date))
+                        }
+                    }
+                }
+                if (!errorState.isRepeatEndValid) {
+                    Text(
+                        modifier = Modifier.padding(top = 4.dp),
+                        text = stringResource(Res.string.add_event_repeat_end_error),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+
             if (screenState.isSaveError) {
                 Text(
                     modifier = Modifier.padding(top = 8.dp),
@@ -343,6 +441,17 @@ fun AddEventScreen(
                 Text(text = stringResource(Res.string.add_event_submit))
             }
         }
+    }
+}
+
+@Composable
+private fun repeatLabel(frequency: RepeatFrequency): String {
+    return when (frequency) {
+        RepeatFrequency.NONE -> stringResource(Res.string.repeat_none)
+        RepeatFrequency.DAILY -> stringResource(Res.string.repeat_daily)
+        RepeatFrequency.WEEKLY -> stringResource(Res.string.repeat_weekly)
+        RepeatFrequency.MONTHLY -> stringResource(Res.string.repeat_monthly)
+        RepeatFrequency.YEARLY -> stringResource(Res.string.repeat_yearly)
     }
 }
 

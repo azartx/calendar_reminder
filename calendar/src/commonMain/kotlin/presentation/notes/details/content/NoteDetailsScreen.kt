@@ -1,5 +1,6 @@
 package com.solo4.calendarreminder.calendar.presentation.notes.details.content
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,7 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.solo4.calendarreminder.calendar.presentation.notes.details.checklistItemAt
 import com.solo4.calendarreminder.calendar.presentation.notes.details.state.NoteDetailsScreenState
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
@@ -46,6 +50,7 @@ fun NoteDetailsScreen(
     onEditClicked: () -> Unit,
     onEditSaved: () -> Unit,
     onCompletedChanged: (Boolean) -> Unit,
+    onChecklistItemToggled: (lineIndex: Int) -> Unit,
     onDeleteClicked: () -> Unit,
     onDeleteConfirmed: () -> Unit,
     onDeleteDismissed: () -> Unit,
@@ -148,16 +153,66 @@ fun NoteDetailsScreen(
                     onValueChange = onEditedTextChanged,
                 )
             } else {
-                Text(
-                    modifier = Modifier
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 16.dp)
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                    text = note.text,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+                val lines = note.text.split('\n')
+                val hasChecklist = lines.any { checklistItemAt(it) != null }
+                if (hasChecklist) {
+                    Column(
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = 16.dp)
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        lines.forEachIndexed { index, line ->
+                            val item = checklistItemAt(line)
+                            if (item != null) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onChecklistItemToggled(index) }
+                                        .padding(vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Checkbox(
+                                        checked = item.checked,
+                                        onCheckedChange = { onChecklistItemToggled(index) },
+                                    )
+                                    Text(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(start = 8.dp),
+                                        text = item.text,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = if (item.checked) {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                        textDecoration = if (item.checked) TextDecoration.LineThrough else null,
+                                    )
+                                }
+                            } else if (line.isNotBlank()) {
+                                Text(
+                                    modifier = Modifier.padding(vertical = 4.dp),
+                                    text = line,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Text(
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = 16.dp)
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState()),
+                        text = note.text,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
             }
         }
     }

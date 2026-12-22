@@ -56,6 +56,27 @@ class NoteDetailsViewModel(
         }
     }
 
+    fun onChecklistItemToggled(lineIndex: Int) {
+        val state = _screenState.value
+        val note = state.note ?: return
+        val lines = note.text.split('\n').toMutableList()
+        if (lineIndex !in lines.indices) return
+        val updatedLine = toggleChecklistLine(lines[lineIndex])
+        if (updatedLine == lines[lineIndex]) return
+        lines[lineIndex] = updatedLine
+        val newText = lines.joinToString("\n")
+        viewModelScope.launch {
+            val updated = note.copy(
+                title = historyTitleFrom(newText),
+                text = newText,
+            )
+            notesRepository.updateHistory(updated)
+            _screenState.update {
+                it.copy(note = updated, editedText = newText)
+            }
+        }
+    }
+
     fun onCompletedChanged(isCompleted: Boolean) {
         val note = _screenState.value.note ?: return
         viewModelScope.launch {

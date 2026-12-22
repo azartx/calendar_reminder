@@ -24,5 +24,8 @@ sealed class NavTarget  {
     ) : NavTarget()
 
     @Serializable
+    data object SearchScreen : NavTarget()
+
+    @Serializable
     data object SettingsScreen : NavTarget()
 }

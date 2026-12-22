@@ -62,6 +62,16 @@ interface NotesDao {
 
     @Query(
         """
+        SELECT * FROM notes_history_table
+        WHERE title LIKE '%' || :query || '%' OR text LIKE '%' || :query || '%'
+        ORDER BY created_at_millis DESC, id DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun searchHistory(query: String, limit: Int): List<NotesHistoryEntity>
+
+    @Query(
+        """
         UPDATE notes_history_table
         SET title = :title, text = :text, is_completed = :isCompleted
         WHERE id = :id

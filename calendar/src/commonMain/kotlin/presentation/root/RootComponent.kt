@@ -33,6 +33,7 @@ import com.solo4.calendarreminder.calendar.presentation.notes.NotesComponent
 import com.solo4.calendarreminder.calendar.presentation.notes.NotesNavTarget
 import com.solo4.calendarreminder.calendar.data.repository.settings.SettingsRepository
 import com.solo4.calendarreminder.calendar.data.repository.settings.ThemeMode
+import com.solo4.calendarreminder.calendar.presentation.search.SearchComponent
 import com.solo4.calendarreminder.calendar.presentation.settings.SettingsComponent
 import com.solo4.calendarreminder.calendar.theme.CalendarReminderTheme
 import com.solo4.calendarreminder.data.database.dao.EventsDao
@@ -141,6 +142,14 @@ class RootComponent(
                 navTarget.prefillTitle,
                 navTarget.prefillDescription,
             )
+            is NavTarget.SearchScreen -> SearchComponent(
+                componentContext,
+                navigation,
+                onOpenNote = { historyId ->
+                    selectTab(RootTab.Notes)
+                    notesComponent.openDetails(historyId)
+                },
+            )
             is NavTarget.SettingsScreen -> SettingsComponent(componentContext, navigation)
         }
     }
@@ -212,6 +221,7 @@ class RootComponent(
                                     is DayDetailsComponent -> child.Content(Modifier.fillMaxSize())
                                     is EventDetailsComponent -> child.Content(Modifier.fillMaxSize())
                                     is AddEventComponent -> child.Content(Modifier.fillMaxSize())
+                                    is SearchComponent -> child.Content(Modifier.fillMaxSize())
                                     is SettingsComponent -> child.Content(Modifier.fillMaxSize())
                                 }
                             }

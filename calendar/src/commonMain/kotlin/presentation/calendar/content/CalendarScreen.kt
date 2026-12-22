@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.DatePicker
@@ -57,6 +58,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_open_day
+import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_search_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_select_day_hint
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_today_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.day_details_all_day
@@ -88,6 +90,7 @@ fun CalendarScreen(
     onDatePicked: (Long) -> Unit,
     onAddEventClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onSearchClick: () -> Unit,
     onCalendarHorizontalSwipe: (HorizontalSwipeDirection) -> Unit,
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
@@ -137,6 +140,12 @@ fun CalendarScreen(
                 )
             }
             Box(modifier = Modifier.weight(1f))
+            IconButton(onClick = onSearchClick) {
+                Icon(
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = stringResource(Res.string.calendar_search_content_desc),
+                )
+            }
             IconButton(onClick = onSettingsClick) {
                 Icon(
                     imageVector = Icons.Filled.Settings,

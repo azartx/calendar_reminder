@@ -58,6 +58,9 @@ class CalendarComponent(
             onSettingsClick = {
                 navigation.push(NavTarget.SettingsScreen)
             },
+            onSearchClick = {
+                navigation.push(NavTarget.SearchScreen)
+            },
             onCalendarHorizontalSwipe = viewModel::onCalendarSwiped
         )
     }

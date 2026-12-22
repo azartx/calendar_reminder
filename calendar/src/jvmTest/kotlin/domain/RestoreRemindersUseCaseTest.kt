@@ -64,6 +64,7 @@ class RestoreRemindersUseCaseTest {
         override suspend fun getAll(): List<DayEntity> = emptyList()
         override suspend fun getAllEvents(): List<EventEntity> = events
         override suspend fun getEventById(eventId: Int): EventEntity? = events.firstOrNull { it.id == eventId }
+        override suspend fun searchEvents(query: String, limit: Int): List<EventEntity> = emptyList()
         override suspend fun isDayExists(dayId: Long): Boolean = false
         override suspend fun hasEvents(dayId: Long): Boolean = false
         override suspend fun getDayIdsWithEvents(startDayId: Long, endDayId: Long): List<Long> = emptyList()

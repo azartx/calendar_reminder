@@ -8,6 +8,7 @@ import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
+import com.arkivanov.decompose.router.stack.push
 import com.arkivanov.decompose.value.Value
 import com.solo4.calendarreminder.calendar.presentation.notes.details.NoteDetailsComponent
 import com.solo4.calendarreminder.calendar.presentation.notes.list.NotesListComponent
@@ -28,6 +29,10 @@ class NotesComponent(
             handleBackButton = true,
             childFactory = ::childFactory,
         )
+
+    fun openDetails(historyId: Long) {
+        navigation.push(NotesNavTarget.Details(historyId))
+    }
 
     private fun childFactory(
         navTarget: NotesNavTarget,

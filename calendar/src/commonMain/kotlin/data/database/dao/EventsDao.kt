@@ -30,6 +30,18 @@ interface EventsDao {
     @Query("SELECT * FROM events_table WHERE id = :eventId")
     suspend fun getEventById(eventId: Int): EventEntity?
 
+    @Query(
+        """
+        SELECT * FROM events_table
+        WHERE title LIKE '%' || :query || '%' OR description LIKE '%' || :query || '%'
+        ORDER BY day_id ASC,
+                 CASE WHEN event_time_millis = 0 THEN 0 ELSE 1 END,
+                 event_time_millis ASC
+        LIMIT :limit
+        """
+    )
+    suspend fun searchEvents(query: String, limit: Int): List<EventEntity>
+
     @Query("SELECT EXISTS(SELECT * FROM days_table WHERE id = :dayId)")
     suspend fun isDayExists(dayId: Long): Boolean
 

@@ -14,6 +14,15 @@
     <string name="calendar_today_content_desc">Go to today</string>
     <string name="calendar_open_day">Open day</string>
     <string name="calendar_select_day_hint">Select a day to see its events</string>
+    <string name="calendar_search_content_desc">Search</string>
+
+    <string name="search_title">Search</string>
+    <string name="search_placeholder">Search events and notes</string>
+    <string name="search_hint">Enter a query to search events and notes</string>
+    <string name="search_empty">Nothing found</string>
+    <string name="search_events">Events</string>
+    <string name="search_notes">Notes</string>
+    <string name="search_clear_content_desc">Clear</string>
 
     <string name="tab_calendar">Calendar</string>
     <string name="tab_notes">Notes</string>

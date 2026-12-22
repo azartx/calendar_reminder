@@ -1,0 +1,45 @@
+package com.solo4.calendarreminder.calendar.data.repository.search
+
+import com.solo4.calendarreminder.calendar.data.model.NotesHistory
+import com.solo4.calendarreminder.data.database.dao.EventsDao
+import com.solo4.calendarreminder.data.database.dao.NotesDao
+import com.solo4.calendarreminder.data.mapper.CalendarEventMapper
+import com.solo4.core.calendar.model.CalendarEvent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
+
+data class SearchResults(
+    val events: List<CalendarEvent>,
+    val notes: List<NotesHistory>,
+)
+
+class SearchRepository(
+    private val eventsDao: EventsDao,
+    private val notesDao: NotesDao,
+    private val mapper: CalendarEventMapper,
+) {
+
+    suspend fun search(query: String): SearchResults {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return SearchResults(emptyList(), emptyList())
+        return withContext(Dispatchers.IO) {
+            val events = eventsDao.searchEvents(trimmed, SEARCH_LIMIT)
+                .map(mapper::mapToCalendarEvent)
+            val notes = notesDao.searchHistory(trimmed, SEARCH_LIMIT).map { entity ->
+                NotesHistory(
+                    id = entity.id,
+                    title = entity.title,
+                    text = entity.text,
+                    createdAtMillis = entity.createdAtMillis,
+                    isCompleted = entity.isCompleted,
+                )
+            }
+            SearchResults(events = events, notes = notes)
+        }
+    }
+
+    private companion object {
+        const val SEARCH_LIMIT = 50
+    }
+}

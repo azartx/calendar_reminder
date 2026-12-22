@@ -14,6 +14,15 @@
     <string name="calendar_today_content_desc">Перейти к сегодняшнему дню</string>
     <string name="calendar_open_day">Открыть день</string>
     <string name="calendar_select_day_hint">Выберите день, чтобы увидеть события</string>
+    <string name="calendar_search_content_desc">Поиск</string>
+
+    <string name="search_title">Поиск</string>
+    <string name="search_placeholder">Поиск по событиям и заметкам</string>
+    <string name="search_hint">Введите запрос для поиска по событиям и заметкам</string>
+    <string name="search_empty">Ничего не найдено</string>
+    <string name="search_events">События</string>
+    <string name="search_notes">Заметки</string>
+    <string name="search_clear_content_desc">Очистить</string>
 
     <string name="tab_calendar">Календарь</string>
     <string name="tab_notes">Заметки</string>

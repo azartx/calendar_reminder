@@ -183,6 +183,10 @@ class NotesViewModelTest {
 
         override suspend fun getAllHistory(): List<NotesHistoryEntity> = history.values.toList()
 
+        override suspend fun searchHistory(query: String, limit: Int): List<NotesHistoryEntity> {
+            return filter(query, null).take(limit)
+        }
+
         override suspend fun updateHistory(id: Long, title: String, text: String, isCompleted: Boolean) {
             val current = history[id] ?: return
             history[id] = current.copy(title = title, text = text, isCompleted = isCompleted)

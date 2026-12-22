@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -57,6 +58,7 @@ import com.solo4.calendarreminder.calendar.presentation.notes.content.state.Note
 import com.solo4.calendarreminder.calendar.presentation.notes.content.state.NotesScreenState
 import com.solo4.calendarreminder.calendar.presentation.notes.content.state.NotesTab
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
+import com.solo4.calendarreminder.shared.calendar.generated.resources.favourite_label
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_accordion_entries
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_accordion_history
@@ -437,6 +439,14 @@ private fun HistoryEntryRow(
                 .padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (entry.isFavourite) {
+                Icon(
+                    modifier = Modifier.padding(end = 4.dp),
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = stringResource(Res.string.favourite_label),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
             Text(
                 modifier = Modifier.weight(1f),
                 text = entry.title,

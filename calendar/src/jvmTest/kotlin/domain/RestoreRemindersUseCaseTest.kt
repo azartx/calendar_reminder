@@ -159,6 +159,7 @@ class RestoreRemindersUseCaseTest {
         override suspend fun setDay(dayEntity: DayEntity) = Unit
         override suspend fun setEvent(eventEntity: EventEntity): Long = eventEntity.id.toLong()
         override suspend fun setEvents(eventEntity: List<EventEntity>) = Unit
+        override suspend fun setEventFavourite(eventId: Int, isFavourite: Boolean) = Unit
         override suspend fun removeEventById(eventId: Int) = Unit
         override suspend fun clearEvents() = Unit
         override suspend fun clearDays() = Unit

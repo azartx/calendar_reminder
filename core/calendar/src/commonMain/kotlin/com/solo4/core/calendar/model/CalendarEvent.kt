@@ -23,6 +23,7 @@ data class CalendarEvent(
     val repeatFrequency: RepeatFrequency = RepeatFrequency.NONE,
     /** Inclusive last day (YYYYMMDD) of the recurrence, null = repeats forever. */
     val repeatEndDayId: Long? = null,
+    val isFavourite: Boolean = false,
 ) {
     /** Normalized, sorted offsets (>= 0) for this event. */
     val reminderOffsets: List<Long>

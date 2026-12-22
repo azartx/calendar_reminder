@@ -92,6 +92,17 @@ class NoteDetailsViewModel(
         }
     }
 
+    fun onFavouriteToggle() {
+        val note = _screenState.value.note ?: return
+        val newValue = !note.isFavourite
+        viewModelScope.launch {
+            notesRepository.setHistoryFavourite(note.id, newValue)
+            _screenState.update { state ->
+                state.copy(note = state.note?.copy(isFavourite = newValue))
+            }
+        }
+    }
+
     fun onPinToDayPicked(datePickerUtcMillis: Long) {
         val note = _screenState.value.note ?: return
         val dayStart = calendar.fromDatePickerMillis(datePickerUtcMillis)

@@ -217,6 +217,13 @@ class NotesViewModelTest {
             notifyHistoryChanged()
         }
 
+        override suspend fun setHistoryFavourite(id: Long, isFavourite: Boolean) {
+            history[id]?.let { entity ->
+                history[id] = entity.copy(isFavourite = isFavourite)
+                notifyHistoryChanged()
+            }
+        }
+
         override suspend fun deleteHistory(id: Long) {
             history.remove(id)
             notifyHistoryChanged()

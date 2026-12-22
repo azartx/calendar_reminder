@@ -24,6 +24,12 @@ class EventDetailsRepository(
         }
     }
 
+    suspend fun setFavourite(eventId: Int, isFavourite: Boolean) {
+        withContext(Dispatchers.IO) {
+            eventsDao.setEventFavourite(eventId, isFavourite)
+        }
+    }
+
     suspend fun removeEvent(eventId: Int) {
         withContext(Dispatchers.IO) {
             eventsDao.removeEventById(eventId)

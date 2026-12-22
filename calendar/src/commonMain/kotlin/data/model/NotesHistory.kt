@@ -10,4 +10,5 @@ data class NotesHistory(
     val createdAtMillis: Long,
     val isCompleted: Boolean,
     val dayId: Long? = null,
+    val isFavourite: Boolean = false,
 )

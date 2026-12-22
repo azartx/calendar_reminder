@@ -35,6 +35,9 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_delete">Delete</string>
     <string name="action_back">Back</string>
+    <string name="favourite_add_content_desc">Add to favourites</string>
+    <string name="favourite_remove_content_desc">Remove from favourites</string>
+    <string name="favourite_label">Favourite</string>
 
     <string name="day_details_remove_dialog_title">Remove the event</string>
     <string name="day_details_remove_dialog_description">Are you sure you want to remove the event?</string>

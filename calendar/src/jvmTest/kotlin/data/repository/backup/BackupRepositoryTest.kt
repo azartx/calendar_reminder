@@ -59,6 +59,7 @@ class BackupRepositoryTest {
             reminderOffsetsMillis = listOf(0L, 5_000L),
             repeatFrequency = RepeatFrequency.WEEKLY,
             repeatEndDayId = 20270131L,
+            isFavourite = true,
         )
         val pastEvent = CalendarEvent(
             dayMillis = 20261221L,
@@ -76,6 +77,7 @@ class BackupRepositoryTest {
                 createdAtMillis = 500L,
                 isCompleted = true,
                 dayId = 20261222L,
+                isFavourite = true,
             )
         )
         fixture.notesDao.upsertDraft(NotesDraftEntity(text = "Draft text"))
@@ -116,12 +118,15 @@ class BackupRepositoryTest {
         assertEquals(listOf(0L, 5_000L), restoredFutureModel.reminderOffsetsMillis)
         assertEquals(RepeatFrequency.WEEKLY, restoredFutureModel.repeatFrequency)
         assertEquals(20270131L, restoredFutureModel.repeatEndDayId)
+        assertTrue(restoredFutureModel.isFavourite)
+        assertTrue(restoredFuture.isFavourite)
 
         val restoredNotes = fixture.notesDao.getAllHistory()
         assertEquals(1, restoredNotes.size)
         assertEquals("Note title", restoredNotes.single().title)
         assertEquals("Note text", restoredNotes.single().text)
         assertTrue(restoredNotes.single().isCompleted)
+        assertTrue(restoredNotes.single().isFavourite)
         assertEquals(20261222L, restoredNotes.single().dayId)
         assertEquals("Draft text", fixture.notesDao.getDraftText())
 

@@ -10,6 +10,8 @@ import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +48,8 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.event_repe
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_repeats_until
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_repeats_weekly
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_repeats_yearly
+import com.solo4.calendarreminder.shared.calendar.generated.resources.favourite_add_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.favourite_remove_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
 import com.solo4.calendarreminder.shared.calendar.generated.resources.template_saved
 import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_at_time
@@ -66,6 +70,7 @@ fun EventDetailsScreen(
     modifier: Modifier,
     event: CalendarEvent,
     templateSavedToken: Int,
+    onFavouriteToggle: () -> Unit,
     onSaveTemplateClick: () -> Unit,
     onEditClick: () -> Unit,
     onDuplicateClick: () -> Unit,
@@ -103,6 +108,23 @@ fun EventDetailsScreen(
                 onBackPressed = onBackPressed,
                 backContentDescription = stringResource(Res.string.action_back),
                 actions = {
+                    IconButton(onClick = onFavouriteToggle) {
+                        Icon(
+                            imageVector = if (event.isFavourite) Icons.Filled.Star else Icons.Filled.StarBorder,
+                            contentDescription = stringResource(
+                                if (event.isFavourite) {
+                                    Res.string.favourite_remove_content_desc
+                                } else {
+                                    Res.string.favourite_add_content_desc
+                                }
+                            ),
+                            tint = if (event.isFavourite) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
                     IconButton(onClick = onSaveTemplateClick) {
                         Icon(
                             imageVector = Icons.Default.BookmarkAdd,

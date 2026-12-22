@@ -81,6 +81,23 @@ class CalendarEventMapperTest {
     }
 
     @Test
+    fun mapsFavouriteFlagToEntityAndBack() {
+        val event = CalendarEvent(
+            eventId = 11,
+            dayMillis = 20261222L,
+            title = "Favourite",
+            description = "",
+            eventTimeMillis = 10_000L,
+            isFavourite = true,
+        )
+
+        val entity = mapper.mapToDayEventRelation(event)
+        assertEquals(true, entity.isFavourite)
+        assertEquals(true, mapper.mapToCalendarEvent(entity).isFavourite)
+        assertEquals(false, mapper.mapToCalendarEvent(entity.copy(isFavourite = false)).isFavourite)
+    }
+
+    @Test
     fun mapsLegacySerializedEventWithoutOffsetsList() {
         val legacy = CalendarEvent(
             eventId = 5,

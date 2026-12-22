@@ -36,6 +36,7 @@ class SearchRepository(
                     createdAtMillis = entity.createdAtMillis,
                     isCompleted = entity.isCompleted,
                     dayId = entity.dayId,
+                    isFavourite = entity.isFavourite,
                 )
             }
             SearchResults(events = events, notes = notes)

@@ -34,4 +34,7 @@ data class EventEntity(
 
     @ColumnInfo(name = "repeat_end_day_id")
     val repeatEndDayId: Long? = null,
+
+    @ColumnInfo(name = "is_favourite", defaultValue = "0")
+    val isFavourite: Boolean = false,
 )

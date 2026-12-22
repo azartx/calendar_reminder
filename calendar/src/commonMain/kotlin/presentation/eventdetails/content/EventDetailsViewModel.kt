@@ -39,6 +39,16 @@ class EventDetailsViewModel(
         }
     }
 
+    fun onFavouriteToggle() {
+        val event = _calendarEventState.value
+        if (event.eventId <= 0) return
+        val newValue = !event.isFavourite
+        viewModelScope.launch {
+            eventDetailsRepository.setFavourite(event.eventId, newValue)
+            _calendarEventState.update { it.copy(isFavourite = newValue) }
+        }
+    }
+
     fun saveAsTemplate() {
         val event = _calendarEventState.value
         viewModelScope.launch {

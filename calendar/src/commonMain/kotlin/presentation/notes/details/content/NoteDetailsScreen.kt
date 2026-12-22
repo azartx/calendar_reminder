@@ -13,6 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -44,6 +46,8 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
+import com.solo4.calendarreminder.shared.calendar.generated.resources.favourite_add_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.favourite_remove_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_create_event_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_delete_content_desc
@@ -72,6 +76,7 @@ fun NoteDetailsScreen(
     onEditClicked: () -> Unit,
     onEditSaved: () -> Unit,
     onCompletedChanged: (Boolean) -> Unit,
+    onFavouriteToggle: () -> Unit,
     onPinToDayPicked: (Long) -> Unit,
     onUnpinFromDayClick: () -> Unit,
     onChecklistItemToggled: (lineIndex: Int) -> Unit,
@@ -130,6 +135,26 @@ fun NoteDetailsScreen(
             onBackPressed = onBackPressed,
             backContentDescription = stringResource(Res.string.action_back),
             actions = {
+                IconButton(
+                    onClick = onFavouriteToggle,
+                    enabled = note != null,
+                ) {
+                    Icon(
+                        imageVector = if (note?.isFavourite == true) Icons.Filled.Star else Icons.Filled.StarBorder,
+                        contentDescription = stringResource(
+                            if (note?.isFavourite == true) {
+                                Res.string.favourite_remove_content_desc
+                            } else {
+                                Res.string.favourite_add_content_desc
+                            }
+                        ),
+                        tint = if (note?.isFavourite == true) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
                 IconButton(
                     onClick = {
                         note?.let { onCreateEventClick(it.title, it.text) }

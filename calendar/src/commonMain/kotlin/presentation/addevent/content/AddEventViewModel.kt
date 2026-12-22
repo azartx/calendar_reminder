@@ -351,6 +351,7 @@ class AddEventViewModel(
                 reminderOffsetsMillis = reminderOffsets,
                 repeatFrequency = repeatFrequency,
                 repeatEndDayId = if (repeatFrequency == RepeatFrequency.NONE) null else repeatEndDayId,
+                isFavourite = editingEvent?.isFavourite ?: false,
             )
             runCatching {
                 val eventId = addEventRepository.saveEvent(event)

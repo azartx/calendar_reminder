@@ -107,6 +107,9 @@ interface EventsDao {
     @Insert(entity = EventEntity::class, onConflict = OnConflictStrategy.REPLACE)
     suspend fun setEvents(eventEntity: List<EventEntity>)
 
+    @Query("UPDATE events_table SET is_favourite = :isFavourite WHERE id = :eventId")
+    suspend fun setEventFavourite(eventId: Int, isFavourite: Boolean)
+
     @Query("DELETE FROM events_table WHERE id = :eventId")
     suspend fun removeEventById(eventId: Int)
 

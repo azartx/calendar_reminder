@@ -29,4 +29,7 @@ data class NotesHistoryEntity(
 
     @ColumnInfo(name = "day_id")
     val dayId: Long? = null,
+
+    @ColumnInfo(name = "is_favourite", defaultValue = "0")
+    val isFavourite: Boolean = false,
 )

@@ -54,6 +54,7 @@ class CalendarEventMapper {
             reminderOffsetsMillis = reminders,
             repeatFrequency = parseRepeatFrequency(event.repeatFrequency),
             repeatEndDayId = event.repeatEndDayId,
+            isFavourite = event.isFavourite,
         )
     }
 
@@ -69,6 +70,7 @@ class CalendarEventMapper {
             reminderOffsets = encodeReminderOffsets(reminders),
             repeatFrequency = event.repeatFrequency.name,
             repeatEndDayId = event.repeatEndDayId,
+            isFavourite = event.isFavourite,
         )
     }
 

@@ -118,3 +118,17 @@ val MIGRATION_9_10 = object : Migration(9, 10) {
         )
     }
 }
+
+/**
+ * Favourites for events and notes.
+ */
+val MIGRATION_10_11 = object : Migration(10, 11) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "ALTER TABLE events_table ADD COLUMN is_favourite INTEGER NOT NULL DEFAULT 0"
+        )
+        connection.execSQL(
+            "ALTER TABLE notes_history_table ADD COLUMN is_favourite INTEGER NOT NULL DEFAULT 0"
+        )
+    }
+}

@@ -55,6 +55,7 @@ class EventDetailsComponent(
             modifier = modifier,
             event = event,
             templateSavedToken = templateSavedToken,
+            onFavouriteToggle = viewModel::onFavouriteToggle,
             onSaveTemplateClick = viewModel::saveAsTemplate,
             onEditClick = {
                 navigation.push(

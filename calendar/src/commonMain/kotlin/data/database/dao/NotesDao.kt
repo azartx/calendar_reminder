@@ -91,6 +91,9 @@ interface NotesDao {
     @Query("UPDATE notes_history_table SET is_completed = :isCompleted WHERE id = :id")
     suspend fun setHistoryCompleted(id: Long, isCompleted: Boolean)
 
+    @Query("UPDATE notes_history_table SET is_favourite = :isFavourite WHERE id = :id")
+    suspend fun setHistoryFavourite(id: Long, isFavourite: Boolean)
+
     @Query("DELETE FROM notes_history_table WHERE id = :id")
     suspend fun deleteHistory(id: Long)
 

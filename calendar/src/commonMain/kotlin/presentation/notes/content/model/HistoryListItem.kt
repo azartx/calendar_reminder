@@ -11,5 +11,6 @@ sealed interface HistoryListItem {
         val id: Long,
         val title: String,
         val isCompleted: Boolean,
+        val isFavourite: Boolean = false,
     ) : HistoryListItem
 }

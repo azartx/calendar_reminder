@@ -101,6 +101,11 @@ class InMemoryEventsDao : EventsDao {
         eventEntity.forEach { setEvent(it) }
     }
 
+    override suspend fun setEventFavourite(eventId: Int, isFavourite: Boolean) {
+        val index = events.indexOfFirst { it.id == eventId }
+        if (index >= 0) events[index] = events[index].copy(isFavourite = isFavourite)
+    }
+
     override suspend fun removeEventById(eventId: Int) {
         events.removeAll { it.id == eventId }
     }
@@ -208,6 +213,11 @@ class InMemoryNotesDao : NotesDao {
     override suspend fun setHistoryCompleted(id: Long, isCompleted: Boolean) {
         val index = history.indexOfFirst { it.id == id }
         if (index >= 0) history[index] = history[index].copy(isCompleted = isCompleted)
+    }
+
+    override suspend fun setHistoryFavourite(id: Long, isFavourite: Boolean) {
+        val index = history.indexOfFirst { it.id == id }
+        if (index >= 0) history[index] = history[index].copy(isFavourite = isFavourite)
     }
 
     override suspend fun deleteHistory(id: Long) {

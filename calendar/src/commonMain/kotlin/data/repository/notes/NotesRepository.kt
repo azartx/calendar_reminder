@@ -83,6 +83,7 @@ class NotesRepository(
                     createdAtMillis = note.createdAtMillis,
                     isCompleted = note.isCompleted,
                     dayId = note.dayId,
+                    isFavourite = note.isFavourite,
                 )
             )
         }
@@ -112,6 +113,12 @@ class NotesRepository(
         }
     }
 
+    suspend fun setHistoryFavourite(id: Long, isFavourite: Boolean) {
+        withContext(ioDispatcher) {
+            notesDao.setHistoryFavourite(id, isFavourite)
+        }
+    }
+
     suspend fun deleteHistory(id: Long) {
         withContext(ioDispatcher) {
             notesDao.deleteHistory(id)
@@ -126,6 +133,7 @@ class NotesRepository(
             createdAtMillis = createdAtMillis,
             isCompleted = isCompleted,
             dayId = dayId,
+            isFavourite = isFavourite,
         )
     }
 }

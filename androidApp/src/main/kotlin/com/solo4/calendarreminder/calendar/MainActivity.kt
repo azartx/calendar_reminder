@@ -24,6 +24,8 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         lateinit var permissionHandler: PermissionsHandler
+        const val ACTION_NEW_EVENT = "com.solo4.calendarreminder.ACTION_NEW_EVENT"
+        const val ACTION_NEW_NOTE = "com.solo4.calendarreminder.ACTION_NEW_NOTE"
     }
 
     // used in permission handler
@@ -52,6 +54,7 @@ class MainActivity : ComponentActivity() {
         PermissionHandlerProvider.handler = permissionHandler
         BackupFileHandlerProvider.handler = AndroidBackupFileHandler(this)
 
+        handleShortcutIntent(intent)
         handleEventIntent(intent)
 
         setContent {
@@ -62,12 +65,26 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        handleShortcutIntent(intent)
         handleEventIntent(intent)
     }
 
     override fun onResume() {
         super.onResume()
         reconcileReminders()
+    }
+
+    private fun handleShortcutIntent(intent: Intent?) {
+        when (intent?.action) {
+            ACTION_NEW_EVENT -> {
+                intent.action = null
+                rootComponent.openNewEvent()
+            }
+            ACTION_NEW_NOTE -> {
+                intent.action = null
+                rootComponent.openNewNote()
+            }
+        }
     }
 
     private fun handleEventIntent(intent: Intent?) {

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_notification"
+        android:shortcutId="new_event"
+        android:shortcutLongLabel="@string/shortcut_new_event_long"
+        android:shortcutShortLabel="@string/shortcut_new_event_short">
+        <intent
+            android:action="com.solo4.calendarreminder.ACTION_NEW_EVENT"
+            android:targetClass="com.solo4.calendarreminder.calendar.MainActivity"
+            android:targetPackage="com.solo4.calendarreminder" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_notification"
+        android:shortcutId="new_note"
+        android:shortcutLongLabel="@string/shortcut_new_note_long"
+        android:shortcutShortLabel="@string/shortcut_new_note_short">
+        <intent
+            android:action="com.solo4.calendarreminder.ACTION_NEW_NOTE"
+            android:targetClass="com.solo4.calendarreminder.calendar.MainActivity"
+            android:targetPackage="com.solo4.calendarreminder" />
+    </shortcut>
+</shortcuts>

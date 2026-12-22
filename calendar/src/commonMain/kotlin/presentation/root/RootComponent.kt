@@ -120,6 +120,11 @@ class RootComponent(
         navigation.push(NavTarget.AddEventScreen(concreteDay = null))
     }
 
+    fun openNewNote() {
+        selectTab(RootTab.Notes)
+        notesComponent.openList()
+    }
+
     @OptIn(com.arkivanov.decompose.DelicateDecomposeApi::class)
     fun openSearch() {
         selectTab(RootTab.Calendar)

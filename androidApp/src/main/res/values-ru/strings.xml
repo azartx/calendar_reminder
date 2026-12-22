@@ -3,4 +3,8 @@
     <string name="calendar_events_channel_name">Напоминания</string>
     <string name="calendar_events_channel_description">Уведомления о предстоящих событиях</string>
     <string name="calendar_notification_snooze">Отложить на 15 мин</string>
+    <string name="shortcut_new_event_short">Новое событие</string>
+    <string name="shortcut_new_event_long">Создать новое событие</string>
+    <string name="shortcut_new_note_short">Новая заметка</string>
+    <string name="shortcut_new_note_long">Открыть черновик заметки</string>
 </resources>

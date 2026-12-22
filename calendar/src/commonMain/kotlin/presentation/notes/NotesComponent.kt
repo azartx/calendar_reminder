@@ -9,6 +9,7 @@ import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
+import com.arkivanov.decompose.router.stack.pop
 import com.arkivanov.decompose.router.stack.push
 import com.arkivanov.decompose.value.Value
 import com.solo4.calendarreminder.calendar.presentation.notes.details.NoteDetailsComponent
@@ -34,6 +35,13 @@ class NotesComponent(
     @OptIn(DelicateDecomposeApi::class)
     fun openDetails(historyId: Long) {
         navigation.push(NotesNavTarget.Details(historyId))
+    }
+
+    @OptIn(DelicateDecomposeApi::class)
+    fun openList() {
+        if (stack.value.items.size > 1) {
+            navigation.pop()
+        }
     }
 
     private fun childFactory(

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -12,6 +13,8 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -207,6 +210,18 @@ private fun CalendarDayCell(
         isToday -> colorScheme.onPrimaryContainer
         else -> colorScheme.primary
     }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressAlpha by animateFloatAsState(
+        targetValue = if (isPressed) 1f else 0f,
+        animationSpec = tween(durationMillis = 160),
+        label = "calendarDayPressAlpha",
+    )
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed) 1f else 0.85f,
+        animationSpec = tween(durationMillis = 160),
+        label = "calendarDayPressScale",
+    )
 
     Box(
         modifier = modifier
@@ -217,7 +232,12 @@ private fun CalendarDayCell(
                 role = Role.Button
                 selected = isSelected
             }
-            .clickable(onClick = onClick),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.Center
     ) {
         Canvas(
@@ -237,6 +257,12 @@ private fun CalendarDayCell(
                 isToday -> drawRoundRect(
                     color = colorScheme.primaryContainer,
                     cornerRadius = CornerRadius(size.width / 2f, size.height / 2f)
+                )
+            }
+            if (pressAlpha > 0f) {
+                drawCircle(
+                    color = colorScheme.onSurface.copy(alpha = 0.16f * pressAlpha),
+                    radius = size.minDimension / 2f * pressScale,
                 )
             }
         }

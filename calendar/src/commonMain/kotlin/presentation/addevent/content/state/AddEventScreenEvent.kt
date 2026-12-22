@@ -15,5 +15,6 @@ sealed interface AddEventScreenEvent : ScreenEvent<AddEventScreenState> {
     data class OnTimeEnabledChanged(val isEnabled: Boolean, val selectedDate: String) : AddEventScreenEvent
     data class OnNotificationEnabledChanged(val isEnabled: Boolean) : AddEventScreenEvent
     data class OnSchedulingFilterChipClicked(val millis: Millis) : AddEventScreenEvent
+    data class OnSchedulingFilterChipsReplaced(val millis: Set<Millis>) : AddEventScreenEvent
     data object OnSaveFailed : AddEventScreenEvent
 }

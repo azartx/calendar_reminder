@@ -20,7 +20,6 @@ import java.util.Locale
 private const val CALENDAR_EVENTS_CHANNEL_ID = "CM_channel"
 private const val TAG = "CalendarNotificationsBroadcastReceiver"
 private const val ACTION_SNOOZE = "com.solo4.domain.eventmanager.ACTION_SNOOZE"
-private const val SNOOZE_REQUEST_CODE_OFFSET = 100_000
 private const val SNOOZE_DELAY_MILLIS = 15 * 60 * 1000L
 
 class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
@@ -28,23 +27,25 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         val appContext = context?.applicationContext ?: return
         val mapper = CalendarEventMapper()
-        val event = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val parcelEvent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent?.getParcelableExtra(Event::class.simpleName, Event::class.java)
         } else {
             @Suppress("DEPRECATION")
             intent?.getParcelableExtra(Event::class.simpleName)
         }
-            ?.let(mapper::map)
+        val event = parcelEvent?.let(mapper::map)
 
-        if (event == null) {
+        if (parcelEvent == null || event == null) {
             Log.e(TAG, "Calendar event for notification is null")
             return
         }
+        val reminderIndex = parcelEvent.reminderIndex
 
         val notificationManager = NotificationManagerCompat.from(appContext)
+        val notifId = notificationId(event.eventId, reminderIndex)
         if (intent?.action == ACTION_SNOOZE) {
-            notificationManager.cancel(event.eventId)
-            scheduleSnooze(appContext, mapper.map(event))
+            notificationManager.cancel(notifId)
+            scheduleSnooze(appContext, parcelEvent)
             return
         }
         if (!notificationManager.areNotificationsEnabled()) {
@@ -65,7 +66,7 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
             ?.let { launchIntent ->
                 PendingIntent.getActivity(
                     appContext,
-                    event.eventId,
+                    notifId,
                     launchIntent,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
@@ -98,11 +99,14 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
 
         val snoozeIntent = Intent(appContext, CalendarNotificationsBroadcastReceiver::class.java).apply {
             action = ACTION_SNOOZE
-            putExtra(Event::class.simpleName, mapper.map(event))
+            putExtra(
+                Event::class.simpleName,
+                mapper.map(event).copy(reminderIndex = reminderIndex),
+            )
         }
         val snoozePendingIntent = PendingIntent.getBroadcast(
             appContext,
-            event.eventId + SNOOZE_REQUEST_CODE_OFFSET,
+            snoozeActionRequestCode(event.eventId, reminderIndex),
             snoozeIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -126,7 +130,7 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
             .build()
 
         try {
-            notificationManager.notify(event.eventId, notification)
+            notificationManager.notify(notifId, notification)
         } catch (e: SecurityException) {
             Log.e(TAG, "Missing notification permission for eventId=${event.eventId}", e)
         }
@@ -145,7 +149,7 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
             ?.let { launchIntent ->
                 PendingIntent.getActivity(
                     appContext,
-                    event.eventId,
+                    notificationId(event.eventId, event.reminderIndex),
                     launchIntent,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
@@ -155,7 +159,7 @@ class CalendarNotificationsBroadcastReceiver : BroadcastReceiver() {
         }
         val operation = PendingIntent.getBroadcast(
             appContext,
-            event.eventId,
+            snoozeTriggerRequestCode(event.eventId, event.reminderIndex),
             triggerIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )

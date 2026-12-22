@@ -258,7 +258,7 @@ private fun EventCard(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    if (event.scheduleBeforeMillis >= 0L && event.eventTimeMillis != 0L) {
+                    if (event.hasReminders && event.eventTimeMillis != 0L) {
                         Icon(
                             modifier = Modifier.padding(start = 8.dp),
                             imageVector = Icons.Filled.Notifications,

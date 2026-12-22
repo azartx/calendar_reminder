@@ -54,7 +54,8 @@ class BackupRepositoryTest {
             title = "Future event",
             description = "Description",
             eventTimeMillis = 10_000L,
-            scheduleBeforeMillis = 5_000L,
+            scheduleBeforeMillis = 0L,
+            reminderOffsetsMillis = listOf(0L, 5_000L),
         )
         val pastEvent = CalendarEvent(
             dayMillis = 20261221L,
@@ -107,7 +108,9 @@ class BackupRepositoryTest {
         )
         val restoredFuture = restoredEvents.first { it.title == "Future event" }
         assertEquals(10_000L, restoredFuture.eventTimeMillis)
-        assertEquals(5_000L, restoredFuture.scheduleBeforeMillis)
+        val restoredFutureModel = fixture.mapper.mapToCalendarEvent(restoredFuture)
+        assertEquals(listOf(0L, 5_000L), restoredFutureModel.reminderOffsets)
+        assertEquals(listOf(0L, 5_000L), restoredFutureModel.reminderOffsetsMillis)
 
         val restoredNotes = fixture.notesDao.getAllHistory()
         assertEquals(1, restoredNotes.size)
@@ -117,9 +120,48 @@ class BackupRepositoryTest {
         assertEquals(20261222L, restoredNotes.single().dayId)
         assertEquals("Draft text", fixture.notesDao.getDraftText())
 
-        assertEquals(1, fixture.manager.restoredReminders.size)
-        assertEquals("Future event", fixture.manager.restoredReminders.single().event.title)
-        assertEquals(5_000L, fixture.manager.restoredReminders.single().scheduleBeforeMillis)
+        assertEquals(2, fixture.manager.restoredReminders.size)
+        assertEquals(
+            listOf(0L, 5_000L),
+            fixture.manager.restoredReminders.map { it.scheduleBeforeMillis },
+        )
+        assertEquals(
+            listOf(0, 1),
+            fixture.manager.restoredReminders.map { it.reminderIndex },
+        )
+        assertTrue(fixture.manager.restoredReminders.all { it.event.title == "Future event" })
+    }
+
+    @Test
+    fun importLegacyBackupWithoutReminderListFallsBackToSingleOffset() = runBlocking {
+        val fixture = TestFixture()
+        val legacyJson = """
+            {
+              "version": 1,
+              "events": [
+                {
+                  "eventId": 1,
+                  "dayMillis": 20261222,
+                  "title": "Legacy event",
+                  "description": "",
+                  "eventTimeMillis": 10000,
+                  "scheduleBeforeMillis": 5000
+                }
+              ],
+              "notesHistory": [],
+              "draft": "",
+              "settings": null
+            }
+        """.trimIndent()
+
+        val imported = fixture.backupRepository.importJson(legacyJson)
+
+        assertTrue(imported)
+        val restored = fixture.eventsDao.getAllEvents().single()
+        assertEquals("Legacy event", restored.title)
+        val mapped = fixture.mapper.mapToCalendarEvent(restored)
+        assertEquals(listOf(5_000L), mapped.reminderOffsets)
+        assertEquals(listOf(5_000L), fixture.manager.restoredReminders.map { it.scheduleBeforeMillis })
     }
 
     @Test

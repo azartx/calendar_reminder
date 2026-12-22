@@ -88,3 +88,19 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
         connection.execSQL("ALTER TABLE notes_history_table ADD COLUMN day_id INTEGER")
     }
 }
+
+/**
+ * Multiple reminders per event: store comma-separated offsets in a new column.
+ * Legacy rows with a single enabled reminder populate the new column from
+ * schedule_before_millis; disabled reminders (-1) stay empty.
+ */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "ALTER TABLE events_table ADD COLUMN reminder_offsets TEXT NOT NULL DEFAULT ''"
+        )
+        connection.execSQL(
+            "UPDATE events_table SET reminder_offsets = CAST(schedule_before_millis AS TEXT) WHERE schedule_before_millis >= 0"
+        )
+    }
+}

@@ -26,6 +26,7 @@ import com.solo4.core.mvi.decompose.ViewModel
 import com.solo4.core.permissions.Notifications
 import com.solo4.core.permissions.PermissionHandlerProvider
 import com.solo4.domain.eventmanager.EventsNotificationManager
+import com.solo4.domain.eventmanager.MAX_REMINDERS_PER_EVENT
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,7 +43,7 @@ data class InitialSelection(
     val formattedDate: String,
     val isTimeEnabled: Boolean = true,
     val isNotificationEnabled: Boolean = false,
-    val scheduleBefore: Millis = Millis.MINUTES_15,
+    val scheduleBefore: Set<Millis> = setOf(Millis.MINUTES_15),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -208,7 +209,7 @@ class AddEventViewModel(
                 it != Millis.NONE && it.millis == template.scheduleBeforeMillis
             }
             if (reminder != null) {
-                handleEvent(AddEventScreenEvent.OnSchedulingFilterChipClicked(reminder))
+                handleEvent(AddEventScreenEvent.OnSchedulingFilterChipsReplaced(setOf(reminder)))
                 onNotificationEnabledChanged(true)
             } else {
                 handleEvent(AddEventScreenEvent.OnNotificationEnabledChanged(false))
@@ -234,11 +235,17 @@ class AddEventViewModel(
                 0L
             }
             val shouldNotify = data.isNotificationEnabled && data.isTimeEnabled
-            val scheduleBeforeMillis = if (shouldNotify) {
-                data.selectedScheduleBeforeMillis.millis
+            val reminderOffsets = if (shouldNotify) {
+                data.selectedScheduleBeforeMillis
+                    .map { it.millis }
+                    .filter { it >= 0L }
+                    .distinct()
+                    .sorted()
+                    .take(MAX_REMINDERS_PER_EVENT)
             } else {
-                Millis.NONE.millis
+                emptyList()
             }
+            val scheduleBeforeMillis = reminderOffsets.firstOrNull() ?: Millis.NONE.millis
             val event = CalendarEvent(
                 eventId = editingEvent?.eventId ?: 0,
                 dayMillis = calendar.formattedDayIdOf(eventDate),
@@ -246,13 +253,14 @@ class AddEventViewModel(
                 description = data.description,
                 eventTimeMillis = eventTimeMillis,
                 scheduleBeforeMillis = scheduleBeforeMillis,
+                reminderOffsetsMillis = reminderOffsets,
             )
             runCatching {
                 val eventId = addEventRepository.saveEvent(event)
                 val savedEvent = event.copy(eventId = eventId)
-                eventsNotificationManager.rescheduleEvent(
+                eventsNotificationManager.rescheduleReminders(
                     savedEvent,
-                    scheduleBeforeMillis
+                    reminderOffsets
                 )
             }.onSuccess {
                 _navigationState.emit(Unit)
@@ -301,11 +309,15 @@ private fun computeInitialSelection(
         val timeSource = if (hasTime) editingEvent.eventTimeMillis else now
         val hour = formatter.formatByPattern(timeSource, "HH").toIntOrNull() ?: 0
         val minute = formatter.formatByPattern(timeSource, "mm").toIntOrNull() ?: 0
-        val scheduleBefore = if (hasTime && editingEvent.scheduleBeforeMillis >= 0L) {
-            Millis.entries.firstOrNull { it != Millis.NONE && it.millis == editingEvent.scheduleBeforeMillis }
-                ?: Millis.AT_TIME
+        val editingOffsets = editingEvent.reminderOffsets
+        val defaultOption = if (defaultReminder == Millis.NONE) Millis.MINUTES_15 else defaultReminder
+        val scheduleBefore = if (hasTime && editingOffsets.isNotEmpty()) {
+            editingOffsets.mapNotNull { offset ->
+                Millis.entries.firstOrNull { it != Millis.NONE && it.millis == offset }
+                    ?: Millis.AT_TIME.takeIf { offset == 0L }
+            }.toSet().ifEmpty { setOf(Millis.AT_TIME) }
         } else {
-            Millis.MINUTES_15
+            setOf(defaultOption)
         }
         return InitialSelection(
             dayStartMillis = dayStart,
@@ -317,7 +329,7 @@ private fun computeInitialSelection(
                 dayStart.toDateByPattern(DATE_PATTERN)
             },
             isTimeEnabled = hasTime,
-            isNotificationEnabled = hasTime && editingEvent.scheduleBeforeMillis >= 0L,
+            isNotificationEnabled = hasTime && editingOffsets.isNotEmpty(),
             scheduleBefore = scheduleBefore,
         )
     }
@@ -342,7 +354,7 @@ private fun computeInitialSelection(
         hour = roundedHour,
         minute = roundedMinute,
         formattedDate = millis.toDateByPattern(),
-        scheduleBefore = if (defaultReminder == Millis.NONE) Millis.MINUTES_15 else defaultReminder,
+        scheduleBefore = setOf(if (defaultReminder == Millis.NONE) Millis.MINUTES_15 else defaultReminder),
     )
 }
 

@@ -11,6 +11,6 @@ data class AddEventScreenState(
     val selectedDate: String = "Date is not selected",
     val isTimeEnabled: Boolean = true,
     val isNotificationEnabled: Boolean = false,
-    val selectedScheduleBeforeMillis: Millis = Millis.MINUTES_15,
+    val selectedScheduleBeforeMillis: Set<Millis> = setOf(Millis.MINUTES_15),
     val isSaveError: Boolean = false,
 ) : ScreenState

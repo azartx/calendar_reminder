@@ -9,5 +9,6 @@ internal data class Event(
     val dayMillis: Long,
     val title: String,
     val description: String,
-    val eventTimeMillis: Long
+    val eventTimeMillis: Long,
+    val reminderIndex: Int = 0,
 ) : Parcelable

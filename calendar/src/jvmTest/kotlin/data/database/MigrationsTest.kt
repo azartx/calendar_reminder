@@ -119,6 +119,51 @@ class MigrationsTest {
         assertEquals(20261222L, queryLong("SELECT day_id FROM notes_history_table WHERE id = 1"))
     }
 
+    @Test
+    fun migration8to9_addsReminderOffsetsAndMigratesLegacyReminder() {
+        connection.execSQL(
+            """
+            CREATE TABLE events_table (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                day_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL,
+                event_time_millis INTEGER NOT NULL,
+                schedule_before_millis INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent()
+        )
+        connection.execSQL(
+            """
+            INSERT INTO events_table (id, day_id, title, description, event_time_millis, schedule_before_millis)
+            VALUES
+                (1, 20261221, 'With reminder', '', 2000, 900000),
+                (2, 20261221, 'At time', '', 2000, 0),
+                (3, 20261221, 'No reminder', '', 2000, -1)
+            """.trimIndent()
+        )
+
+        MIGRATION_8_9.migrate(connection)
+
+        assertEquals("900000", queryString("SELECT reminder_offsets FROM events_table WHERE id = 1"))
+        assertEquals("0", queryString("SELECT reminder_offsets FROM events_table WHERE id = 2"))
+        assertEquals("", queryString("SELECT reminder_offsets FROM events_table WHERE id = 3"))
+        connection.execSQL(
+            "INSERT INTO events_table (day_id, title, description, event_time_millis) VALUES (20261221, 'New', '', 1000)"
+        )
+        assertEquals("", queryString("SELECT reminder_offsets FROM events_table WHERE title = 'New'"))
+    }
+
+    private fun queryString(sql: String): String {
+        val statement = connection.prepare(sql)
+        return try {
+            assertTrue(statement.step())
+            statement.getText(0)
+        } finally {
+            statement.close()
+        }
+    }
+
     private fun queryLong(sql: String): Long {
         val statement = connection.prepare(sql)
         return try {

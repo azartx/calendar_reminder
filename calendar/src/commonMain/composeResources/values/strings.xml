@@ -56,6 +56,7 @@
     <string name="add_event_pick_date_content_desc">Pick date</string>
     <string name="add_event_send_notification">Send notification</string>
     <string name="add_event_remind_before">Remind before</string>
+    <string name="add_event_remind_before_hint">You can select several reminders</string>
     <string name="add_event_submit">Save</string>
     <string name="add_event_save_error">Could not save the event</string>
     <string name="reminder_at_time">At event time</string>

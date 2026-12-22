@@ -56,6 +56,7 @@
     <string name="add_event_pick_date_content_desc">Выбрать дату</string>
     <string name="add_event_send_notification">Напомнить</string>
     <string name="add_event_remind_before">Напомнить заранее</string>
+    <string name="add_event_remind_before_hint">Можно выбрать несколько напоминаний</string>
     <string name="add_event_submit">Сохранить</string>
     <string name="add_event_save_error">Не удалось сохранить событие</string>
     <string name="reminder_at_time">В момент события</string>

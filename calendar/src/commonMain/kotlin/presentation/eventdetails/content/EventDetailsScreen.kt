@@ -146,13 +146,13 @@ fun EventDetailsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.End
                 )
-                val reminderLabel = event.reminderLabel()
-                if (reminderLabel != null) {
+                val reminderLabels = event.reminderLabels()
+                if (reminderLabels.isNotEmpty()) {
                     Text(
                         modifier = Modifier
                             .padding(top = 4.dp)
                             .fillMaxWidth(),
-                        text = reminderLabel,
+                        text = reminderLabels.joinToString(" · "),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.End
@@ -196,15 +196,17 @@ private fun CalendarEvent.toShareText(): String {
 }
 
 @Composable
-private fun CalendarEvent.reminderLabel(): String? {
-    if (eventTimeMillis == 0L || scheduleBeforeMillis < 0L) return null
-    val offset = Millis.entries.firstOrNull { it != Millis.NONE && it.millis == scheduleBeforeMillis }
-        ?: Millis.AT_TIME
-    val minutes = offset.toMinutes()
-    return when {
-        offset == Millis.AT_TIME -> stringResource(Res.string.reminder_at_time)
-        minutes < 60L -> stringResource(Res.string.reminder_before_minutes, minutes.toInt())
-        minutes < 24L * 60L -> stringResource(Res.string.reminder_before_hours, (minutes / 60L).toInt())
-        else -> stringResource(Res.string.reminder_before_days, (minutes / (24L * 60L)).toInt())
+private fun CalendarEvent.reminderLabels(): List<String> {
+    if (eventTimeMillis == 0L) return emptyList()
+    return reminderOffsets.map { offsetMillis ->
+        val offset = Millis.entries.firstOrNull { it != Millis.NONE && it.millis == offsetMillis }
+            ?: Millis.AT_TIME
+        val minutes = offset.toMinutes()
+        when {
+            offset == Millis.AT_TIME -> stringResource(Res.string.reminder_at_time)
+            minutes < 60L -> stringResource(Res.string.reminder_before_minutes, minutes.toInt())
+            minutes < 24L * 60L -> stringResource(Res.string.reminder_before_hours, (minutes / 60L).toInt())
+            else -> stringResource(Res.string.reminder_before_days, (minutes / (24L * 60L)).toInt())
+        }
     }
 }

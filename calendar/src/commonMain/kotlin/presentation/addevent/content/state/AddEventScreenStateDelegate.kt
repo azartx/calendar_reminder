@@ -13,7 +13,7 @@ class AddEventScreenStateDelegate(
     initialDescription: String = "",
     initialTimeEnabled: Boolean = true,
     initialNotificationEnabled: Boolean = false,
-    initialScheduleBefore: Millis = Millis.MINUTES_15,
+    initialScheduleBefore: Set<Millis> = setOf(Millis.MINUTES_15),
 ) : ScreenStateDelegate<AddEventScreenState, AddEventErrorState, AddEventScreenEvent> {
 
     private val _screenState = MutableStateFlow(
@@ -43,6 +43,7 @@ class AddEventScreenStateDelegate(
             is AddEventScreenEvent.OnTimeEnabledChanged -> onTimeEnabledChanged(event.isEnabled, event.selectedDate)
             is AddEventScreenEvent.OnNotificationEnabledChanged -> onNotificationEnabledChanged(event.isEnabled)
             is AddEventScreenEvent.OnSchedulingFilterChipClicked -> onSchedulingFilterChipClicked(event.millis)
+            is AddEventScreenEvent.OnSchedulingFilterChipsReplaced -> onSchedulingFilterChipsReplaced(event.millis)
             AddEventScreenEvent.OnSaveFailed -> onSaveFailed()
         }
     }
@@ -135,9 +136,21 @@ class AddEventScreenStateDelegate(
     }
 
     private fun onSchedulingFilterChipClicked(millis: Millis) {
+        val current = _screenState.value.selectedScheduleBeforeMillis
+        val updated = if (millis in current) current - millis else current + millis
+        // Keep at least one reminder option selected while notifications are enabled.
+        if (updated.isEmpty()) return
         _screenState.tryEmit(
             _screenState.value.copy(
-                selectedScheduleBeforeMillis = millis
+                selectedScheduleBeforeMillis = updated
+            )
+        )
+    }
+
+    private fun onSchedulingFilterChipsReplaced(millis: Set<Millis>) {
+        _screenState.tryEmit(
+            _screenState.value.copy(
+                selectedScheduleBeforeMillis = millis.ifEmpty { setOf(Millis.MINUTES_15) }
             )
         )
     }

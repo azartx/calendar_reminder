@@ -47,6 +47,44 @@ class RestoreRemindersUseCaseTest {
         assertEquals(listOf(500L, 0L), manager.reminders.map { it.scheduleBeforeMillis })
     }
 
+    @Test
+    fun restoresMultipleFutureRemindersWithStableIndices() = runBlocking {
+        val now = 1_000L
+        val events = listOf(
+            EventEntity(
+                id = 10,
+                dayId = 20261221L,
+                title = "Multiple",
+                description = "",
+                eventTimeMillis = 2_000_000L,
+                scheduleBeforeMillis = 0L,
+                reminderOffsets = "0,900000,1500000",
+            ),
+            // The 0 offset is still in the future, the 5h offset is in the past.
+            EventEntity(
+                id = 11,
+                dayId = 20261221L,
+                title = "Partial",
+                description = "",
+                eventTimeMillis = 1_000_000L,
+                scheduleBeforeMillis = 0L,
+                reminderOffsets = "0,18000000",
+            ),
+        )
+        val manager = RecordingNotificationManager()
+
+        RestoreRemindersUseCase(
+            eventsDao = FakeEventsDao(events),
+            mapper = CalendarEventMapper(),
+            eventsNotificationManager = manager,
+            calendar = FakeCalendar(now = now),
+        ).invoke()
+
+        assertEquals(listOf(10, 10, 10, 11), manager.reminders.map { it.event.eventId })
+        assertEquals(listOf(0L, 900_000L, 1_500_000L, 0L), manager.reminders.map { it.scheduleBeforeMillis })
+        assertEquals(listOf(0, 1, 2, 0), manager.reminders.map { it.reminderIndex })
+    }
+
     private fun eventEntity(id: Int, eventTime: Long, before: Long) = EventEntity(
         id = id,
         dayId = 20261221L,

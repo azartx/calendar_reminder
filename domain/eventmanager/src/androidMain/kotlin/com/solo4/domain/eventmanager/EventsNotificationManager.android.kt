@@ -42,6 +42,14 @@ internal class AndroidEventsNotificationManager(
         event: CalendarEvent,
         scheduleBeforeMillis: Long
     ) {
+        scheduleEvent(event, scheduleBeforeMillis, reminderIndex = 0)
+    }
+
+    override fun scheduleEvent(
+        event: CalendarEvent,
+        scheduleBeforeMillis: Long,
+        reminderIndex: Int
+    ) {
         if (event.eventId <= 0) {
             Log.e(TAG, "Cannot schedule event without a valid eventId")
             return
@@ -51,13 +59,14 @@ internal class AndroidEventsNotificationManager(
             Log.d(TAG, "Skip scheduling: reminder disabled for eventId=${event.eventId}")
             return
         }
+        if (reminderIndex !in 0 until MAX_REMINDERS_PER_EVENT) return
         if (!isFutureEvent(event, scheduleBeforeMillis)) {
             Log.w(TAG, "Past event can't be scheduled for notifying")
             return
         }
 
         val triggerAtMillis = event.eventTimeMillis - scheduleBeforeMillis
-        val operation = createPendingIntent(event)
+        val operation = createPendingIntent(event, reminderIndex)
         val showIntent = createShowPendingIntent(event.eventId)
 
         try {
@@ -93,9 +102,14 @@ internal class AndroidEventsNotificationManager(
 
     override fun cancelEvent(eventId: Int) {
         if (eventId <= 0) return
-        val pendingIntent = createPendingIntent(eventId)
-        alarmManager.cancel(pendingIntent)
-        pendingIntent.cancel()
+        val notificationManager = androidx.core.app.NotificationManagerCompat.from(_context)
+        // Cancel legacy single-reminder alarm/notification from previous app versions.
+        cancelPendingIntent(createLegacyPendingIntent(eventId))
+        notificationManager.cancel(eventId)
+        for (index in 0 until MAX_REMINDERS_PER_EVENT) {
+            cancelPendingIntent(createPendingIntent(eventId, index))
+            notificationManager.cancel(notificationId(eventId, index))
+        }
     }
 
     override fun rescheduleEvent(
@@ -104,13 +118,18 @@ internal class AndroidEventsNotificationManager(
     ) {
         cancelEvent(event.eventId)
         if (scheduleBeforeMillis < 0L) return
-        scheduleEvent(event, scheduleBeforeMillis)
+        scheduleEvent(event, scheduleBeforeMillis, reminderIndex = 0)
     }
 
     override fun restoreScheduledEvents(reminders: List<ScheduledReminder>) {
         reminders.forEach { reminder ->
-            scheduleEvent(reminder.event, reminder.scheduleBeforeMillis)
+            scheduleEvent(reminder.event, reminder.scheduleBeforeMillis, reminder.reminderIndex)
         }
+    }
+
+    private fun cancelPendingIntent(pendingIntent: PendingIntent) {
+        alarmManager.cancel(pendingIntent)
+        pendingIntent.cancel()
     }
 
     private fun isFutureEvent(event: CalendarEvent, scheduleBeforeMillis: Long): Boolean {
@@ -126,19 +145,32 @@ internal class AndroidEventsNotificationManager(
         }
     }
 
-    private fun createPendingIntent(event: CalendarEvent): PendingIntent {
+    private fun createPendingIntent(event: CalendarEvent, reminderIndex: Int): PendingIntent {
         val intent = Intent(_context, CalendarNotificationsBroadcastReceiver::class.java).apply {
-            putExtra(Event::class.simpleName, mapper.map(event))
+            putExtra(
+                Event::class.simpleName,
+                mapper.map(event).copy(reminderIndex = reminderIndex),
+            )
         }
         return PendingIntent.getBroadcast(
             _context,
-            event.eventId,
+            reminderRequestCode(event.eventId, reminderIndex),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 
-    private fun createPendingIntent(eventId: Int): PendingIntent {
+    private fun createPendingIntent(eventId: Int, reminderIndex: Int): PendingIntent {
+        val intent = Intent(_context, CalendarNotificationsBroadcastReceiver::class.java)
+        return PendingIntent.getBroadcast(
+            _context,
+            reminderRequestCode(eventId, reminderIndex),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun createLegacyPendingIntent(eventId: Int): PendingIntent {
         val intent = Intent(_context, CalendarNotificationsBroadcastReceiver::class.java)
         return PendingIntent.getBroadcast(
             _context,

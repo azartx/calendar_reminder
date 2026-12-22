@@ -4,32 +4,20 @@ import com.solo4.calendarreminder.data.database.entity.DayEntity
 import com.solo4.calendarreminder.data.database.entity.DayEventRelation
 import com.solo4.calendarreminder.data.database.entity.EventEntity
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.model.Millis
+import com.solo4.domain.eventmanager.MAX_REMINDERS_PER_EVENT
 
 class CalendarEventMapper {
 
     fun mapToCalendarEvents(dayEventRelation: DayEventRelation): List<CalendarEvent> {
         return dayEventRelation.events
             .map { event ->
-                CalendarEvent(
-                    eventId = event.id,
-                    dayMillis = dayEventRelation.day.yearMonthDaySum,
-                    title = event.title,
-                    description = event.description,
-                    eventTimeMillis = event.eventTimeMillis,
-                    scheduleBeforeMillis = event.scheduleBeforeMillis,
-                )
+                mapEvent(event, dayId = dayEventRelation.day.yearMonthDaySum)
             }
     }
 
     fun mapToCalendarEvent(event: EventEntity): CalendarEvent {
-        return CalendarEvent(
-            eventId = event.id,
-            dayMillis = event.dayId,
-            title = event.title,
-            description = event.description,
-            eventTimeMillis = event.eventTimeMillis,
-            scheduleBeforeMillis = event.scheduleBeforeMillis,
-        )
+        return mapEvent(event, dayId = event.dayId)
     }
 
     fun mapToDayEventRelation(
@@ -40,27 +28,61 @@ class CalendarEventMapper {
 
         return DayEventRelation(
             day = DayEntity(ofDayMillis),
-            events = events.map { event ->
-                EventEntity(
-                    id = event.eventId,
-                    dayId = event.dayMillis,
-                    title = event.title,
-                    description = event.description,
-                    eventTimeMillis = event.eventTimeMillis,
-                    scheduleBeforeMillis = event.scheduleBeforeMillis,
-                )
-            }
+            events = events.map(::mapToEventEntity)
         )
     }
 
     fun mapToDayEventRelation(event: CalendarEvent): EventEntity {
+        return mapToEventEntity(event)
+    }
+
+    private fun mapEvent(event: EventEntity, dayId: Long): CalendarEvent {
+        val fromColumn = decodeReminderOffsets(event.reminderOffsets)
+        val reminders = when {
+            fromColumn.isNotEmpty() -> fromColumn
+            event.scheduleBeforeMillis >= 0L -> listOf(event.scheduleBeforeMillis)
+            else -> emptyList()
+        }
+        return CalendarEvent(
+            eventId = event.id,
+            dayMillis = dayId,
+            title = event.title,
+            description = event.description,
+            eventTimeMillis = event.eventTimeMillis,
+            scheduleBeforeMillis = reminders.firstOrNull() ?: Millis.NONE.millis,
+            reminderOffsetsMillis = reminders,
+        )
+    }
+
+    private fun mapToEventEntity(event: CalendarEvent): EventEntity {
+        val reminders = event.reminderOffsets.take(MAX_REMINDERS_PER_EVENT)
         return EventEntity(
             id = event.eventId,
             dayId = event.dayMillis,
             title = event.title,
             description = event.description,
             eventTimeMillis = event.eventTimeMillis,
-            scheduleBeforeMillis = event.scheduleBeforeMillis,
+            scheduleBeforeMillis = reminders.firstOrNull() ?: Millis.NONE.millis,
+            reminderOffsets = encodeReminderOffsets(reminders),
         )
+    }
+
+    companion object {
+        fun encodeReminderOffsets(offsets: List<Long>): String {
+            return offsets
+                .filter { it >= 0L }
+                .distinct()
+                .sorted()
+                .joinToString(",")
+        }
+
+        fun decodeReminderOffsets(raw: String): List<Long> {
+            return raw
+                .split(',')
+                .mapNotNull { it.trim().toLongOrNull() }
+                .filter { it >= 0L }
+                .distinct()
+                .sorted()
+        }
     }
 }

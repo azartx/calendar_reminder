@@ -29,7 +29,7 @@ internal class JvmEventsNotificationManager(
     private val scheduler = Executors.newSingleThreadScheduledExecutor { runnable ->
         Thread(runnable, "calendar-reminder-scheduler").apply { isDaemon = true }
     }
-    private val scheduledTasks = ConcurrentHashMap<Int, ScheduledFuture<*>>()
+    private val scheduledTasks = ConcurrentHashMap<Long, ScheduledFuture<*>>()
 
     @Volatile
     private var trayIcon: TrayIcon? = null
@@ -47,30 +47,43 @@ internal class JvmEventsNotificationManager(
         event: CalendarEvent,
         scheduleBeforeMillis: Long,
     ) {
+        scheduleEvent(event, scheduleBeforeMillis, reminderIndex = 0)
+    }
+
+    override fun scheduleEvent(
+        event: CalendarEvent,
+        scheduleBeforeMillis: Long,
+        reminderIndex: Int,
+    ) {
         if (event.eventId <= 0) return
         if (scheduleBeforeMillis < 0L) return
+        if (reminderIndex !in 0 until MAX_REMINDERS_PER_EVENT) return
         if (!canScheduleEvent()) return
 
         val triggerAt = event.eventTimeMillis - scheduleBeforeMillis
         val delayMillis = triggerAt - calendar.millisNow
         if (delayMillis <= 0L) return
 
-        cancelEvent(event.eventId)
+        val key = taskKey(event.eventId, reminderIndex)
+        scheduledTasks.remove(key)?.cancel(false)
 
         val future = scheduler.schedule(
             {
                 showNotification(event)
-                scheduledTasks.remove(event.eventId)
+                scheduledTasks.remove(key)
             },
             delayMillis,
             TimeUnit.MILLISECONDS,
         )
-        scheduledTasks[event.eventId] = future
+        scheduledTasks[key] = future
     }
 
     override fun cancelEvent(eventId: Int) {
         if (eventId <= 0) return
-        scheduledTasks.remove(eventId)?.cancel(false)
+        for (index in 0 until MAX_REMINDERS_PER_EVENT) {
+            scheduledTasks.remove(taskKey(eventId, index))?.cancel(false)
+        }
+        scheduledTasks.remove(legacyTaskKey(eventId))?.cancel(false)
     }
 
     override fun rescheduleEvent(
@@ -79,18 +92,23 @@ internal class JvmEventsNotificationManager(
     ) {
         cancelEvent(event.eventId)
         if (scheduleBeforeMillis < 0L) return
-        scheduleEvent(event, scheduleBeforeMillis)
+        scheduleEvent(event, scheduleBeforeMillis, reminderIndex = 0)
     }
 
     override fun restoreScheduledEvents(reminders: List<ScheduledReminder>) {
         reminders.forEach { reminder ->
-            scheduleEvent(reminder.event, reminder.scheduleBeforeMillis)
+            scheduleEvent(reminder.event, reminder.scheduleBeforeMillis, reminder.reminderIndex)
         }
     }
 
     override fun canScheduleEvent(): Boolean {
         return SystemTray.isSupported()
     }
+
+    private fun taskKey(eventId: Int, reminderIndex: Int): Long =
+        1_000_000_000L + eventId.toLong() * 16L + reminderIndex
+
+    private fun legacyTaskKey(eventId: Int): Long = eventId.toLong()
 
     private fun showNotification(event: CalendarEvent) {
         ensureTrayIcon()
@@ -141,7 +159,8 @@ internal class JvmEventsNotificationManager(
     }
 
     private fun shutdown() {
-        scheduledTasks.keys.toList().forEach(::cancelEvent)
+        scheduledTasks.values.forEach { it.cancel(false) }
+        scheduledTasks.clear()
         scheduler.shutdownNow()
         val icon = trayIcon ?: return
         trayIcon = null

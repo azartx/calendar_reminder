@@ -9,6 +9,24 @@ data class CalendarEvent(
     val title: String,
     val description: String,
     val eventTimeMillis: Long,
-    /** Milliseconds before eventTimeMillis to fire reminder. 0 = at event time, -1 = no reminder. */
+    /**
+     * Legacy single reminder offset kept for backup compatibility.
+     * 0 = at event time, -1 = no reminder.
+     */
     val scheduleBeforeMillis: Long = Millis.NONE.millis,
-)
+    /**
+     * All reminder offsets in milliseconds before the event time.
+     * Null means a legacy payload/row that only has [scheduleBeforeMillis].
+     */
+    val reminderOffsetsMillis: List<Long>? = null,
+) {
+    /** Normalized, sorted offsets (>= 0) for this event. */
+    val reminderOffsets: List<Long>
+        get() = (reminderOffsetsMillis ?: if (scheduleBeforeMillis >= 0L) listOf(scheduleBeforeMillis) else emptyList())
+            .filter { it >= 0L }
+            .distinct()
+            .sorted()
+
+    val hasReminders: Boolean
+        get() = reminderOffsets.isNotEmpty()
+}

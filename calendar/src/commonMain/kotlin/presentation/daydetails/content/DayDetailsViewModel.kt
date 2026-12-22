@@ -71,8 +71,8 @@ class DayDetailsViewModel(
         val event = _deletedEvent.value ?: return
         viewModelScope.launch {
             dayDetailsRepository.saveEvent(event)
-            if (event.eventTimeMillis > 0L && event.scheduleBeforeMillis >= 0L) {
-                eventsNotificationManager.rescheduleEvent(event, event.scheduleBeforeMillis)
+            if (event.eventTimeMillis > 0L && event.hasReminders) {
+                eventsNotificationManager.rescheduleReminders(event, event.reminderOffsets)
             }
             _deletedEvent.value = null
         }

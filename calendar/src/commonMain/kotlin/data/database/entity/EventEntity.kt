@@ -25,4 +25,7 @@ data class EventEntity(
 
     @ColumnInfo(name = "schedule_before_millis", defaultValue = "0")
     val scheduleBeforeMillis: Long = -1L,
+
+    @ColumnInfo(name = "reminder_offsets", defaultValue = "''")
+    val reminderOffsets: String = "",
 )

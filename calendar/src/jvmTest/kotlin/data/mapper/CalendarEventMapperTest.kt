@@ -1,0 +1,71 @@
+package com.solo4.calendarreminder.data.mapper
+
+import com.solo4.calendarreminder.data.database.entity.EventEntity
+import com.solo4.core.calendar.model.CalendarEvent
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class CalendarEventMapperTest {
+
+    private val mapper = CalendarEventMapper()
+
+    @Test
+    fun encodesAndDecodesMultipleRemindersSortedAndDistinct() {
+        assertEquals("0,900000,3600000", CalendarEventMapper.encodeReminderOffsets(listOf(3_600_000L, 0L, 900_000L, 0L, -1L)))
+        assertEquals(listOf(0L, 900_000L, 3_600_000L), CalendarEventMapper.decodeReminderOffsets("3600000, 0,abc,900000,0,-5"))
+        assertEquals(emptyList(), CalendarEventMapper.decodeReminderOffsets(""))
+    }
+
+    @Test
+    fun mapsMultipleRemindersToEntityAndBack() {
+        val event = CalendarEvent(
+            eventId = 7,
+            dayMillis = 20261222L,
+            title = "Event",
+            description = "Description",
+            eventTimeMillis = 10_000L,
+            scheduleBeforeMillis = 900_000L,
+            reminderOffsetsMillis = listOf(3_600_000L, 0L, 900_000L),
+        )
+
+        val entity = mapper.mapToDayEventRelation(event)
+        assertEquals("0,900000,3600000", entity.reminderOffsets)
+        assertEquals(0L, entity.scheduleBeforeMillis)
+
+        val restored = mapper.mapToCalendarEvent(entity)
+        assertEquals(listOf(0L, 900_000L, 3_600_000L), restored.reminderOffsets)
+        assertEquals(listOf(0L, 900_000L, 3_600_000L), restored.reminderOffsetsMillis)
+        assertEquals(0L, restored.scheduleBeforeMillis)
+    }
+
+    @Test
+    fun mapsLegacyEntityWithOnlySingleReminder() {
+        val entity = EventEntity(
+            id = 3,
+            dayId = 20261222L,
+            title = "Legacy",
+            description = "",
+            eventTimeMillis = 10_000L,
+            scheduleBeforeMillis = 900_000L,
+        )
+
+        val restored = mapper.mapToCalendarEvent(entity)
+
+        assertEquals(listOf(900_000L), restored.reminderOffsets)
+        assertEquals(900_000L, restored.scheduleBeforeMillis)
+    }
+
+    @Test
+    fun mapsLegacySerializedEventWithoutOffsetsList() {
+        val legacy = CalendarEvent(
+            eventId = 5,
+            dayMillis = 20261222L,
+            title = "Legacy",
+            description = "",
+            eventTimeMillis = 10_000L,
+            scheduleBeforeMillis = 1_800_000L,
+        )
+
+        assertEquals(listOf(1_800_000L), legacy.reminderOffsets)
+    }
+}

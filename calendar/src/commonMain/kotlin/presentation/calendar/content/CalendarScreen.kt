@@ -245,7 +245,7 @@ fun CalendarScreen(
                 icon = {
                     Icon(
                         imageVector = Icons.Filled.Add,
-                        contentDescription = null,
+                        contentDescription = stringResource(Res.string.screen_calendar_button_add_event_label),
                     )
                 },
                 text = {
@@ -354,7 +354,7 @@ private fun AgendaEventRow(
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
             )
-            if (event.scheduleBeforeMillis >= 0L && event.eventTimeMillis != 0L) {
+            if (event.hasReminders && event.eventTimeMillis != 0L) {
                 Icon(
                     modifier = Modifier.padding(start = 8.dp),
                     imageVector = Icons.Filled.Notifications,

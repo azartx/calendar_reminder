@@ -55,6 +55,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_pick_date_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_preview_markdown_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_remind_before
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_remind_before_hint
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_save_error
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_send_notification
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_set_time
@@ -300,6 +301,12 @@ fun AddEventScreen(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Text(
+                    modifier = Modifier.padding(top = 2.dp),
+                    text = stringResource(Res.string.add_event_remind_before_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Row(
                     modifier = Modifier
                         .padding(vertical = 8.dp)
@@ -309,7 +316,7 @@ fun AddEventScreen(
                 ) {
                     scheduleBeforeMillis.forEach { millis ->
                         FilterChip(
-                            selected = screenState.selectedScheduleBeforeMillis == millis,
+                            selected = millis in screenState.selectedScheduleBeforeMillis,
                             onClick = { onSchedulingFilterChipClicked.invoke(millis) },
                             label = { Text(text = reminderLabel(millis)) }
                         )

@@ -27,9 +27,18 @@ internal class IosEventsNotificationManager(
     private val center = UNUserNotificationCenter.currentNotificationCenter()
 
     override fun scheduleEvent(event: CalendarEvent, scheduleBeforeMillis: Long) {
+        scheduleEvent(event, scheduleBeforeMillis, reminderIndex = 0)
+    }
+
+    override fun scheduleEvent(
+        event: CalendarEvent,
+        scheduleBeforeMillis: Long,
+        reminderIndex: Int,
+    ) {
         if (event.eventId <= 0) return
         if (event.eventTimeMillis <= 0L) return
         if (scheduleBeforeMillis < 0L) return
+        if (reminderIndex !in 0 until MAX_REMINDERS_PER_EVENT) return
         val triggerAtMillis = event.eventTimeMillis - scheduleBeforeMillis
         val delayMillis = triggerAtMillis - calendar.millisNow
         if (delayMillis <= 0L) return
@@ -43,12 +52,12 @@ internal class IosEventsNotificationManager(
             timeInterval = delayMillis / 1000.0,
             repeats = false,
         )
+        val identifier = notificationId(event.eventId, reminderIndex)
         val request = UNNotificationRequest.requestWithIdentifier(
-            identifier = notificationId(event.eventId),
+            identifier = identifier,
             content = content,
             trigger = trigger,
         )
-        val identifier = notificationId(event.eventId)
         center.removePendingNotificationRequestsWithIdentifiers(listOf(identifier))
         center.addNotificationRequest(request, withCompletionHandler = null)
         center.requestAuthorizationWithOptions(
@@ -59,7 +68,12 @@ internal class IosEventsNotificationManager(
 
     override fun cancelEvent(eventId: Int) {
         if (eventId <= 0) return
-        val identifiers = listOf(notificationId(eventId))
+        val identifiers = buildList {
+            add(legacyNotificationId(eventId))
+            for (index in 0 until MAX_REMINDERS_PER_EVENT) {
+                add(notificationId(eventId, index))
+            }
+        }
         center.removePendingNotificationRequestsWithIdentifiers(identifiers)
         center.removeDeliveredNotificationsWithIdentifiers(identifiers)
     }
@@ -67,16 +81,19 @@ internal class IosEventsNotificationManager(
     override fun rescheduleEvent(event: CalendarEvent, scheduleBeforeMillis: Long) {
         cancelEvent(event.eventId)
         if (scheduleBeforeMillis < 0L) return
-        scheduleEvent(event, scheduleBeforeMillis)
+        scheduleEvent(event, scheduleBeforeMillis, reminderIndex = 0)
     }
 
     override fun restoreScheduledEvents(reminders: List<ScheduledReminder>) {
         reminders.forEach { reminder ->
-            scheduleEvent(reminder.event, reminder.scheduleBeforeMillis)
+            scheduleEvent(reminder.event, reminder.scheduleBeforeMillis, reminder.reminderIndex)
         }
     }
 
     override fun canScheduleEvent(): Boolean = true
 }
 
-private fun notificationId(eventId: Int): String = "$NOTIFICATION_ID_PREFIX$eventId"
+private fun notificationId(eventId: Int, reminderIndex: Int): String =
+    "$NOTIFICATION_ID_PREFIX${eventId}_$reminderIndex"
+
+private fun legacyNotificationId(eventId: Int): String = "$NOTIFICATION_ID_PREFIX$eventId"

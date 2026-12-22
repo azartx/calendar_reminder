@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,6 +57,9 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_description_placeholder
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_pick_date_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_preview_markdown_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_quick_input_apply_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_quick_input_error
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_quick_input_placeholder
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_remind_before
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_remind_before_hint
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_repeat
@@ -112,6 +116,7 @@ fun AddEventScreen(
     onRepeatFrequencySelected: (RepeatFrequency) -> Unit,
     onRepeatEndDateConfirmed: () -> Unit,
     onRepeatEndDateCleared: () -> Unit,
+    onQuickInputApplied: (String) -> Boolean,
     onTitleTextFieldChanged: (String) -> Unit,
     onDescriptionTextFieldChanged: (String) -> Unit,
     onDatePickerButtonPressed: () -> Unit,
@@ -122,6 +127,8 @@ fun AddEventScreen(
 ) {
     var isMarkdownPreviewEnabled by remember { mutableStateOf(false) }
     var isRepeatEndPickerVisible by remember { mutableStateOf(false) }
+    var quickInputText by remember { mutableStateOf("") }
+    var isQuickInputError by remember { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxSize()) {
         Toolbar(
             title = stringResource(
@@ -206,6 +213,47 @@ fun AddEventScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
+            TextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = quickInputText,
+                placeholder = {
+                    Text(text = stringResource(Res.string.add_event_quick_input_placeholder))
+                },
+                singleLine = true,
+                isError = isQuickInputError,
+                onValueChange = {
+                    quickInputText = it
+                    isQuickInputError = false
+                },
+                trailingIcon = {
+                    IconButton(
+                        onClick = {
+                            if (onQuickInputApplied(quickInputText)) {
+                                quickInputText = ""
+                                isQuickInputError = false
+                            } else {
+                                isQuickInputError = true
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.AutoAwesome,
+                            contentDescription = stringResource(
+                                Res.string.add_event_quick_input_apply_content_desc
+                            ),
+                        )
+                    }
+                },
+            )
+            if (isQuickInputError) {
+                Text(
+                    modifier = Modifier.padding(top = 2.dp),
+                    text = stringResource(Res.string.add_event_quick_input_error),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             if (templates.isNotEmpty()) {
                 Text(
                     modifier = Modifier.padding(top = 4.dp),

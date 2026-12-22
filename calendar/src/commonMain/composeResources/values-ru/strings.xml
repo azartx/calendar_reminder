@@ -49,6 +49,9 @@
     <string name="add_event_title">Новое событие</string>
     <string name="edit_event_title">Редактировать событие</string>
     <string name="add_event_title_placeholder">Заголовок</string>
+    <string name="add_event_quick_input_placeholder">Быстрый ввод: напр. завтра в 10 позвонить врачу</string>
+    <string name="add_event_quick_input_apply_content_desc">Разобрать быстрый ввод</string>
+    <string name="add_event_quick_input_error">Не удалось разобрать запись</string>
     <string name="add_event_description_placeholder">Описание</string>
     <string name="add_event_preview_markdown_content_desc">Предпросмотр markdown</string>
     <string name="add_event_show_source_content_desc">Показать исходный markdown</string>

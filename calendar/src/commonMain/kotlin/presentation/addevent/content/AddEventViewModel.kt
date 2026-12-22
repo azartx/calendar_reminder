@@ -7,6 +7,7 @@ import com.solo4.calendarreminder.calendar.data.model.EventTemplate
 import com.solo4.calendarreminder.calendar.data.repository.addevent.AddEventRepository
 import com.solo4.calendarreminder.calendar.data.repository.settings.SettingsRepository
 import com.solo4.calendarreminder.calendar.data.repository.templates.TemplatesRepository
+import com.solo4.calendarreminder.calendar.domain.QuickInputParser
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventErrorState
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenEvent
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenState
@@ -22,6 +23,7 @@ import com.solo4.core.calendar.getDateFormatter
 import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.calendar.model.Millis
 import com.solo4.core.calendar.model.RepeatFrequency
+import com.solo4.core.calendar.recurrence.RecurrenceCalculator
 import com.solo4.core.mvi.screenstate.ScreenStateDelegate
 import com.solo4.core.mvi.decompose.ViewModel
 import com.solo4.core.permissions.Notifications
@@ -243,6 +245,45 @@ class AddEventViewModel(
             _repeatEndDatePickerState.value.selectedDateMillis = null
             handleEvent(AddEventScreenEvent.OnRepeatEndDaySelected(null))
         }
+    }
+
+    fun onQuickInputApplied(text: String): Boolean {
+        val now = calendar.millisNow
+        val year = calendar.yearOf(now)
+        val month = calendar.monthOf(now)
+        val day = calendar.dayOfMonthOf(now)
+        val parsed = QuickInputParser.parse(text, year, month, day) ?: return false
+        val todayDayId = RecurrenceCalculator.dayIdOf(year, month, day)
+        val targetDayId = RecurrenceCalculator.epochDayToDayId(
+            RecurrenceCalculator.dayIdToEpochDay(todayDayId) + parsed.dayOffset
+        )
+        val targetDayStart = calendar.formatDateIdToDayMillis(targetDayId)
+        viewModelScope.launch {
+            handleEvent(AddEventScreenEvent.OnTitleTextChanged(parsed.title))
+            confirmedDayStartMillis = targetDayStart
+            _datePickerState.value.selectedDateMillis = calendar.toDatePickerMillis(targetDayStart)
+            if (parsed.hour != null) {
+                _timePickerState.value = TimePickerState(parsed.hour, parsed.minute, true)
+                confirmedHour = parsed.hour
+                confirmedMinute = parsed.minute
+                val formatted = (targetDayStart + parsed.hour * Millis.HOUR_1.millis +
+                    parsed.minute * (Millis.HOUR_1.millis / 60)).toDateByPattern()
+                handleEvent(
+                    AddEventScreenEvent.OnTimeEnabledChanged(
+                        isEnabled = true,
+                        selectedDate = formatted,
+                    )
+                )
+            } else {
+                handleEvent(
+                    AddEventScreenEvent.OnDatePickerConfirmed(
+                        selectedDate = formattedSelectedDate(screenState.value.isTimeEnabled),
+                        showTimePicker = false,
+                    )
+                )
+            }
+        }
+        return true
     }
 
     fun onTemplateSelected(template: EventTemplate) {

@@ -49,6 +49,9 @@
     <string name="add_event_title">Create new event</string>
     <string name="edit_event_title">Edit event</string>
     <string name="add_event_title_placeholder">Title</string>
+    <string name="add_event_quick_input_placeholder">Quick input: e.g. tomorrow at 10 call the doctor</string>
+    <string name="add_event_quick_input_apply_content_desc">Parse quick input</string>
+    <string name="add_event_quick_input_error">Could not parse the input</string>
     <string name="add_event_description_placeholder">Description</string>
     <string name="add_event_preview_markdown_content_desc">Preview markdown</string>
     <string name="add_event_show_source_content_desc">Show markdown source</string>

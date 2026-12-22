@@ -33,6 +33,7 @@ class SearchRepository(
                     text = entity.text,
                     createdAtMillis = entity.createdAtMillis,
                     isCompleted = entity.isCompleted,
+                    dayId = entity.dayId,
                 )
             }
             SearchResults(events = events, notes = notes)

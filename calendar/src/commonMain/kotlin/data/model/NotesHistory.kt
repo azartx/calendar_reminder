@@ -9,4 +9,5 @@ data class NotesHistory(
     val text: String,
     val createdAtMillis: Long,
     val isCompleted: Boolean,
+    val dayId: Long? = null,
 )

@@ -1,9 +1,13 @@
 package com.solo4.calendarreminder.calendar.presentation.notes.details
 
+import com.solo4.calendarreminder.calendar.data.model.NotesHistory
 import com.solo4.calendarreminder.calendar.data.repository.notes.NotesRepository
 import com.solo4.calendarreminder.calendar.data.repository.notes.historyTitleFrom
+import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.formatDateIdToDayMillis
+import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.getFormattedDateId
 import com.solo4.calendarreminder.calendar.presentation.notes.content.mapper.NotesHistoryMapper
 import com.solo4.calendarreminder.calendar.presentation.notes.details.state.NoteDetailsScreenState
+import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.mvi.decompose.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,6 +18,7 @@ class NoteDetailsViewModel(
     private val historyId: Long,
     private val notesRepository: NotesRepository,
     private val historyMapper: NotesHistoryMapper,
+    private val calendar: CalendarWrapper,
 ) : ViewModel() {
 
     private val _screenState = MutableStateFlow(NoteDetailsScreenState())
@@ -87,6 +92,39 @@ class NoteDetailsViewModel(
         }
     }
 
+    fun onPinToDayPicked(datePickerUtcMillis: Long) {
+        val note = _screenState.value.note ?: return
+        val dayStart = calendar.fromDatePickerMillis(datePickerUtcMillis)
+        val dayId = getFormattedDateId(
+            day = calendar.dayOfMonthOf(dayStart),
+            month = calendar.monthOf(dayStart),
+            year = calendar.yearOf(dayStart),
+        )
+        updatePinnedDay(note, dayId)
+    }
+
+    fun onUnpinFromDay() {
+        val note = _screenState.value.note ?: return
+        updatePinnedDay(note, null)
+    }
+
+    private fun updatePinnedDay(note: NotesHistory, dayId: Long?) {
+        viewModelScope.launch {
+            val updated = note.copy(dayId = dayId)
+            notesRepository.updateHistory(updated)
+            _screenState.update {
+                it.copy(
+                    note = updated,
+                    pinnedDayPickerMillis = dayId?.let(::pickerMillisForDay),
+                )
+            }
+        }
+    }
+
+    private fun pickerMillisForDay(dayId: Long): Long {
+        return calendar.toDatePickerMillis(calendar.formatDateIdToDayMillis(dayId))
+    }
+
     fun onDeleteClicked() {
         _screenState.update { it.copy(isDeleteDialogVisible = true) }
     }
@@ -115,6 +153,7 @@ class NoteDetailsViewModel(
                 note = note,
                 formattedDate = historyMapper.formatDateTime(note.createdAtMillis),
                 editedText = note.text,
+                pinnedDayPickerMillis = note.dayId?.let(::pickerMillisForDay),
             )
         }
     }

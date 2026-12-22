@@ -94,6 +94,9 @@
     <string name="notes_undo">Отменить</string>
     <string name="notes_delete_content_desc">Удалить запись</string>
     <string name="notes_create_event_content_desc">Создать событие из записи</string>
+    <string name="notes_pin_to_day">Закрепить за днём</string>
+    <string name="notes_pinned_to">Закреплено за %1$s</string>
+    <string name="notes_unpin">Открепить</string>
 
     <string name="settings_title">Настройки</string>
     <string name="settings_theme">Тема</string>

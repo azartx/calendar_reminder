@@ -187,10 +187,28 @@ class NotesViewModelTest {
             return filter(query, null).take(limit)
         }
 
-        override suspend fun updateHistory(id: Long, title: String, text: String, isCompleted: Boolean) {
+        override suspend fun updateHistory(
+            id: Long,
+            title: String,
+            text: String,
+            isCompleted: Boolean,
+            dayId: Long?,
+        ) {
             val current = history[id] ?: return
-            history[id] = current.copy(title = title, text = text, isCompleted = isCompleted)
+            history[id] = current.copy(
+                title = title,
+                text = text,
+                isCompleted = isCompleted,
+                dayId = dayId,
+            )
             notifyHistoryChanged()
+        }
+
+        override fun observeHistoryByDay(dayId: Long): Flow<List<NotesHistoryEntity>> {
+            return historyFlow.map { list ->
+                list.filter { it.dayId == dayId }
+                    .sortedWith(compareByDescending<NotesHistoryEntity> { it.createdAtMillis }.thenByDescending { it.id })
+            }
         }
 
         override suspend fun setHistoryCompleted(id: Long, isCompleted: Boolean) {

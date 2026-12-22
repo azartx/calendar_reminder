@@ -73,11 +73,20 @@ interface NotesDao {
     @Query(
         """
         UPDATE notes_history_table
-        SET title = :title, text = :text, is_completed = :isCompleted
+        SET title = :title, text = :text, is_completed = :isCompleted, day_id = :dayId
         WHERE id = :id
         """
     )
-    suspend fun updateHistory(id: Long, title: String, text: String, isCompleted: Boolean)
+    suspend fun updateHistory(
+        id: Long,
+        title: String,
+        text: String,
+        isCompleted: Boolean,
+        dayId: Long?,
+    )
+
+    @Query("SELECT * FROM notes_history_table WHERE day_id = :dayId ORDER BY created_at_millis DESC, id DESC")
+    fun observeHistoryByDay(dayId: Long): Flow<List<NotesHistoryEntity>>
 
     @Query("UPDATE notes_history_table SET is_completed = :isCompleted WHERE id = :id")
     suspend fun setHistoryCompleted(id: Long, isCompleted: Boolean)

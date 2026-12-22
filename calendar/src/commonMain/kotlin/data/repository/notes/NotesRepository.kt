@@ -44,6 +44,10 @@ class NotesRepository(
         }
     }
 
+    fun observeHistoryByDay(dayId: Long): Flow<List<NotesHistory>> {
+        return notesDao.observeHistoryByDay(dayId).map { entities -> entities.map { it.toModel() } }
+    }
+
     fun observeHistory(
         limit: Int,
         query: String = "",
@@ -78,6 +82,7 @@ class NotesRepository(
                     text = note.text,
                     createdAtMillis = note.createdAtMillis,
                     isCompleted = note.isCompleted,
+                    dayId = note.dayId,
                 )
             )
         }
@@ -96,6 +101,7 @@ class NotesRepository(
                 title = note.title,
                 text = note.text,
                 isCompleted = note.isCompleted,
+                dayId = note.dayId,
             )
         }
     }
@@ -119,6 +125,7 @@ class NotesRepository(
             text = text,
             createdAtMillis = createdAtMillis,
             isCompleted = isCompleted,
+            dayId = dayId,
         )
     }
 }

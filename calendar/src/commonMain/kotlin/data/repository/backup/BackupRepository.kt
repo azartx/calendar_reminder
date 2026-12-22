@@ -58,6 +58,7 @@ class BackupRepository(
                 text = entity.text,
                 createdAtMillis = entity.createdAtMillis,
                 isCompleted = entity.isCompleted,
+                dayId = entity.dayId,
             )
         }
         val draft = notesDao.getDraftText().orEmpty()
@@ -101,6 +102,7 @@ class BackupRepository(
                     text = note.text,
                     createdAtMillis = note.createdAtMillis,
                     isCompleted = note.isCompleted,
+                    dayId = note.dayId,
                 )
             )
         }

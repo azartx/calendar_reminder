@@ -26,4 +26,7 @@ data class NotesHistoryEntity(
 
     @ColumnInfo(name = "is_completed", defaultValue = "0")
     val isCompleted: Boolean = false,
+
+    @ColumnInfo(name = "day_id")
+    val dayId: Long? = null,
 )

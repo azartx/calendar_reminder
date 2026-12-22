@@ -46,6 +46,8 @@ class NoteDetailsComponent(
             onEditClicked = viewModel::onEditClicked,
             onEditSaved = viewModel::onEditSaved,
             onCompletedChanged = viewModel::onCompletedChanged,
+            onPinToDayPicked = viewModel::onPinToDayPicked,
+            onUnpinFromDayClick = viewModel::onUnpinFromDay,
             onChecklistItemToggled = viewModel::onChecklistItemToggled,
             onDeleteClicked = viewModel::onDeleteClicked,
             onDeleteConfirmed = viewModel::onDeleteConfirmed,

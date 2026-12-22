@@ -95,6 +95,30 @@ class MigrationsTest {
         }
     }
 
+    @Test
+    fun migration7to8_addsNullableDayIdToNotesHistory() {
+        connection.execSQL(
+            """
+            CREATE TABLE notes_history_table (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                title TEXT NOT NULL,
+                text TEXT NOT NULL,
+                created_at_millis INTEGER NOT NULL,
+                is_completed INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent()
+        )
+        connection.execSQL(
+            "INSERT INTO notes_history_table (title, text, created_at_millis) VALUES ('Note', 'Text', 1000)"
+        )
+
+        MIGRATION_7_8.migrate(connection)
+
+        assertEquals(1L, queryLong("SELECT COUNT(*) FROM notes_history_table WHERE day_id IS NULL"))
+        connection.execSQL("UPDATE notes_history_table SET day_id = 20261222 WHERE id = 1")
+        assertEquals(20261222L, queryLong("SELECT day_id FROM notes_history_table WHERE id = 1"))
+    }
+
     private fun queryLong(sql: String): Long {
         val statement = connection.prepare(sql)
         return try {

@@ -23,6 +23,7 @@ val notesModule = module {
                 historyId = params.get<NoteHistoryIdParam>().historyId,
                 notesRepository = get(),
                 historyMapper = get(),
+                calendar = get(),
             )
         }
     }

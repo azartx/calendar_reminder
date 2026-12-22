@@ -14,22 +14,34 @@ import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.dayIdToDisplayDate
 import com.solo4.calendarreminder.calendar.presentation.notes.details.checklistItemAt
 import com.solo4.calendarreminder.calendar.presentation.notes.details.state.NoteDetailsScreenState
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
+import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
+import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_create_event_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_delete_dialog_description
@@ -37,11 +49,15 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_dele
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_dialog_no
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_dialog_yes
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_mark_completed
+import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_pin_to_day
+import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_pinned_to
+import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_unpin
 import com.solo4.core.uicomponents.Dialog
 import com.solo4.core.uicomponents.Toolbar
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoteDetailsScreen(
     modifier: Modifier,
@@ -51,6 +67,8 @@ fun NoteDetailsScreen(
     onEditClicked: () -> Unit,
     onEditSaved: () -> Unit,
     onCompletedChanged: (Boolean) -> Unit,
+    onPinToDayPicked: (Long) -> Unit,
+    onUnpinFromDayClick: () -> Unit,
     onChecklistItemToggled: (lineIndex: Int) -> Unit,
     onDeleteClicked: () -> Unit,
     onDeleteConfirmed: () -> Unit,
@@ -58,6 +76,35 @@ fun NoteDetailsScreen(
     onCreateEventClick: (title: String, text: String) -> Unit,
 ) {
     val note = screenState.note
+    var showPinDatePicker by remember { mutableStateOf(false) }
+    if (showPinDatePicker) {
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = screenState.pinnedDayPickerMillis
+        )
+        DatePickerDialog(
+            onDismissRequest = { showPinDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let(onPinToDayPicked)
+                        showPinDatePicker = false
+                    }
+                ) {
+                    Text(stringResource(Res.string.action_ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPinDatePicker = false }) {
+                    Text(stringResource(Res.string.action_cancel))
+                }
+            },
+        ) {
+            DatePicker(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                state = datePickerState,
+            )
+        }
+    }
 
     Dialog(
         title = stringResource(Res.string.notes_delete_dialog_title),
@@ -143,6 +190,39 @@ fun NoteDetailsScreen(
                     checked = note.isCompleted,
                     onCheckedChange = onCompletedChanged,
                 )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val pinnedDayId = note.dayId
+                if (pinnedDayId == null) {
+                    TextButton(onClick = { showPinDatePicker = true }) {
+                        Icon(
+                            imageVector = Icons.Filled.CalendarMonth,
+                            contentDescription = null,
+                        )
+                        Text(
+                            modifier = Modifier.padding(start = 4.dp),
+                            text = stringResource(Res.string.notes_pin_to_day),
+                        )
+                    }
+                } else {
+                    Text(
+                        modifier = Modifier.weight(1f),
+                        text = stringResource(
+                            Res.string.notes_pinned_to,
+                            pinnedDayId.dayIdToDisplayDate(),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(onClick = onUnpinFromDayClick) {
+                        Text(stringResource(Res.string.notes_unpin))
+                    }
+                }
             }
             if (screenState.isEditMode) {
                 TextField(

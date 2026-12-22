@@ -2,6 +2,7 @@ package com.solo4.calendarreminder.calendar.presentation.daydetails.content
 
 import com.solo4.calendarreminder.calendar.data.repository.calendar.CalendarRepository
 import com.solo4.calendarreminder.calendar.data.repository.daydetails.DayDetailsRepository
+import com.solo4.calendarreminder.calendar.data.repository.notes.NotesRepository
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.DATE_PATTERN
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.formatDateIdToDayMillis
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
@@ -13,12 +14,14 @@ import com.solo4.domain.eventmanager.EventsNotificationManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DayDetailsViewModel(
     private val calendarRepository: CalendarRepository,
     private val dayDetailsRepository: DayDetailsRepository,
+    private val notesRepository: NotesRepository,
     private val eventsNotificationManager: EventsNotificationManager,
     calendar: CalendarWrapper,
     val dayId: Long
@@ -40,8 +43,13 @@ class DayDetailsViewModel(
     fun loadDayEvents() {
         observeJob?.cancel()
         observeJob = viewModelScope.launch {
-            calendarRepository.observeDayEvents(dayId).collect { events ->
-                _screenState.emit(DayDetailsScreenState.Content(events))
+            combine(
+                calendarRepository.observeDayEvents(dayId),
+                notesRepository.observeHistoryByDay(dayId),
+            ) { events, notes ->
+                DayDetailsScreenState.Content(dayEvents = events, pinnedNotes = notes)
+            }.collect { state ->
+                _screenState.emit(state)
             }
         }
     }

@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.solo4.calendarreminder.calendar.data.model.NotesHistory
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
 import com.solo4.calendarreminder.calendar.presentation.daydetails.content.state.DayDetailsScreenState
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
@@ -52,6 +53,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.event_dele
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_undo
 import com.solo4.calendarreminder.shared.calendar.generated.resources.screen_calendar_button_add_event_label
+import com.solo4.calendarreminder.shared.calendar.generated.resources.tab_notes
 import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.uicomponents.Dialog
 import com.solo4.core.uicomponents.Toolbar
@@ -115,39 +117,56 @@ fun DayDetailsScreen(
                 backContentDescription = stringResource(Res.string.action_back),
             )
 
-            if (screenState is DayDetailsScreenState.Loading) {
-                CircularProgressIndicator(modifier = Modifier.padding(top = 24.dp))
-            }
-
-            (screenState as? DayDetailsScreenState.Content)
-                ?.dayEvents
-                ?.takeIf { it.isNotEmpty() }
-                ?.also { events ->
-                    LazyColumn(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .clipToBounds(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(events, key = { it.eventId }) { event ->
-                            EventCard(
-                                event = event,
-                                onClick = { onEventDetailsClick.invoke(event) },
-                                onRemoveClick = { dialogState = event.eventId to true },
-                            )
+            when (screenState) {
+                DayDetailsScreenState.Loading -> {
+                    CircularProgressIndicator(modifier = Modifier.padding(top = 24.dp))
+                }
+                is DayDetailsScreenState.Content -> {
+                    val events = screenState.dayEvents
+                    val pinnedNotes = screenState.pinnedNotes
+                    if (events.isEmpty() && pinnedNotes.isEmpty()) {
+                        Text(
+                            modifier = Modifier
+                                .padding(top = 48.dp)
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            text = stringResource(Res.string.day_details_no_events),
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .clipToBounds(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(events, key = { "event-${it.eventId}" }) { event ->
+                                EventCard(
+                                    event = event,
+                                    onClick = { onEventDetailsClick.invoke(event) },
+                                    onRemoveClick = { dialogState = event.eventId to true },
+                                )
+                            }
+                            if (pinnedNotes.isNotEmpty()) {
+                                item(key = "pinned-notes-header") {
+                                    Text(
+                                        modifier = Modifier.padding(top = 8.dp),
+                                        text = stringResource(Res.string.tab_notes),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                                items(pinnedNotes, key = { "note-${it.id}" }) { note ->
+                                    PinnedNoteCard(note = note)
+                                }
+                            }
                         }
                     }
-                } ?: Text(
-                modifier = Modifier
-                    .padding(top = 48.dp)
-                    .weight(1f)
-                    .fillMaxWidth(),
-                text = stringResource(Res.string.day_details_no_events),
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge,
-            )
+                }
+            }
             Button(
                 modifier = Modifier
                     .padding(bottom = 16.dp)
@@ -164,6 +183,32 @@ fun DayDetailsScreen(
                 .align(Alignment.BottomCenter)
                 .padding(16.dp),
         )
+    }
+}
+
+@Composable
+private fun PinnedNoteCard(note: NotesHistory) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(
+                text = note.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (note.text.isNotBlank()) {
+                Text(
+                    modifier = Modifier.padding(top = 4.dp),
+                    text = note.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                )
+            }
+        }
     }
 }
 

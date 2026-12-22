@@ -1,22 +1,29 @@
 package com.solo4.calendarreminder.calendar.presentation.eventdetails.content
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -32,8 +39,10 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.event_deta
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_remove_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_remove_dialog_description
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_remove_dialog_title
+import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_save_template_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_share_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
+import com.solo4.calendarreminder.shared.calendar.generated.resources.template_saved
 import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_at_time
 import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_before_days
 import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_before_hours
@@ -50,12 +59,24 @@ import org.jetbrains.compose.resources.stringResource
 fun EventDetailsScreen(
     modifier: Modifier,
     event: CalendarEvent,
+    templateSavedToken: Int,
+    onSaveTemplateClick: () -> Unit,
     onEditClick: () -> Unit,
     onDuplicateClick: () -> Unit,
     onBackPressed: () -> Unit,
     onRemoveEventClick: () -> Unit,
 ) {
     var isDialogVisible by remember { mutableStateOf(value = false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val templateSavedMessage = stringResource(Res.string.template_saved)
+    LaunchedEffect(templateSavedToken) {
+        if (templateSavedToken > 0) {
+            snackbarHostState.showSnackbar(
+                message = templateSavedMessage,
+                duration = SnackbarDuration.Short,
+            )
+        }
+    }
 
     Dialog(
         title = stringResource(Res.string.event_details_remove_dialog_title),
@@ -69,12 +90,19 @@ fun EventDetailsScreen(
         confirmText = stringResource(Res.string.action_ok),
         dismissText = stringResource(Res.string.action_cancel),
     )
-    Column(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
         Toolbar(
             title = event.title,
             onBackPressed = onBackPressed,
             backContentDescription = stringResource(Res.string.action_back),
             actions = {
+                IconButton(onClick = onSaveTemplateClick) {
+                    Icon(
+                        imageVector = Icons.Default.BookmarkAdd,
+                        contentDescription = stringResource(Res.string.event_details_save_template_content_desc)
+                    )
+                }
                 IconButton(onClick = { shareText(event.toShareText()) }) {
                     Icon(
                         imageVector = Icons.Default.Share,
@@ -135,6 +163,13 @@ fun EventDetailsScreen(
                 .padding(top = 12.dp)
                 .weight(1f)
                 .fillMaxWidth(),
+        )
+        }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(16.dp),
         )
     }
 }

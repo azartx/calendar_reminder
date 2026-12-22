@@ -50,9 +50,12 @@ class EventDetailsComponent(
             }
         }
         val event by viewModel.calendarEventState.collectAsState()
+        val templateSavedToken by viewModel.templateSavedToken.collectAsState()
         EventDetailsScreen(
             modifier = modifier,
             event = event,
+            templateSavedToken = templateSavedToken,
+            onSaveTemplateClick = viewModel::saveAsTemplate,
             onEditClick = {
                 navigation.push(
                     NavTarget.AddEventScreen(concreteDay = null, event = event)

@@ -1,22 +1,28 @@
 package com.solo4.calendarreminder.calendar.presentation.eventdetails.content
 
 import com.solo4.calendarreminder.calendar.data.repository.eventdetails.EventDetailsRepository
+import com.solo4.calendarreminder.calendar.data.repository.templates.TemplatesRepository
 import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.mvi.decompose.ViewModel
 import com.solo4.domain.eventmanager.EventsNotificationManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class EventDetailsViewModel(
     private val baseEvent: CalendarEvent,
     private val eventDetailsRepository: EventDetailsRepository,
     private val eventsNotificationManager: EventsNotificationManager,
+    private val templatesRepository: TemplatesRepository,
 ) : ViewModel() {
 
     private val _calendarEventState = MutableStateFlow(baseEvent)
     val calendarEventState: StateFlow<CalendarEvent> = _calendarEventState.asStateFlow()
+
+    private val _templateSavedToken = MutableStateFlow(0)
+    val templateSavedToken = _templateSavedToken.asStateFlow()
 
     private var onBackListener = {}
 
@@ -30,6 +36,18 @@ class EventDetailsViewModel(
             eventDetailsRepository.getEventById(baseEvent.eventId)?.let { event ->
                 _calendarEventState.value = event
             }
+        }
+    }
+
+    fun saveAsTemplate() {
+        val event = _calendarEventState.value
+        viewModelScope.launch {
+            templatesRepository.saveTemplate(
+                title = event.title,
+                description = event.description,
+                scheduleBeforeMillis = event.scheduleBeforeMillis,
+            )
+            _templateSavedToken.update { it + 1 }
         }
     }
 

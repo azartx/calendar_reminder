@@ -66,3 +66,19 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         )
     }
 }
+
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS event_templates_table (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `title` TEXT NOT NULL,
+                `description` TEXT NOT NULL,
+                `schedule_before_millis` INTEGER NOT NULL DEFAULT 0,
+                `created_at_millis` INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+    }
+}

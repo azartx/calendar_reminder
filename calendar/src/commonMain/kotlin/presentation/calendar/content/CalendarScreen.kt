@@ -57,6 +57,7 @@ import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.t
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
+import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_onboarding_hint
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_open_day
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_search_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_select_day_hint
@@ -289,10 +290,18 @@ private fun AgendaSection(
                     .fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
+                val model = screenState.calendarModel
+                val isCurrentMonth = model.year == model.yearNow && model.month == model.monthNow
                 Text(
-                    text = stringResource(Res.string.day_details_no_events),
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                    text = if (isCurrentMonth && !screenState.hasEventsInMonth) {
+                        stringResource(Res.string.calendar_onboarding_hint)
+                    } else {
+                        stringResource(Res.string.day_details_no_events)
+                    },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
                 )
             }
         } else {

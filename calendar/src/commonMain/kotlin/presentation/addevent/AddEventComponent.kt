@@ -55,6 +55,7 @@ class AddEventComponent(
         val errorState by viewModel.errorDelegate.errorState.collectAsState()
         val datePickerState by viewModel.datePickerState.collectAsState()
         val timePickerState by viewModel.timePickerState.collectAsState()
+        val templates by viewModel.templates.collectAsState()
         LaunchedEffect(viewModel) {
             viewModel.navigationState.collectLatest { navigation.pop() }
         }
@@ -66,6 +67,9 @@ class AddEventComponent(
             timePickerState = timePickerState,
             scheduleBeforeMillis = remember { viewModel.scheduleBeforeMillis },
             isEditMode = viewModel.isEditMode,
+            templates = templates,
+            onTemplateSelected = viewModel::onTemplateSelected,
+            onTemplateDeleteClicked = viewModel::onTemplateDeleteClicked,
             onDatePickerConfirmClick = viewModel::onDatePickerConfirmed,
             onDatePickerDismissClick = viewModel::onDatePickerCancelled,
             onTimePickerConfirmClick = viewModel::onTimePickerConfirmed,

@@ -3,8 +3,10 @@ package com.solo4.calendarreminder.calendar.presentation.addevent.content
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TimePickerState
+import com.solo4.calendarreminder.calendar.data.model.EventTemplate
 import com.solo4.calendarreminder.calendar.data.repository.addevent.AddEventRepository
 import com.solo4.calendarreminder.calendar.data.repository.settings.SettingsRepository
+import com.solo4.calendarreminder.calendar.data.repository.templates.TemplatesRepository
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventErrorState
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenEvent
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenState
@@ -27,8 +29,10 @@ import com.solo4.domain.eventmanager.EventsNotificationManager
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class InitialSelection(
@@ -48,6 +52,7 @@ class AddEventViewModel(
     private val eventsNotificationManager: EventsNotificationManager,
     private val concreteDay: Long?,
     private val settingsRepository: SettingsRepository,
+    private val templatesRepository: TemplatesRepository,
     private val editingEvent: CalendarEvent? = null,
     private val initialTitle: String? = null,
     private val initialDescription: String? = null,
@@ -68,6 +73,9 @@ class AddEventViewModel(
     ) {
 
     val isEditMode: Boolean = editingEvent != null
+
+    val templates = templatesRepository.observeTemplates()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val scheduleBeforeMillis = Millis.entries
         .filter { it != Millis.NONE }
@@ -189,6 +197,28 @@ class AddEventViewModel(
     fun onSchedulingFilterChipClicked(millis: Millis) {
         viewModelScope.launch {
             handleEvent(AddEventScreenEvent.OnSchedulingFilterChipClicked(millis))
+        }
+    }
+
+    fun onTemplateSelected(template: EventTemplate) {
+        viewModelScope.launch {
+            handleEvent(AddEventScreenEvent.OnTitleTextChanged(template.title))
+            handleEvent(AddEventScreenEvent.OnDescriptionTextChanged(template.description))
+            val reminder = Millis.entries.firstOrNull {
+                it != Millis.NONE && it.millis == template.scheduleBeforeMillis
+            }
+            if (reminder != null) {
+                handleEvent(AddEventScreenEvent.OnSchedulingFilterChipClicked(reminder))
+                onNotificationEnabledChanged(true)
+            } else {
+                handleEvent(AddEventScreenEvent.OnNotificationEnabledChanged(false))
+            }
+        }
+    }
+
+    fun onTemplateDeleteClicked(id: Long) {
+        viewModelScope.launch {
+            templatesRepository.deleteTemplate(id)
         }
     }
 

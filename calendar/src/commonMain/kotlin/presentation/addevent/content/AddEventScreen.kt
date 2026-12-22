@@ -10,7 +10,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
@@ -19,6 +24,8 @@ import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -33,7 +40,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.solo4.calendarreminder.calendar.data.model.EventTemplate
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventErrorState
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenState
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
@@ -48,6 +57,8 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_set_time
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_show_source_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_submit
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_template_delete_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_templates
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_title
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_title_placeholder
 import com.solo4.calendarreminder.shared.calendar.generated.resources.edit_event_title
@@ -72,6 +83,9 @@ fun AddEventScreen(
     timePickerState: TimePickerState,
     scheduleBeforeMillis: List<Millis>,
     isEditMode: Boolean,
+    templates: List<EventTemplate>,
+    onTemplateSelected: (EventTemplate) -> Unit,
+    onTemplateDeleteClicked: (Long) -> Unit,
     onDatePickerConfirmClick: () -> Unit,
     onDatePickerDismissClick: () -> Unit,
     onTimePickerConfirmClick: () -> Unit,
@@ -144,6 +158,48 @@ fun AddEventScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
         ) {
+            if (templates.isNotEmpty()) {
+                Text(
+                    modifier = Modifier.padding(top = 4.dp),
+                    text = stringResource(Res.string.add_event_templates),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                LazyRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(templates, key = { it.id }) { template ->
+                        InputChip(
+                            selected = false,
+                            onClick = { onTemplateSelected(template) },
+                            label = {
+                                Text(
+                                    text = template.title,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
+                            trailingIcon = {
+                                IconButton(
+                                    modifier = Modifier.size(24.dp),
+                                    onClick = { onTemplateDeleteClicked(template.id) },
+                                ) {
+                                    Icon(
+                                        modifier = Modifier.size(16.dp),
+                                        imageVector = Icons.Filled.Close,
+                                        contentDescription = stringResource(
+                                            Res.string.add_event_template_delete_content_desc
+                                        ),
+                                    )
+                                }
+                            },
+                        )
+                    }
+                }
+            }
             TextField(
                 modifier = Modifier.fillMaxWidth(),
                 value = screenState.title,

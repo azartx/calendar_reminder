@@ -24,6 +24,7 @@ val addEventModule = module {
                 eventsNotificationManager = get(),
                 concreteDay = param.dayId,
                 settingsRepository = get(),
+                templatesRepository = get(),
                 editingEvent = param.editingEvent,
                 initialTitle = param.prefillTitle,
                 initialDescription = param.prefillDescription,

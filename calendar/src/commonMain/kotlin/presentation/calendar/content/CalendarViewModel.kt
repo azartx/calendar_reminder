@@ -20,6 +20,7 @@ data class CalendarScreenState(
     val selectedDayId: Long?,
     val selectedDayEvents: List<CalendarEvent>,
     val selectedDayPickerMillis: Long?,
+    val hasEventsInMonth: Boolean = false,
 )
 
 class CalendarViewModel(
@@ -119,6 +120,7 @@ class CalendarViewModel(
                     selectedDayId = selectedDay,
                     selectedDayEvents = selectedDay?.let { eventsForDay(events, it) } ?: emptyList(),
                     selectedDayPickerMillis = selectedDay?.let(::pickerMillisOf),
+                    hasEventsInMonth = events.isNotEmpty(),
                 )
             }
         }

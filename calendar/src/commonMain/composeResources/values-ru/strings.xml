@@ -14,6 +14,7 @@
     <string name="calendar_today_content_desc">Перейти к сегодняшнему дню</string>
     <string name="calendar_open_day">Открыть день</string>
     <string name="calendar_select_day_hint">Выберите день, чтобы увидеть события</string>
+    <string name="calendar_onboarding_hint">В этом месяце пока нет событий. Нажмите «Новое событие», чтобы создать первое.</string>
     <string name="calendar_search_content_desc">Поиск</string>
     <string name="calendar_day_content_desc">%1$s</string>
     <string name="calendar_day_with_events_content_desc">%1$s, есть события</string>
@@ -42,6 +43,8 @@
     <string name="day_details_remove_event_content_desc">Удалить событие</string>
     <string name="event_deleted">Событие удалено</string>
 
+    <string name="add_event_templates">Шаблоны</string>
+    <string name="add_event_template_delete_content_desc">Удалить шаблон</string>
     <string name="add_event_title">Новое событие</string>
     <string name="edit_event_title">Редактировать событие</string>
     <string name="add_event_title_placeholder">Заголовок</string>
@@ -62,6 +65,8 @@
     <string name="event_details_remove_dialog_title">Удалить событие</string>
     <string name="event_details_remove_dialog_description">Удалить событие «%1$s»?</string>
     <string name="event_details_remove_content_desc">Удалить событие</string>
+    <string name="event_details_save_template_content_desc">Сохранить как шаблон</string>
+    <string name="template_saved">Шаблон сохранён</string>
     <string name="event_details_share_content_desc">Поделиться событием</string>
     <string name="event_details_duplicate_content_desc">Дублировать событие</string>
     <string name="event_details_edit_content_desc">Редактировать событие</string>

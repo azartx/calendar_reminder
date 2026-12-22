@@ -14,6 +14,7 @@
     <string name="calendar_today_content_desc">Go to today</string>
     <string name="calendar_open_day">Open day</string>
     <string name="calendar_select_day_hint">Select a day to see its events</string>
+    <string name="calendar_onboarding_hint">No events in this month yet. Tap “Add new event” to create one.</string>
     <string name="calendar_search_content_desc">Search</string>
     <string name="calendar_day_content_desc">%1$s</string>
     <string name="calendar_day_with_events_content_desc">%1$s, has events</string>
@@ -42,6 +43,8 @@
     <string name="day_details_remove_event_content_desc">Remove event</string>
     <string name="event_deleted">Event deleted</string>
 
+    <string name="add_event_templates">Templates</string>
+    <string name="add_event_template_delete_content_desc">Delete template</string>
     <string name="add_event_title">Create new event</string>
     <string name="edit_event_title">Edit event</string>
     <string name="add_event_title_placeholder">Title</string>
@@ -62,6 +65,8 @@
     <string name="event_details_remove_dialog_title">Remove the event</string>
     <string name="event_details_remove_dialog_description">Are you sure you want to remove the event \"%1$s\"?</string>
     <string name="event_details_remove_content_desc">Remove event</string>
+    <string name="event_details_save_template_content_desc">Save as template</string>
+    <string name="template_saved">Template saved</string>
     <string name="event_details_share_content_desc">Share event</string>
     <string name="event_details_duplicate_content_desc">Duplicate event</string>
     <string name="event_details_edit_content_desc">Edit event</string>

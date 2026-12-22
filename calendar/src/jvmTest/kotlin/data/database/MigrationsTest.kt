@@ -71,6 +71,30 @@ class MigrationsTest {
         }
     }
 
+    @Test
+    fun migration6to7_createsTemplatesTable() {
+        MIGRATION_6_7.migrate(connection)
+        MIGRATION_6_7.migrate(connection) // idempotent
+
+        connection.execSQL(
+            """
+            INSERT INTO event_templates_table (title, description, schedule_before_millis, created_at_millis)
+            VALUES ('Template', 'Description', 900000, 1000)
+            """.trimIndent()
+        )
+
+        assertEquals(1L, queryLong("SELECT COUNT(*) FROM event_templates_table"))
+        val statement = connection.prepare(
+            "SELECT schedule_before_millis FROM event_templates_table WHERE title = 'Template'"
+        )
+        try {
+            assertTrue(statement.step())
+            assertEquals(900000L, statement.getLong(0))
+        } finally {
+            statement.close()
+        }
+    }
+
     private fun queryLong(sql: String): Long {
         val statement = connection.prepare(sql)
         return try {

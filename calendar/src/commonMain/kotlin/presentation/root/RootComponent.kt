@@ -75,7 +75,10 @@ class RootComponent(
             ?: RootTab.Calendar,
     )
 
-    private val notesComponent = NotesComponent(childContext(key = "notes"))
+    private val notesComponent = NotesComponent(
+        componentContext = childContext(key = "notes"),
+        onCreateEventFromNote = ::openNewEventPrefilled,
+    )
 
     private val switchToCalendarBackCallback = BackCallback(
         isEnabled = isNotesListSelected(),
@@ -94,6 +97,18 @@ class RootComponent(
             backHandler.unregister(switchToCalendarBackCallback)
             scope.cancel()
         }
+    }
+
+    @OptIn(com.arkivanov.decompose.DelicateDecomposeApi::class)
+    private fun openNewEventPrefilled(title: String, text: String) {
+        selectTab(RootTab.Calendar)
+        navigation.push(
+            NavTarget.AddEventScreen(
+                concreteDay = null,
+                prefillTitle = title,
+                prefillDescription = text,
+            )
+        )
     }
 
     /**
@@ -123,6 +138,8 @@ class RootComponent(
                 navigation,
                 navTarget.concreteDay,
                 navTarget.event,
+                navTarget.prefillTitle,
+                navTarget.prefillDescription,
             )
             is NavTarget.SettingsScreen -> SettingsComponent(componentContext, navigation)
         }

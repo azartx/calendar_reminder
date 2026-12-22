@@ -29,6 +29,8 @@ class AddEventComponent(
     override val navigation: StackNavigation<NavTarget>,
     private val concreteDay: Long?,
     private val editingEvent: CalendarEvent? = null,
+    private val prefillTitle: String? = null,
+    private val prefillDescription: String? = null,
 ) : ViewComponent<NavTarget>,
     ComponentContext by componentContext,
     LifecycleListener by DefaultLifecycleListener(componentContext.lifecycle) {
@@ -36,7 +38,14 @@ class AddEventComponent(
     override val scope: Scope by componentScope()
 
     private val viewModel = viewModel<AddEventViewModel, AddEventComponent> {
-        parametersOf(AddEventDayParam(concreteDay, editingEvent))
+        parametersOf(
+            AddEventDayParam(
+                dayId = concreteDay,
+                editingEvent = editingEvent,
+                prefillTitle = prefillTitle,
+                prefillDescription = prefillDescription,
+            )
+        )
     }
 
     @OptIn(ExperimentalMaterial3Api::class)

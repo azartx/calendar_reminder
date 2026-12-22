@@ -25,6 +25,8 @@ val addEventModule = module {
                 concreteDay = param.dayId,
                 settingsRepository = get(),
                 editingEvent = param.editingEvent,
+                initialTitle = param.prefillTitle,
+                initialDescription = param.prefillDescription,
             )
         }
     }

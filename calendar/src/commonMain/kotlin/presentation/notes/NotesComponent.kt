@@ -15,6 +15,7 @@ import com.solo4.core.mvi.decompose.ViewComponent
 
 class NotesComponent(
     componentContext: ComponentContext,
+    private val onCreateEventFromNote: (title: String, text: String) -> Unit,
 ) : ComponentContext by componentContext {
 
     private val navigation = StackNavigation<NotesNavTarget>()
@@ -38,6 +39,7 @@ class NotesComponent(
                 componentContext,
                 navigation,
                 navTarget.historyId,
+                onCreateEventFromNote = onCreateEventFromNote,
             )
         }
     }

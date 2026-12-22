@@ -22,6 +22,7 @@ class NoteDetailsComponent(
     override val componentContext: ComponentContext,
     override val navigation: StackNavigation<NotesNavTarget>,
     historyId: Long,
+    private val onCreateEventFromNote: (title: String, text: String) -> Unit,
 ) : ViewComponent<NotesNavTarget>,
     ComponentContext by componentContext,
     LifecycleListener by DefaultLifecycleListener(componentContext.lifecycle) {
@@ -48,6 +49,7 @@ class NoteDetailsComponent(
             onDeleteClicked = viewModel::onDeleteClicked,
             onDeleteConfirmed = viewModel::onDeleteConfirmed,
             onDeleteDismissed = viewModel::onDeleteDismissed,
+            onCreateEventClick = onCreateEventFromNote,
         )
     }
 

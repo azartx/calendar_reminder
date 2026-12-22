@@ -49,6 +49,8 @@ class AddEventViewModel(
     private val concreteDay: Long?,
     private val settingsRepository: SettingsRepository,
     private val editingEvent: CalendarEvent? = null,
+    private val initialTitle: String? = null,
+    private val initialDescription: String? = null,
     private val initialSelection: InitialSelection = computeInitialSelection(
         calendar = calendar,
         concreteDay = concreteDay,
@@ -58,8 +60,8 @@ class AddEventViewModel(
 ) : ViewModel(),
     ScreenStateDelegate<AddEventScreenState, AddEventErrorState, AddEventScreenEvent> by AddEventScreenStateDelegate(
         initialSelectedDate = initialSelection.formattedDate,
-        initialTitle = editingEvent?.title.orEmpty(),
-        initialDescription = editingEvent?.description.orEmpty(),
+        initialTitle = editingEvent?.title ?: initialTitle.orEmpty(),
+        initialDescription = editingEvent?.description ?: initialDescription.orEmpty(),
         initialTimeEnabled = initialSelection.isTimeEnabled,
         initialNotificationEnabled = initialSelection.isNotificationEnabled,
         initialScheduleBefore = initialSelection.scheduleBefore,

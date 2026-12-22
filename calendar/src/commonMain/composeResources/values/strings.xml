@@ -76,6 +76,7 @@
     <string name="notes_deleted">Note deleted</string>
     <string name="notes_undo">Undo</string>
     <string name="notes_delete_content_desc">Delete note</string>
+    <string name="notes_create_event_content_desc">Create event from note</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_theme">Theme</string>

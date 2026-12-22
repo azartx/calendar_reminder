@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.presentation.notes.details.state.NoteDetailsScreenState
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
+import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_create_event_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_delete_dialog_description
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_delete_dialog_title
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_dialog_no
@@ -47,6 +49,7 @@ fun NoteDetailsScreen(
     onDeleteClicked: () -> Unit,
     onDeleteConfirmed: () -> Unit,
     onDeleteDismissed: () -> Unit,
+    onCreateEventClick: (title: String, text: String) -> Unit,
 ) {
     val note = screenState.note
 
@@ -68,6 +71,17 @@ fun NoteDetailsScreen(
             title = note?.title.orEmpty(),
             onBackPressed = onBackPressed,
             actions = {
+                IconButton(
+                    onClick = {
+                        note?.let { onCreateEventClick(it.title, it.text) }
+                    },
+                    enabled = note != null,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.CalendarMonth,
+                        contentDescription = stringResource(Res.string.notes_create_event_content_desc),
+                    )
+                }
                 IconButton(
                     onClick = onDeleteClicked,
                     enabled = note != null,

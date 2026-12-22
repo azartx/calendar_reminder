@@ -44,9 +44,17 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_c
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_clear_data_dialog_title
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_data
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_data_cleared
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_data_export_failed
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_data_exported
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_data_import_failed
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_data_imported
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_default_reminder
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_exact_alarm
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_export_data
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_granted
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_import_data
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_import_dialog_description
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_import_dialog_title
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_not_granted
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_notifications
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_permissions
@@ -78,15 +86,20 @@ fun SettingsScreen(
     settings: AppSettings,
     permissionStatus: PermissionStatus,
     dataClearedToken: Int,
+    messageEvent: SettingsMessageEvent?,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onWeekStartSelected: (WeekStart) -> Unit,
     onDefaultReminderSelected: (Millis) -> Unit,
     onRequestNotificationsPermission: () -> Unit,
     onRequestExactAlarmPermission: () -> Unit,
     onClearAllData: () -> Unit,
+    onExportData: () -> Unit,
+    onImportData: () -> Unit,
+    onMessageShown: (Int) -> Unit,
     onBackPressed: () -> Unit,
 ) {
     var showClearDataDialog by remember { mutableStateOf(false) }
+    var showImportDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val dataClearedMessage = stringResource(Res.string.settings_data_cleared)
     LaunchedEffect(dataClearedToken) {
@@ -96,6 +109,24 @@ fun SettingsScreen(
                 duration = SnackbarDuration.Short,
             )
         }
+    }
+    val exportedMessage = stringResource(Res.string.settings_data_exported)
+    val exportFailedMessage = stringResource(Res.string.settings_data_export_failed)
+    val importedMessage = stringResource(Res.string.settings_data_imported)
+    val importFailedMessage = stringResource(Res.string.settings_data_import_failed)
+    LaunchedEffect(messageEvent?.id) {
+        val event = messageEvent ?: return@LaunchedEffect
+        val message = when (event.type) {
+            SettingsMessage.Exported -> exportedMessage
+            SettingsMessage.ExportFailed -> exportFailedMessage
+            SettingsMessage.Imported -> importedMessage
+            SettingsMessage.ImportFailed -> importFailedMessage
+        }
+        snackbarHostState.showSnackbar(
+            message = message,
+            duration = SnackbarDuration.Short,
+        )
+        onMessageShown(event.id)
     }
 
     Dialog(
@@ -108,6 +139,19 @@ fun SettingsScreen(
         },
         onDismissClicked = { showClearDataDialog = false },
         confirmText = stringResource(Res.string.action_delete),
+        dismissText = stringResource(Res.string.action_cancel),
+    )
+
+    Dialog(
+        title = stringResource(Res.string.settings_import_dialog_title),
+        description = stringResource(Res.string.settings_import_dialog_description),
+        isVisible = showImportDialog,
+        onConfirmClicked = {
+            showImportDialog = false
+            onImportData()
+        },
+        onDismissClicked = { showImportDialog = false },
+        confirmText = stringResource(Res.string.action_ok),
         dismissText = stringResource(Res.string.action_cancel),
     )
 
@@ -181,6 +225,18 @@ fun SettingsScreen(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
 
                 SectionTitle(text = stringResource(Res.string.settings_data))
+                TextButton(
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                    onClick = onExportData,
+                ) {
+                    Text(text = stringResource(Res.string.settings_export_data))
+                }
+                TextButton(
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                    onClick = { showImportDialog = true },
+                ) {
+                    Text(text = stringResource(Res.string.settings_import_data))
+                }
                 TextButton(
                     modifier = Modifier.padding(horizontal = 4.dp),
                     onClick = { showClearDataDialog = true },

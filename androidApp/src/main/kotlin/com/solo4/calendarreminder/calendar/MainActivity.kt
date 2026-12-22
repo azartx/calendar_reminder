@@ -10,6 +10,8 @@ import androidx.lifecycle.lifecycleScope
 import com.arkivanov.decompose.retainedComponent
 import com.solo4.calendarreminder.calendar.domain.RestoreRemindersUseCase
 import com.solo4.calendarreminder.calendar.presentation.root.RootComponent
+import com.solo4.calendarreminder.calendar.utils.AndroidBackupFileHandler
+import com.solo4.calendarreminder.calendar.utils.BackupFileHandlerProvider
 import com.solo4.core.kmputils.MultiplatformContext
 import com.solo4.core.permissions.PermissionHandlerProvider
 import com.solo4.core.permissions.PermissionsHandler
@@ -48,6 +50,7 @@ class MainActivity : ComponentActivity() {
         rootComponent = retainedComponent { RootComponent(it) }
         permissionHandler = getPermissionHandler(activityContext)
         PermissionHandlerProvider.handler = permissionHandler
+        BackupFileHandlerProvider.handler = AndroidBackupFileHandler(this)
 
         handleEventIntent(intent)
 

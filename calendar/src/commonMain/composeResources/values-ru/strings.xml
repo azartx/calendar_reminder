@@ -96,6 +96,14 @@
     <string name="settings_clear_data_dialog_title">Очистить все данные?</string>
     <string name="settings_clear_data_dialog_description">Все события, заметки и напоминания будут удалены. Это действие нельзя отменить.</string>
     <string name="settings_data_cleared">Все данные удалены</string>
+    <string name="settings_export_data">Экспортировать данные</string>
+    <string name="settings_import_data">Импортировать данные</string>
+    <string name="settings_import_dialog_title">Импортировать данные?</string>
+    <string name="settings_import_dialog_description">Текущие события и заметки будут заменены данными из файла резервной копии.</string>
+    <string name="settings_data_exported">Данные экспортированы</string>
+    <string name="settings_data_export_failed">Не удалось экспортировать данные</string>
+    <string name="settings_data_imported">Данные импортированы</string>
+    <string name="settings_data_import_failed">Не удалось импортировать данные</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_version">Calendar Reminder 1.0</string>
 </resources>

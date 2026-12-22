@@ -6,6 +6,6 @@ import org.koin.dsl.module
 
 val settingsModule = module {
     scope<SettingsComponent> {
-        scoped { SettingsViewModel(get(), get(), get(), get()) }
+        scoped { SettingsViewModel(get(), get(), get(), get(), get()) }
     }
 }

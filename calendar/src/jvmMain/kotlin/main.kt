@@ -16,6 +16,8 @@ import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.solo4.calendarreminder.calendar.di.applyApplicationModules
 import com.solo4.calendarreminder.calendar.domain.RestoreRemindersUseCase
 import com.solo4.calendarreminder.calendar.presentation.root.RootComponent
+import com.solo4.calendarreminder.calendar.utils.BackupFileHandlerProvider
+import com.solo4.calendarreminder.calendar.utils.JvmBackupFileHandler
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_app
 import com.solo4.core.kmputils.MultiplatformContext
@@ -30,6 +32,7 @@ import utils.runOnUiThread
 
 @OptIn(ExperimentalDecomposeApi::class)
 fun main() {
+    BackupFileHandlerProvider.handler = JvmBackupFileHandler()
     startKoin {
         applyApplicationModules(createMultiplatformContext())
     }

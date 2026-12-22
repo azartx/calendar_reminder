@@ -1,5 +1,8 @@
 package com.solo4.calendarreminder.calendar.data.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class NotesHistory(
     val id: Long,
     val title: String,

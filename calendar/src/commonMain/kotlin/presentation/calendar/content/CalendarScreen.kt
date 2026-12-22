@@ -1,5 +1,12 @@
 package com.solo4.calendarreminder.calendar.presentation.calendar.content
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -173,18 +180,33 @@ fun CalendarScreen(
                 )
             }
         }
-        AppCalendar(
+        AnimatedContent(
             modifier = Modifier
                 .padding(vertical = 12.dp)
                 .fillMaxWidth(),
-            model = screenState.calendarModel,
-            weekDayNames = rememberWeekDays(
-                weekStartsOnSunday = screenState.calendarModel.weekStartsOnSunday
-            ),
-            selectedDayId = screenState.selectedDayId,
-            onItemClick = { onCalendarDayClicked.invoke(it.dayId) },
-            onHorizontalSwipe = onCalendarHorizontalSwipe,
-        )
+            targetState = screenState.calendarModel,
+            transitionSpec = {
+                val forward = targetState.year * 12 + targetState.month >
+                    initialState.year * 12 + initialState.month
+                val duration = 220
+                (slideInHorizontally(tween(duration)) { width -> if (forward) width / 3 else -width / 3 } +
+                    fadeIn(tween(duration))) togetherWith
+                    (slideOutHorizontally(tween(duration)) { width -> if (forward) -width / 3 else width / 3 } +
+                        fadeOut(tween(duration)))
+            },
+            label = "monthTransition",
+        ) { model ->
+            AppCalendar(
+                modifier = Modifier.fillMaxWidth(),
+                model = model,
+                weekDayNames = rememberWeekDays(
+                    weekStartsOnSunday = model.weekStartsOnSunday
+                ),
+                selectedDayId = screenState.selectedDayId,
+                onItemClick = { onCalendarDayClicked.invoke(it.dayId) },
+                onHorizontalSwipe = onCalendarHorizontalSwipe,
+            )
+        }
         AgendaSection(
             modifier = Modifier
                 .weight(1f)

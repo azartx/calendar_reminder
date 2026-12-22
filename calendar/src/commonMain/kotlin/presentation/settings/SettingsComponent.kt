@@ -42,17 +42,22 @@ class SettingsComponent(
         val settings by viewModel.settings.collectAsState()
         val permissionStatus by viewModel.permissionStatus.collectAsState()
         val dataClearedToken by viewModel.dataClearedToken.collectAsState()
+        val messageEvent by viewModel.messageEvent.collectAsState()
         SettingsScreen(
             modifier = modifier,
             settings = settings,
             permissionStatus = permissionStatus,
             dataClearedToken = dataClearedToken,
+            messageEvent = messageEvent,
             onThemeModeSelected = viewModel::onThemeModeSelected,
             onWeekStartSelected = viewModel::onWeekStartSelected,
             onDefaultReminderSelected = viewModel::onDefaultReminderSelected,
             onRequestNotificationsPermission = viewModel::requestNotificationsPermission,
             onRequestExactAlarmPermission = viewModel::requestExactAlarmPermission,
             onClearAllData = viewModel::clearAllData,
+            onExportData = viewModel::exportData,
+            onImportData = viewModel::importData,
+            onMessageShown = viewModel::onMessageShown,
             onBackPressed = navigation::pop,
         )
     }

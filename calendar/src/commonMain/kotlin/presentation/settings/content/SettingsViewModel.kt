@@ -1,8 +1,10 @@
 package com.solo4.calendarreminder.calendar.presentation.settings.content
 
+import com.solo4.calendarreminder.calendar.data.repository.backup.BackupRepository
 import com.solo4.calendarreminder.calendar.data.repository.settings.SettingsRepository
 import com.solo4.calendarreminder.calendar.data.repository.settings.ThemeMode
 import com.solo4.calendarreminder.calendar.data.repository.settings.WeekStart
+import com.solo4.calendarreminder.calendar.utils.BackupFileHandlerProvider
 import com.solo4.calendarreminder.data.database.dao.EventsDao
 import com.solo4.calendarreminder.data.database.dao.NotesDao
 import com.solo4.core.calendar.model.Millis
@@ -21,11 +23,24 @@ data class PermissionStatus(
     val exactAlarmGranted: Boolean = true,
 )
 
+enum class SettingsMessage {
+    Exported,
+    ExportFailed,
+    Imported,
+    ImportFailed,
+}
+
+data class SettingsMessageEvent(
+    val id: Int,
+    val type: SettingsMessage,
+)
+
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val eventsDao: EventsDao,
     private val notesDao: NotesDao,
     private val eventsNotificationManager: EventsNotificationManager,
+    private val backupRepository: BackupRepository,
 ) : ViewModel() {
 
     val settings = settingsRepository.settings
@@ -35,6 +50,11 @@ class SettingsViewModel(
 
     private val _dataClearedToken = MutableStateFlow(0)
     val dataClearedToken = _dataClearedToken.asStateFlow()
+
+    private val _messageEvent = MutableStateFlow<SettingsMessageEvent?>(null)
+    val messageEvent = _messageEvent.asStateFlow()
+
+    private var messageIdCounter = 0
 
     init {
         viewModelScope.launch {
@@ -98,5 +118,57 @@ class SettingsViewModel(
             notesDao.clearDraft()
             _dataClearedToken.update { it + 1 }
         }
+    }
+
+    fun exportData() {
+        viewModelScope.launch {
+            val handler = BackupFileHandlerProvider.handler
+            if (handler == null) {
+                showMessage(SettingsMessage.ExportFailed)
+                return@launch
+            }
+            val content = runCatching { backupRepository.exportJson() }.getOrNull()
+            if (content == null) {
+                showMessage(SettingsMessage.ExportFailed)
+                return@launch
+            }
+            val exported = runCatching {
+                handler.exportJson(BACKUP_FILE_NAME, content)
+            }.getOrDefault(false)
+            showMessage(
+                if (exported) SettingsMessage.Exported else SettingsMessage.ExportFailed
+            )
+        }
+    }
+
+    fun importData() {
+        viewModelScope.launch {
+            val handler = BackupFileHandlerProvider.handler
+            if (handler == null) {
+                showMessage(SettingsMessage.ImportFailed)
+                return@launch
+            }
+            val raw = runCatching { handler.importJson() }.getOrNull()
+            if (raw == null) return@launch
+            val imported = runCatching { backupRepository.importJson(raw) }.getOrDefault(false)
+            showMessage(
+                if (imported) SettingsMessage.Imported else SettingsMessage.ImportFailed
+            )
+        }
+    }
+
+    fun onMessageShown(id: Int) {
+        _messageEvent.update { current ->
+            if (current?.id == id) null else current
+        }
+    }
+
+    private fun showMessage(type: SettingsMessage) {
+        messageIdCounter += 1
+        _messageEvent.value = SettingsMessageEvent(id = messageIdCounter, type = type)
+    }
+
+    private companion object {
+        const val BACKUP_FILE_NAME = "calendar_reminder_backup.json"
     }
 }

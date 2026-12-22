@@ -1,5 +1,6 @@
 package com.solo4.calendarreminder.calendar.di.modules
 
+import com.solo4.calendarreminder.calendar.data.repository.backup.BackupRepository
 import com.solo4.calendarreminder.calendar.data.repository.settings.SettingsRepository
 import com.solo4.calendarreminder.calendar.domain.RestoreRemindersUseCase
 import com.solo4.calendarreminder.data.database.CalendarEventsDatabaseHolder
@@ -24,4 +25,5 @@ val sharedModule = module {
             calendar = get(),
         )
     }
+    single { BackupRepository(get(), get(), get(), get(), get(), get()) }
 }

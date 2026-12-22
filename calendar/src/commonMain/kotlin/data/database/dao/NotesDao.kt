@@ -41,6 +41,9 @@ interface NotesDao {
     @Query("SELECT * FROM notes_history_table WHERE id = :id")
     suspend fun getHistoryById(id: Long): NotesHistoryEntity?
 
+    @Query("SELECT * FROM notes_history_table ORDER BY created_at_millis DESC, id DESC")
+    suspend fun getAllHistory(): List<NotesHistoryEntity>
+
     @Query(
         """
         UPDATE notes_history_table

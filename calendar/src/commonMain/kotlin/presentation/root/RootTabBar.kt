@@ -30,7 +30,7 @@ fun RootTabBar(
                 icon = {
                     Icon(
                         imageVector = tab.icon,
-                        contentDescription = stringResource(tab.labelRes),
+                        contentDescription = null,
                     )
                 },
                 label = { Text(text = stringResource(tab.labelRes)) },

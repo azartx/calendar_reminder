@@ -153,7 +153,7 @@ private fun CalendarDayCell(
                 isSelected -> colorScheme.onSecondaryContainer
                 isToday -> colorScheme.onPrimaryContainer
                 isCurrentMonth -> colorScheme.onSurface
-                else -> colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                else -> colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
             },
             fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
         )

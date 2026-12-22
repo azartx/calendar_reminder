@@ -1,11 +1,11 @@
 package com.solo4.calendarreminder.calendar.presentation.addevent.content
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.data.model.EventTemplate
@@ -50,6 +52,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.action_bac
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_description_placeholder
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_pick_date_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_preview_markdown_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_remind_before
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_save_error
@@ -184,14 +187,14 @@ fun AddEventScreen(
                             },
                             trailingIcon = {
                                 IconButton(
-                                    modifier = Modifier.size(24.dp),
                                     onClick = { onTemplateDeleteClicked(template.id) },
                                 ) {
                                     Icon(
                                         modifier = Modifier.size(16.dp),
                                         imageVector = Icons.Filled.Close,
                                         contentDescription = stringResource(
-                                            Res.string.add_event_template_delete_content_desc
+                                            Res.string.add_event_template_delete_content_desc,
+                                            template.title,
                                         ),
                                     )
                                 }
@@ -233,19 +236,26 @@ fun AddEventScreen(
                 readOnly = true,
                 onValueChange = {},
                 trailingIcon = {
-                    Icon(
-                        modifier = Modifier.clickable(
-                            onClick = onDatePickerButtonPressed
-                        ),
-                        painter = painterResource(resource = Res.drawable.ic_clock),
-                        contentDescription = null
-                    )
+                    IconButton(onClick = onDatePickerButtonPressed) {
+                        Icon(
+                            painter = painterResource(resource = Res.drawable.ic_clock),
+                            contentDescription = stringResource(
+                                Res.string.add_event_pick_date_content_desc
+                            ),
+                        )
+                    }
                 }
             )
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+                    .toggleable(
+                        value = screenState.isTimeEnabled,
+                        role = Role.Switch,
+                        onValueChange = onTimeEnabledChanged,
+                    )
                     .padding(top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -256,13 +266,19 @@ fun AddEventScreen(
                 )
                 Switch(
                     checked = screenState.isTimeEnabled,
-                    onCheckedChange = onTimeEnabledChanged
+                    onCheckedChange = null,
                 )
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+                    .toggleable(
+                        value = screenState.isNotificationEnabled,
+                        role = Role.Switch,
+                        onValueChange = onNotificationEnabledChanged,
+                    )
                     .padding(top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -273,7 +289,7 @@ fun AddEventScreen(
                 )
                 Switch(
                     checked = screenState.isNotificationEnabled,
-                    onCheckedChange = onNotificationEnabledChanged
+                    onCheckedChange = null,
                 )
             }
 

@@ -45,6 +45,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.presentation.notes.content.model.HistoryListItem
@@ -72,6 +73,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_mark
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_save_to_history_dialog
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_search_placeholder
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_undo
+import com.solo4.calendarreminder.shared.calendar.generated.resources.search_clear_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.tab_notes
 import com.solo4.core.uicomponents.Dialog
 import com.solo4.core.uicomponents.Toolbar
@@ -262,7 +264,7 @@ private fun HistoryTabContent(
                     IconButton(onClick = { onSearchQueryChanged("") }) {
                         Icon(
                             imageVector = Icons.Filled.Close,
-                            contentDescription = null,
+                            contentDescription = stringResource(Res.string.search_clear_content_desc),
                         )
                     }
                 }
@@ -416,7 +418,7 @@ private fun HistoryEntryRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

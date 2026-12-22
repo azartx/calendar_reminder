@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -45,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -61,6 +63,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_o
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_open_day
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_search_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_select_day_hint
+import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_select_month_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_today_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.day_details_all_day
 import com.solo4.calendarreminder.shared.calendar.generated.resources.day_details_no_events
@@ -173,7 +176,11 @@ fun CalendarScreen(
             Text(
                 modifier = Modifier
                     .weight(1f)
-                    .clickable { showDatePicker = true }
+                    .defaultMinSize(minHeight = 48.dp)
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = stringResource(Res.string.calendar_select_month_content_desc),
+                    ) { showDatePicker = true }
                     .padding(vertical = 8.dp),
                 textAlign = TextAlign.Center,
                 text = screenState.calendarModel.modelFormattedDate,
@@ -330,7 +337,8 @@ private fun AgendaEventRow(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .defaultMinSize(minHeight = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
     ) {

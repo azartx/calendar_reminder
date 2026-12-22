@@ -1,12 +1,13 @@
 package com.solo4.calendarreminder.calendar.presentation.notes.details.content
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -44,13 +46,16 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.action_can
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_create_event_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_delete_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_delete_dialog_description
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_delete_dialog_title
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_dialog_no
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_dialog_yes
+import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_edit_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_mark_completed
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_pin_to_day
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_pinned_to
+import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_save_edit_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_unpin
 import com.solo4.core.uicomponents.Dialog
 import com.solo4.core.uicomponents.Toolbar
@@ -142,7 +147,7 @@ fun NoteDetailsScreen(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_delete),
-                        contentDescription = stringResource(Res.string.notes_delete_dialog_title),
+                        contentDescription = stringResource(Res.string.notes_delete_content_desc),
                     )
                 }
                 IconButton(
@@ -153,7 +158,13 @@ fun NoteDetailsScreen(
                 ) {
                     Icon(
                         imageVector = if (screenState.isEditMode) Icons.Default.Done else Icons.Default.Edit,
-                        contentDescription = null,
+                        contentDescription = stringResource(
+                            if (screenState.isEditMode) {
+                                Res.string.notes_save_edit_content_desc
+                            } else {
+                                Res.string.notes_edit_content_desc
+                            }
+                        ),
                     )
                 }
             },
@@ -178,6 +189,12 @@ fun NoteDetailsScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+                    .toggleable(
+                        value = note.isCompleted,
+                        role = Role.Switch,
+                        onValueChange = onCompletedChanged,
+                    )
                     .padding(horizontal = 20.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -188,7 +205,7 @@ fun NoteDetailsScreen(
                 )
                 Switch(
                     checked = note.isCompleted,
-                    onCheckedChange = onCompletedChanged,
+                    onCheckedChange = null,
                 )
             }
             Row(
@@ -252,13 +269,18 @@ fun NoteDetailsScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable { onChecklistItemToggled(index) }
+                                        .defaultMinSize(minHeight = 48.dp)
+                                        .toggleable(
+                                            value = item.checked,
+                                            role = Role.Checkbox,
+                                            onValueChange = { onChecklistItemToggled(index) },
+                                        )
                                         .padding(vertical = 2.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Checkbox(
                                         checked = item.checked,
-                                        onCheckedChange = { onChecklistItemToggled(index) },
+                                        onCheckedChange = null,
                                     )
                                     Text(
                                         modifier = Modifier

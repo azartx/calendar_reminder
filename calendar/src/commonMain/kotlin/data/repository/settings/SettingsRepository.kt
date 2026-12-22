@@ -1,5 +1,7 @@
 package com.solo4.calendarreminder.calendar.data.repository.settings
 
+import com.solo4.calendarreminder.calendar.utils.AppLanguage
+import com.solo4.calendarreminder.calendar.utils.applyAppLanguage
 import com.solo4.calendarreminder.data.database.dao.SettingsDao
 import com.solo4.calendarreminder.data.database.entity.SettingEntity
 import com.solo4.core.calendar.model.Millis
@@ -22,6 +24,7 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.System,
     val weekStart: WeekStart = WeekStart.Monday,
     val defaultReminder: Millis = Millis.MINUTES_15,
+    val language: AppLanguage = AppLanguage.System,
 )
 
 class SettingsRepository(
@@ -47,10 +50,15 @@ class SettingsRepository(
                 Millis.entries.firstOrNull { it != Millis.NONE && it.millis == storedMillis }
             }
             ?: Millis.MINUTES_15
+        val language = settingsDao.getValue(KEY_LANGUAGE)
+            ?.let { stored -> AppLanguage.entries.firstOrNull { it.name == stored } }
+            ?: AppLanguage.System
+        applyAppLanguage(language)
         _settings.value = AppSettings(
             themeMode = themeMode,
             weekStart = weekStart,
             defaultReminder = defaultReminder,
+            language = language,
         )
         isLoaded = true
     }
@@ -71,9 +79,16 @@ class SettingsRepository(
         _settings.update { it.copy(defaultReminder = reminder) }
     }
 
+    suspend fun setLanguage(language: AppLanguage) {
+        settingsDao.setValue(SettingEntity(KEY_LANGUAGE, language.name))
+        applyAppLanguage(language)
+        _settings.update { it.copy(language = language) }
+    }
+
     private companion object {
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_WEEK_START = "week_start"
         const val KEY_DEFAULT_REMINDER = "default_reminder_millis"
+        const val KEY_LANGUAGE = "language"
     }
 }

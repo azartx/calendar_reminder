@@ -12,6 +12,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
@@ -185,6 +186,7 @@ class RootComponent(
         }
 
         CalendarReminderTheme(isDarkTheme = isDarkTheme) {
+            key(appSettings.language) {
             Surface(
                 modifier = modifier.fillMaxSize(),
                 color = androidx.compose.material3.MaterialTheme.colorScheme.background,
@@ -229,6 +231,7 @@ class RootComponent(
                         RootTab.Notes -> notesComponent.Content(Modifier.fillMaxSize())
                     }
                 }
+            }
             }
             }
         }

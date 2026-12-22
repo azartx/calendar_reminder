@@ -6,16 +6,22 @@ import platform.Foundation.NSLocale
 import platform.Foundation.NSTimeZone
 import platform.Foundation.currentLocale
 import platform.Foundation.localTimeZone
+import platform.Foundation.preferredLanguages
 import platform.Foundation.dateWithTimeIntervalSince1970
 
 actual fun getDateFormatter(): DateFormatter {
     return IosDateFormatter()
 }
 
+internal fun currentIosLocale(): NSLocale {
+    val languageTag = NSLocale.preferredLanguages.firstOrNull() as? String
+    return if (languageTag != null) NSLocale(localeIdentifier = languageTag) else NSLocale.currentLocale
+}
+
 private class IosDateFormatter : DateFormatter {
     override fun formatByPattern(dateTimeMillis: Long, patterns: String): String {
         val formatter = NSDateFormatter().apply {
-            locale = NSLocale.currentLocale
+            locale = currentIosLocale()
             timeZone = NSTimeZone.localTimeZone
             dateFormat = patterns
         }

@@ -52,6 +52,7 @@ class SettingsComponent(
             onThemeModeSelected = viewModel::onThemeModeSelected,
             onWeekStartSelected = viewModel::onWeekStartSelected,
             onDefaultReminderSelected = viewModel::onDefaultReminderSelected,
+            onLanguageSelected = viewModel::onLanguageSelected,
             onRequestNotificationsPermission = viewModel::requestNotificationsPermission,
             onRequestExactAlarmPermission = viewModel::requestExactAlarmPermission,
             onClearAllData = viewModel::clearAllData,

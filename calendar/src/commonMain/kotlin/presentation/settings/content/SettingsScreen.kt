@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.data.repository.settings.AppSettings
 import com.solo4.calendarreminder.calendar.data.repository.settings.ThemeMode
 import com.solo4.calendarreminder.calendar.data.repository.settings.WeekStart
+import com.solo4.calendarreminder.calendar.utils.AppLanguage
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
@@ -56,6 +57,10 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_g
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_import_data
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_import_dialog_description
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_import_dialog_title
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_language
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_language_english
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_language_russian
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_language_system
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_not_granted
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_notifications
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_permissions
@@ -91,6 +96,7 @@ fun SettingsScreen(
     onThemeModeSelected: (ThemeMode) -> Unit,
     onWeekStartSelected: (WeekStart) -> Unit,
     onDefaultReminderSelected: (Millis) -> Unit,
+    onLanguageSelected: (AppLanguage) -> Unit,
     onRequestNotificationsPermission: () -> Unit,
     onRequestExactAlarmPermission: () -> Unit,
     onClearAllData: () -> Unit,
@@ -181,6 +187,22 @@ fun SettingsScreen(
                         label = stringResource(labelRes),
                         selected = settings.themeMode == mode,
                         onClick = { onThemeModeSelected(mode) },
+                    )
+                }
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+
+                SectionTitle(text = stringResource(Res.string.settings_language))
+                AppLanguage.entries.forEach { language ->
+                    val labelRes = when (language) {
+                        AppLanguage.System -> Res.string.settings_language_system
+                        AppLanguage.Russian -> Res.string.settings_language_russian
+                        AppLanguage.English -> Res.string.settings_language_english
+                    }
+                    SettingsRadioRow(
+                        label = stringResource(labelRes),
+                        selected = settings.language == language,
+                        onClick = { onLanguageSelected(language) },
                     )
                 }
 

@@ -4,6 +4,7 @@ import com.solo4.calendarreminder.calendar.data.model.NotesHistory
 import com.solo4.calendarreminder.calendar.data.repository.settings.SettingsRepository
 import com.solo4.calendarreminder.calendar.data.repository.settings.ThemeMode
 import com.solo4.calendarreminder.calendar.data.repository.settings.WeekStart
+import com.solo4.calendarreminder.calendar.utils.AppLanguage
 import com.solo4.calendarreminder.calendar.domain.RestoreRemindersUseCase
 import com.solo4.calendarreminder.data.database.dao.EventsDao
 import com.solo4.calendarreminder.data.database.dao.NotesDao
@@ -32,6 +33,7 @@ private data class BackupSettings(
     val themeMode: String = ThemeMode.System.name,
     val weekStart: String = WeekStart.Monday.name,
     val defaultReminderMillis: Long = Millis.MINUTES_15.millis,
+    val language: String = AppLanguage.System.name,
 )
 
 class BackupRepository(
@@ -72,6 +74,7 @@ class BackupRepository(
                 themeMode = settings.themeMode.name,
                 weekStart = settings.weekStart.name,
                 defaultReminderMillis = settings.defaultReminder.millis,
+                language = settings.language.name,
             ),
         )
         return json.encodeToString(BackupPayload.serializer(), payload)
@@ -116,6 +119,8 @@ class BackupRepository(
                 ?.let { settingsRepository.setWeekStart(it) }
             Millis.entries.firstOrNull { it != Millis.NONE && it.millis == settings.defaultReminderMillis }
                 ?.let { settingsRepository.setDefaultReminder(it) }
+            AppLanguage.entries.firstOrNull { it.name == settings.language }
+                ?.let { settingsRepository.setLanguage(it) }
         }
         restoreRemindersUseCase.invoke()
         return true

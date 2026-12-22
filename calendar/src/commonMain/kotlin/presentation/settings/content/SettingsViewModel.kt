@@ -4,6 +4,7 @@ import com.solo4.calendarreminder.calendar.data.repository.backup.BackupReposito
 import com.solo4.calendarreminder.calendar.data.repository.settings.SettingsRepository
 import com.solo4.calendarreminder.calendar.data.repository.settings.ThemeMode
 import com.solo4.calendarreminder.calendar.data.repository.settings.WeekStart
+import com.solo4.calendarreminder.calendar.utils.AppLanguage
 import com.solo4.calendarreminder.calendar.utils.BackupFileHandlerProvider
 import com.solo4.calendarreminder.data.database.dao.EventsDao
 import com.solo4.calendarreminder.data.database.dao.NotesDao
@@ -78,6 +79,12 @@ class SettingsViewModel(
     fun onDefaultReminderSelected(reminder: Millis) {
         viewModelScope.launch {
             settingsRepository.setDefaultReminder(reminder)
+        }
+    }
+
+    fun onLanguageSelected(language: AppLanguage) {
+        viewModelScope.launch {
+            settingsRepository.setLanguage(language)
         }
     }
 

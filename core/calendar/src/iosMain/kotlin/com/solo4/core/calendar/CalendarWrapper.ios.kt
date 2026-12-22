@@ -104,6 +104,7 @@ class IosCalendar : CalendarWrapper {
 
     override fun getDisplayMonthName(month: Int): String {
         val formatter = NSDateFormatter().apply {
+            locale = currentIosLocale()
             dateFormat = "LLLL"
             timeZone = NSTimeZone.localTimeZone
         }

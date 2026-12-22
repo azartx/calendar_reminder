@@ -91,6 +91,6 @@ class JvmCalendar : CalendarWrapper {
 
     override fun getDisplayMonthName(month: Int): String {
         return Month.of(month)
-            .getDisplayName(TextStyle.FULL_STANDALONE, locale)
+            .getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault(Locale.Category.FORMAT))
     }
 }

@@ -1,5 +1,6 @@
 package com.solo4.calendarreminder.calendar.presentation.addevent.content.state
 
+import com.solo4.core.calendar.model.ItemColor
 import com.solo4.core.calendar.model.Millis
 import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.core.mvi.errorscreenstate.ErrorDelegate
@@ -17,6 +18,8 @@ class AddEventScreenStateDelegate(
     initialScheduleBefore: Set<Millis> = setOf(Millis.MINUTES_15),
     initialRepeatFrequency: RepeatFrequency = RepeatFrequency.NONE,
     initialRepeatEndDayId: Long? = null,
+    initialTags: String = "",
+    initialColor: ItemColor = ItemColor.DEFAULT,
 ) : ScreenStateDelegate<AddEventScreenState, AddEventErrorState, AddEventScreenEvent> {
 
     private val _screenState = MutableStateFlow(
@@ -29,6 +32,8 @@ class AddEventScreenStateDelegate(
             selectedScheduleBeforeMillis = initialScheduleBefore,
             repeatFrequency = initialRepeatFrequency,
             repeatEndDayId = if (initialRepeatFrequency == RepeatFrequency.NONE) null else initialRepeatEndDayId,
+            tagsText = initialTags,
+            color = initialColor,
         )
     )
     override val screenState: StateFlow<AddEventScreenState> = _screenState.asStateFlow()
@@ -51,6 +56,8 @@ class AddEventScreenStateDelegate(
             is AddEventScreenEvent.OnSchedulingFilterChipsReplaced -> onSchedulingFilterChipsReplaced(event.millis)
             is AddEventScreenEvent.OnRepeatFrequencySelected -> onRepeatFrequencySelected(event.frequency)
             is AddEventScreenEvent.OnRepeatEndDaySelected -> onRepeatEndDaySelected(event.dayId)
+            is AddEventScreenEvent.OnTagsChanged -> onTagsChanged(event.tagsText)
+            is AddEventScreenEvent.OnColorSelected -> onColorSelected(event.color)
             AddEventScreenEvent.OnSaveFailed -> onSaveFailed()
         }
     }
@@ -174,6 +181,18 @@ class AddEventScreenStateDelegate(
     private fun onRepeatEndDaySelected(dayId: Long?) {
         _screenState.tryEmit(
             _screenState.value.copy(repeatEndDayId = dayId)
+        )
+    }
+
+    private fun onTagsChanged(tagsText: String) {
+        _screenState.tryEmit(
+            _screenState.value.copy(tagsText = tagsText)
+        )
+    }
+
+    private fun onColorSelected(color: ItemColor) {
+        _screenState.tryEmit(
+            _screenState.value.copy(color = color)
         )
     }
 

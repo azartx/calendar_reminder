@@ -24,6 +24,8 @@ data class CalendarEvent(
     /** Inclusive last day (YYYYMMDD) of the recurrence, null = repeats forever. */
     val repeatEndDayId: Long? = null,
     val isFavourite: Boolean = false,
+    val tags: List<String> = emptyList(),
+    val color: ItemColor = ItemColor.DEFAULT,
 ) {
     /** Normalized, sorted offsets (>= 0) for this event. */
     val reminderOffsets: List<Long>

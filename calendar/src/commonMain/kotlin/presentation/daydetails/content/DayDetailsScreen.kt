@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.data.model.NotesHistory
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
+import com.solo4.calendarreminder.calendar.presentation.common.ColorDot
 import com.solo4.calendarreminder.calendar.presentation.daydetails.content.state.DayDetailsScreenState
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
@@ -239,11 +240,22 @@ private fun EventCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = event.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ColorDot(color = event.color)
+                    Text(
+                        text = event.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                if (event.tags.isNotEmpty()) {
+                    Text(
+                        modifier = Modifier.padding(top = 2.dp),
+                        text = event.tags.joinToString(" ") { "#$it" },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                }
                 val timeLabel = if (event.eventTimeMillis == 0L) {
                     stringResource(Res.string.day_details_all_day)
                 } else {

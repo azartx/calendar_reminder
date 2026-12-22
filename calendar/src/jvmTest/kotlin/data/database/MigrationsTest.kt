@@ -234,6 +234,52 @@ class MigrationsTest {
         assertEquals(1L, queryLong("SELECT is_favourite FROM notes_history_table WHERE id = 1"))
     }
 
+    @Test
+    fun migration11to12_addsTagsAndColorColumns() {
+        connection.execSQL(
+            """
+            CREATE TABLE events_table (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                day_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL,
+                event_time_millis INTEGER NOT NULL,
+                schedule_before_millis INTEGER NOT NULL DEFAULT 0,
+                reminder_offsets TEXT NOT NULL DEFAULT '',
+                repeat_frequency TEXT NOT NULL DEFAULT 'NONE',
+                repeat_end_day_id INTEGER,
+                is_favourite INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent()
+        )
+        connection.execSQL(
+            """
+            CREATE TABLE notes_history_table (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                title TEXT NOT NULL,
+                text TEXT NOT NULL,
+                created_at_millis INTEGER NOT NULL,
+                is_completed INTEGER NOT NULL DEFAULT 0,
+                day_id INTEGER,
+                is_favourite INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent()
+        )
+        connection.execSQL(
+            "INSERT INTO events_table (day_id, title, description, event_time_millis) VALUES (20261221, 'Event', '', 1000)"
+        )
+        connection.execSQL(
+            "INSERT INTO notes_history_table (title, text, created_at_millis) VALUES ('Note', 'Text', 1000)"
+        )
+
+        MIGRATION_11_12.migrate(connection)
+
+        assertEquals("", queryString("SELECT tags FROM events_table"))
+        assertEquals("DEFAULT", queryString("SELECT color FROM events_table"))
+        assertEquals("", queryString("SELECT tags FROM notes_history_table"))
+        assertEquals("DEFAULT", queryString("SELECT color FROM notes_history_table"))
+    }
+
     private fun queryIsNull(sql: String): Boolean {
         val statement = connection.prepare(sql)
         return try {

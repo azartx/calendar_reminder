@@ -26,6 +26,8 @@ class NotesHistoryMapper(
                 title = entry.title,
                 isCompleted = entry.isCompleted,
                 isFavourite = entry.isFavourite,
+                tags = entry.tags,
+                color = entry.color,
             )
         }
         return items

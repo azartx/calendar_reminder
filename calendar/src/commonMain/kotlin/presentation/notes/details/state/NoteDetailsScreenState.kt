@@ -8,6 +8,7 @@ data class NoteDetailsScreenState(
     val formattedDate: String = "",
     val isEditMode: Boolean = false,
     val editedText: String = "",
+    val editedTags: String = "",
     val isDeleteDialogVisible: Boolean = false,
     val pinnedDayPickerMillis: Long? = null,
 )

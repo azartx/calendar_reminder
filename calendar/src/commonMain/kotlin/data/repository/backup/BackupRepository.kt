@@ -6,12 +6,15 @@ import com.solo4.calendarreminder.calendar.data.repository.settings.ThemeMode
 import com.solo4.calendarreminder.calendar.data.repository.settings.WeekStart
 import com.solo4.calendarreminder.calendar.utils.AppLanguage
 import com.solo4.calendarreminder.calendar.domain.RestoreRemindersUseCase
+import com.solo4.calendarreminder.calendar.utils.encodeTags
+import com.solo4.calendarreminder.calendar.utils.parseTags
 import com.solo4.calendarreminder.data.database.dao.EventsDao
 import com.solo4.calendarreminder.data.database.dao.NotesDao
 import com.solo4.calendarreminder.data.database.entity.NotesDraftEntity
 import com.solo4.calendarreminder.data.database.entity.NotesHistoryEntity
 import com.solo4.calendarreminder.data.mapper.CalendarEventMapper
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.model.ItemColor
 import com.solo4.core.calendar.model.Millis
 import com.solo4.domain.eventmanager.EventsNotificationManager
 import kotlinx.serialization.Serializable
@@ -62,6 +65,8 @@ class BackupRepository(
                 isCompleted = entity.isCompleted,
                 dayId = entity.dayId,
                 isFavourite = entity.isFavourite,
+                tags = parseTags(entity.tags),
+                color = ItemColor.entries.firstOrNull { it.name == entity.color } ?: ItemColor.DEFAULT,
             )
         }
         val draft = notesDao.getDraftText().orEmpty()
@@ -108,6 +113,8 @@ class BackupRepository(
                     isCompleted = note.isCompleted,
                     dayId = note.dayId,
                     isFavourite = note.isFavourite,
+                    tags = encodeTags(note.tags),
+                    color = note.color.name,
                 )
             )
         }

@@ -43,6 +43,8 @@ class NoteDetailsComponent(
             screenState = screenState,
             onBackPressed = navigation::pop,
             onEditedTextChanged = viewModel::onEditedTextChanged,
+            onEditedTagsChanged = viewModel::onEditedTagsChanged,
+            onColorSelected = viewModel::onColorSelected,
             onEditClicked = viewModel::onEditClicked,
             onEditSaved = viewModel::onEditSaved,
             onCompletedChanged = viewModel::onCompletedChanged,

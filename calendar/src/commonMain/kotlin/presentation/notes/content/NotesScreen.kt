@@ -57,6 +57,7 @@ import com.solo4.calendarreminder.calendar.presentation.notes.content.state.Note
 import com.solo4.calendarreminder.calendar.presentation.notes.content.state.NotesSaveStatus
 import com.solo4.calendarreminder.calendar.presentation.notes.content.state.NotesScreenState
 import com.solo4.calendarreminder.calendar.presentation.notes.content.state.NotesTab
+import com.solo4.calendarreminder.calendar.presentation.common.ColorDot
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.favourite_label
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
@@ -439,6 +440,7 @@ private fun HistoryEntryRow(
                 .padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            ColorDot(color = entry.color)
             if (entry.isFavourite) {
                 Icon(
                     modifier = Modifier.padding(end = 4.dp),
@@ -447,17 +449,27 @@ private fun HistoryEntryRow(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
-            Text(
-                modifier = Modifier.weight(1f),
-                text = entry.title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (entry.isCompleted) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-                textDecoration = if (entry.isCompleted) TextDecoration.LineThrough else null,
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = entry.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (entry.isCompleted) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    textDecoration = if (entry.isCompleted) TextDecoration.LineThrough else null,
+                )
+                if (entry.tags.isNotEmpty()) {
+                    Text(
+                        modifier = Modifier.padding(top = 2.dp),
+                        text = entry.tags.joinToString(" ") { "#$it" },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                        maxLines = 1,
+                    )
+                }
+            }
             IconButton(onClick = onCompletedToggle) {
                 Icon(
                     imageVector = if (entry.isCompleted) {

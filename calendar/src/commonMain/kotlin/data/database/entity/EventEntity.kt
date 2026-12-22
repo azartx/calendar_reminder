@@ -37,4 +37,10 @@ data class EventEntity(
 
     @ColumnInfo(name = "is_favourite", defaultValue = "0")
     val isFavourite: Boolean = false,
+
+    @ColumnInfo(name = "tags", defaultValue = "''")
+    val tags: String = "",
+
+    @ColumnInfo(name = "color", defaultValue = "'DEFAULT'")
+    val color: String = "DEFAULT",
 )

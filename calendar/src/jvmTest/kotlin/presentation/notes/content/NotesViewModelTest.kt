@@ -193,6 +193,8 @@ class NotesViewModelTest {
             text: String,
             isCompleted: Boolean,
             dayId: Long?,
+            tags: String,
+            color: String,
         ) {
             val current = history[id] ?: return
             history[id] = current.copy(
@@ -200,6 +202,8 @@ class NotesViewModelTest {
                 text = text,
                 isCompleted = isCompleted,
                 dayId = dayId,
+                tags = tags,
+                color = color,
             )
             notifyHistoryChanged()
         }

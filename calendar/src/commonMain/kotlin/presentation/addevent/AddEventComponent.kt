@@ -81,6 +81,8 @@ class AddEventComponent(
             onRepeatEndDateConfirmed = viewModel::onRepeatEndDateConfirmed,
             onRepeatEndDateCleared = viewModel::onRepeatEndDateCleared,
             onQuickInputApplied = viewModel::onQuickInputApplied,
+            onTagsChanged = viewModel::onTagsChanged,
+            onColorSelected = viewModel::onColorSelected,
             onTitleTextFieldChanged = viewModel::onTitleTextFieldChanged,
             onDescriptionTextFieldChanged = viewModel::onDescriptionTextFieldChanged,
             onDatePickerButtonPressed = viewModel::onDatePickerButtonPressed,

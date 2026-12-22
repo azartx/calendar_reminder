@@ -1,10 +1,12 @@
 package com.solo4.calendarreminder.calendar.data.repository.search
 
 import com.solo4.calendarreminder.calendar.data.model.NotesHistory
+import com.solo4.calendarreminder.calendar.utils.parseTags
 import com.solo4.calendarreminder.data.database.dao.EventsDao
 import com.solo4.calendarreminder.data.database.dao.NotesDao
 import com.solo4.calendarreminder.data.mapper.CalendarEventMapper
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.model.ItemColor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -37,6 +39,8 @@ class SearchRepository(
                     isCompleted = entity.isCompleted,
                     dayId = entity.dayId,
                     isFavourite = entity.isFavourite,
+                    tags = parseTags(entity.tags),
+                    color = ItemColor.entries.firstOrNull { it.name == entity.color } ?: ItemColor.DEFAULT,
                 )
             }
             SearchResults(events = events, notes = notes)

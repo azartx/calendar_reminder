@@ -132,3 +132,23 @@ val MIGRATION_10_11 = object : Migration(10, 11) {
         )
     }
 }
+
+/**
+ * Tags and colour labels for events and notes.
+ */
+val MIGRATION_11_12 = object : Migration(11, 12) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "ALTER TABLE events_table ADD COLUMN tags TEXT NOT NULL DEFAULT ''"
+        )
+        connection.execSQL(
+            "ALTER TABLE events_table ADD COLUMN color TEXT NOT NULL DEFAULT 'DEFAULT'"
+        )
+        connection.execSQL(
+            "ALTER TABLE notes_history_table ADD COLUMN tags TEXT NOT NULL DEFAULT ''"
+        )
+        connection.execSQL(
+            "ALTER TABLE notes_history_table ADD COLUMN color TEXT NOT NULL DEFAULT 'DEFAULT'"
+        )
+    }
+}

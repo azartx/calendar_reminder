@@ -1,7 +1,9 @@
 package com.solo4.calendarreminder.calendar.presentation.eventdetails.content
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.dayIdToDisplayDate
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
+import com.solo4.calendarreminder.calendar.presentation.common.ColorDot
 import com.solo4.calendarreminder.calendar.utils.shareText
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
@@ -163,17 +166,34 @@ fun EventDetailsScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
-                Text(
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    text = if (event.eventTimeMillis == 0L) {
-                        event.dayMillis.dayIdToDisplayDate()
-                    } else {
-                        event.eventTimeMillis.toDateByPattern("dd.MM.yyyy HH:mm")
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.End
-                )
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ColorDot(color = event.color)
+                    Text(
+                        text = if (event.eventTimeMillis == 0L) {
+                            event.dayMillis.dayIdToDisplayDate()
+                        } else {
+                            event.eventTimeMillis.toDateByPattern("dd.MM.yyyy HH:mm")
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.End
+                    )
+                }
+                if (event.tags.isNotEmpty()) {
+                    Text(
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .fillMaxWidth(),
+                        text = event.tags.joinToString(" ") { "#$it" },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.secondary,
+                        textAlign = TextAlign.End,
+                    )
+                }
                 val reminderLabels = event.reminderLabels()
                 if (reminderLabels.isNotEmpty()) {
                     Text(

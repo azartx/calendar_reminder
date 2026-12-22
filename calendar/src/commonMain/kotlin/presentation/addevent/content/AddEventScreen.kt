@@ -50,10 +50,12 @@ import com.solo4.calendarreminder.calendar.data.model.EventTemplate
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventErrorState
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenState
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.dayIdToDisplayDate
+import com.solo4.calendarreminder.calendar.presentation.common.ColorPickerRow
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_color
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_description_placeholder
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_pick_date_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_preview_markdown_content_desc
@@ -72,6 +74,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_set_time
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_show_source_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_submit
+import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_tags_placeholder
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_template_delete_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_templates
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_title
@@ -87,6 +90,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.repeat_mon
 import com.solo4.calendarreminder.shared.calendar.generated.resources.repeat_none
 import com.solo4.calendarreminder.shared.calendar.generated.resources.repeat_weekly
 import com.solo4.calendarreminder.shared.calendar.generated.resources.repeat_yearly
+import com.solo4.core.calendar.model.ItemColor
 import com.solo4.core.calendar.model.Millis
 import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.core.uicomponents.MarkdownEditor
@@ -117,6 +121,8 @@ fun AddEventScreen(
     onRepeatEndDateConfirmed: () -> Unit,
     onRepeatEndDateCleared: () -> Unit,
     onQuickInputApplied: (String) -> Boolean,
+    onTagsChanged: (String) -> Unit,
+    onColorSelected: (ItemColor) -> Unit,
     onTitleTextFieldChanged: (String) -> Unit,
     onDescriptionTextFieldChanged: (String) -> Unit,
     onDatePickerButtonPressed: () -> Unit,
@@ -304,6 +310,34 @@ fun AddEventScreen(
                 singleLine = true,
                 onValueChange = onTitleTextFieldChanged
             )
+            TextField(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                value = screenState.tagsText,
+                placeholder = { Text(text = stringResource(Res.string.add_event_tags_placeholder)) },
+                singleLine = true,
+                onValueChange = onTagsChanged
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(Res.string.add_event_color),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ColorPickerRow(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 8.dp),
+                    selected = screenState.color,
+                    onColorSelected = onColorSelected,
+                )
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
 

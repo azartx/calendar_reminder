@@ -20,7 +20,7 @@ interface NotesDao {
     @Query(
         """
         SELECT * FROM notes_history_table
-        WHERE (:query = '' OR title LIKE '%' || :query || '%' OR text LIKE '%' || :query || '%')
+        WHERE (:query = '' OR title LIKE '%' || :query || '%' OR text LIKE '%' || :query || '%' OR tags LIKE '%' || :query || '%')
           AND (:isCompleted IS NULL OR is_completed = :isCompleted)
         ORDER BY created_at_millis DESC, id DESC
         LIMIT :limit OFFSET :offset
@@ -36,7 +36,7 @@ interface NotesDao {
     @Query(
         """
         SELECT * FROM notes_history_table
-        WHERE (:query = '' OR title LIKE '%' || :query || '%' OR text LIKE '%' || :query || '%')
+        WHERE (:query = '' OR title LIKE '%' || :query || '%' OR text LIKE '%' || :query || '%' OR tags LIKE '%' || :query || '%')
           AND (:isCompleted IS NULL OR is_completed = :isCompleted)
         ORDER BY created_at_millis DESC, id DESC
         LIMIT :limit OFFSET 0
@@ -63,7 +63,9 @@ interface NotesDao {
     @Query(
         """
         SELECT * FROM notes_history_table
-        WHERE title LIKE '%' || :query || '%' OR text LIKE '%' || :query || '%'
+        WHERE title LIKE '%' || :query || '%'
+           OR text LIKE '%' || :query || '%'
+           OR tags LIKE '%' || :query || '%'
         ORDER BY created_at_millis DESC, id DESC
         LIMIT :limit
         """
@@ -73,7 +75,12 @@ interface NotesDao {
     @Query(
         """
         UPDATE notes_history_table
-        SET title = :title, text = :text, is_completed = :isCompleted, day_id = :dayId
+        SET title = :title,
+            text = :text,
+            is_completed = :isCompleted,
+            day_id = :dayId,
+            tags = :tags,
+            color = :color
         WHERE id = :id
         """
     )
@@ -83,6 +90,8 @@ interface NotesDao {
         text: String,
         isCompleted: Boolean,
         dayId: Long?,
+        tags: String = "",
+        color: String = "DEFAULT",
     )
 
     @Query("SELECT * FROM notes_history_table WHERE day_id = :dayId ORDER BY created_at_millis DESC, id DESC")

@@ -18,9 +18,11 @@ import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.g
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.removeTimezoneOffset
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
 import com.solo4.calendarreminder.calendar.utils.getDefaultLocale
+import com.solo4.calendarreminder.calendar.utils.parseTags
 import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.getDateFormatter
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.model.ItemColor
 import com.solo4.core.calendar.model.Millis
 import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.core.calendar.recurrence.RecurrenceCalculator
@@ -78,6 +80,8 @@ class AddEventViewModel(
         initialScheduleBefore = initialSelection.scheduleBefore,
         initialRepeatFrequency = initialSelection.repeatFrequency,
         initialRepeatEndDayId = initialSelection.repeatEndDayId,
+        initialTags = editingEvent?.tags?.joinToString(", ").orEmpty(),
+        initialColor = editingEvent?.color ?: ItemColor.DEFAULT,
     ) {
 
     val isEditMode: Boolean = editingEvent != null
@@ -209,6 +213,18 @@ class AddEventViewModel(
                 )
             }
             handleEvent(AddEventScreenEvent.OnNotificationEnabledChanged(isEnabled))
+        }
+    }
+
+    fun onTagsChanged(tagsText: String) {
+        viewModelScope.launch {
+            handleEvent(AddEventScreenEvent.OnTagsChanged(tagsText))
+        }
+    }
+
+    fun onColorSelected(color: ItemColor) {
+        viewModelScope.launch {
+            handleEvent(AddEventScreenEvent.OnColorSelected(color))
         }
     }
 
@@ -352,6 +368,8 @@ class AddEventViewModel(
                 repeatFrequency = repeatFrequency,
                 repeatEndDayId = if (repeatFrequency == RepeatFrequency.NONE) null else repeatEndDayId,
                 isFavourite = editingEvent?.isFavourite ?: false,
+                tags = parseTags(data.tagsText),
+                color = data.color,
             )
             runCatching {
                 val eventId = addEventRepository.saveEvent(event)

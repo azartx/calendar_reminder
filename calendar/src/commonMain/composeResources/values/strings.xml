@@ -39,6 +39,18 @@
     <string name="favourite_add_content_desc">Add to favourites</string>
     <string name="favourite_remove_content_desc">Remove from favourites</string>
     <string name="favourite_label">Favourite</string>
+    <string name="color_default">No color</string>
+    <string name="color_red">Red</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_green">Green</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_purple">Purple</string>
+    <string name="add_event_tags_placeholder">Tags (comma separated)</string>
+    <string name="add_event_color">Color</string>
+    <string name="notes_tags_placeholder">Tags (comma separated)</string>
+    <string name="notes_color">Color</string>
+    <string name="tags_label">Tags</string>
 
     <string name="day_details_remove_dialog_title">Remove the event</string>
     <string name="day_details_remove_dialog_description">Are you sure you want to remove the event?</string>

@@ -2,6 +2,7 @@ package com.solo4.calendarreminder.data.mapper
 
 import com.solo4.calendarreminder.data.database.entity.EventEntity
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.model.ItemColor
 import com.solo4.core.calendar.model.RepeatFrequency
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -95,6 +96,30 @@ class CalendarEventMapperTest {
         assertEquals(true, entity.isFavourite)
         assertEquals(true, mapper.mapToCalendarEvent(entity).isFavourite)
         assertEquals(false, mapper.mapToCalendarEvent(entity.copy(isFavourite = false)).isFavourite)
+    }
+
+    @Test
+    fun mapsTagsAndColorToEntityAndBack() {
+        val event = CalendarEvent(
+            eventId = 12,
+            dayMillis = 20261222L,
+            title = "Tagged",
+            description = "",
+            eventTimeMillis = 10_000L,
+            tags = listOf("work", "important"),
+            color = ItemColor.GREEN,
+        )
+
+        val entity = mapper.mapToDayEventRelation(event)
+        assertEquals("work,important", entity.tags)
+        assertEquals("GREEN", entity.color)
+
+        val restored = mapper.mapToCalendarEvent(entity)
+        assertEquals(listOf("work", "important"), restored.tags)
+        assertEquals(ItemColor.GREEN, restored.color)
+
+        val unknownColor = mapper.mapToCalendarEvent(entity.copy(color = "UNKNOWN"))
+        assertEquals(ItemColor.DEFAULT, unknownColor.color)
     }
 
     @Test

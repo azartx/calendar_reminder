@@ -190,6 +190,8 @@ class InMemoryNotesDao : NotesDao {
         text: String,
         isCompleted: Boolean,
         dayId: Long?,
+        tags: String,
+        color: String,
     ) {
         val index = history.indexOfFirst { it.id == id }
         if (index >= 0) {
@@ -198,6 +200,8 @@ class InMemoryNotesDao : NotesDao {
                 text = text,
                 isCompleted = isCompleted,
                 dayId = dayId,
+                tags = tags,
+                color = color,
             )
         }
     }

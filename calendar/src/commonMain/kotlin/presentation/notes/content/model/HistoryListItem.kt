@@ -1,5 +1,7 @@
 package com.solo4.calendarreminder.calendar.presentation.notes.content.model
 
+import com.solo4.core.calendar.model.ItemColor
+
 sealed interface HistoryListItem {
 
     data class DateHeader(
@@ -12,5 +14,7 @@ sealed interface HistoryListItem {
         val title: String,
         val isCompleted: Boolean,
         val isFavourite: Boolean = false,
+        val tags: List<String> = emptyList(),
+        val color: ItemColor = ItemColor.DEFAULT,
     ) : HistoryListItem
 }

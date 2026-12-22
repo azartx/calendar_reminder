@@ -7,7 +7,9 @@ import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.f
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.getFormattedDateId
 import com.solo4.calendarreminder.calendar.presentation.notes.content.mapper.NotesHistoryMapper
 import com.solo4.calendarreminder.calendar.presentation.notes.details.state.NoteDetailsScreenState
+import com.solo4.calendarreminder.calendar.utils.parseTags
 import com.solo4.core.calendar.CalendarWrapper
+import com.solo4.core.calendar.model.ItemColor
 import com.solo4.core.mvi.decompose.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,10 +40,29 @@ class NoteDetailsViewModel(
         _screenState.update { it.copy(editedText = value) }
     }
 
+    fun onEditedTagsChanged(value: String) {
+        _screenState.update { it.copy(editedTags = value) }
+    }
+
+    fun onColorSelected(color: ItemColor) {
+        val note = _screenState.value.note ?: return
+        viewModelScope.launch {
+            val updated = note.copy(color = color)
+            notesRepository.updateHistory(updated)
+            _screenState.update { state ->
+                state.copy(note = updated)
+            }
+        }
+    }
+
     fun onEditClicked() {
         val note = _screenState.value.note ?: return
         _screenState.update {
-            it.copy(isEditMode = true, editedText = note.text)
+            it.copy(
+                isEditMode = true,
+                editedText = note.text,
+                editedTags = note.tags.joinToString(", "),
+            )
         }
     }
 
@@ -49,14 +70,21 @@ class NoteDetailsViewModel(
         val state = _screenState.value
         val note = state.note ?: return
         val newText = state.editedText
+        val newTags = parseTags(state.editedTags)
         viewModelScope.launch {
             val updated = note.copy(
                 title = historyTitleFrom(newText),
                 text = newText,
+                tags = newTags,
             )
             notesRepository.updateHistory(updated)
             _screenState.update {
-                it.copy(note = updated, isEditMode = false, editedText = newText)
+                it.copy(
+                    note = updated,
+                    isEditMode = false,
+                    editedText = newText,
+                    editedTags = newTags.joinToString(", "),
+                )
             }
         }
     }
@@ -164,6 +192,7 @@ class NoteDetailsViewModel(
                 note = note,
                 formattedDate = historyMapper.formatDateTime(note.createdAtMillis),
                 editedText = note.text,
+                editedTags = note.tags.joinToString(", "),
                 pinnedDayPickerMillis = note.dayId?.let(::pickerMillisForDay),
             )
         }

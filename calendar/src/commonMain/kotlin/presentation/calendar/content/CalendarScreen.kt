@@ -65,6 +65,7 @@ import com.solo4.calendarreminder.calendar.appcalendar.model.WeekDayNames
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.model.HorizontalSwipeDirection
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.dayIdToDisplayDate
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
+import com.solo4.calendarreminder.calendar.presentation.common.ColorDot
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
@@ -349,6 +350,7 @@ private fun AgendaEventRow(
             } else {
                 event.eventTimeMillis.toDateByPattern("HH:mm")
             }
+            ColorDot(color = event.color)
             Text(
                 text = timeLabel,
                 style = MaterialTheme.typography.labelLarge,

@@ -1,9 +1,12 @@
 package com.solo4.calendarreminder.calendar.data.repository.notes
 
 import com.solo4.calendarreminder.calendar.data.model.NotesHistory
+import com.solo4.calendarreminder.calendar.utils.encodeTags
+import com.solo4.calendarreminder.calendar.utils.parseTags
 import com.solo4.calendarreminder.data.database.dao.NotesDao
 import com.solo4.calendarreminder.data.database.entity.NotesDraftEntity
 import com.solo4.calendarreminder.data.database.entity.NotesHistoryEntity
+import com.solo4.core.calendar.model.ItemColor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -84,6 +87,8 @@ class NotesRepository(
                     isCompleted = note.isCompleted,
                     dayId = note.dayId,
                     isFavourite = note.isFavourite,
+                    tags = encodeTags(note.tags),
+                    color = note.color.name,
                 )
             )
         }
@@ -103,6 +108,8 @@ class NotesRepository(
                 text = note.text,
                 isCompleted = note.isCompleted,
                 dayId = note.dayId,
+                tags = encodeTags(note.tags),
+                color = note.color.name,
             )
         }
     }
@@ -134,6 +141,8 @@ class NotesRepository(
             isCompleted = isCompleted,
             dayId = dayId,
             isFavourite = isFavourite,
+            tags = parseTags(tags),
+            color = ItemColor.entries.firstOrNull { it.name == color } ?: ItemColor.DEFAULT,
         )
     }
 }

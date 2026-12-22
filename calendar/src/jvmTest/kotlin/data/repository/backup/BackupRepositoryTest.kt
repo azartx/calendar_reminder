@@ -12,6 +12,7 @@ import com.solo4.calendarreminder.data.database.entity.NotesHistoryEntity
 import com.solo4.calendarreminder.data.mapper.CalendarEventMapper
 import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.model.ItemColor
 import com.solo4.core.calendar.model.Millis
 import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.domain.eventmanager.EventsNotificationManager
@@ -60,6 +61,8 @@ class BackupRepositoryTest {
             repeatFrequency = RepeatFrequency.WEEKLY,
             repeatEndDayId = 20270131L,
             isFavourite = true,
+            tags = listOf("work", "important"),
+            color = ItemColor.BLUE,
         )
         val pastEvent = CalendarEvent(
             dayMillis = 20261221L,
@@ -78,6 +81,8 @@ class BackupRepositoryTest {
                 isCompleted = true,
                 dayId = 20261222L,
                 isFavourite = true,
+                tags = "personal",
+                color = "PURPLE",
             )
         )
         fixture.notesDao.upsertDraft(NotesDraftEntity(text = "Draft text"))
@@ -120,6 +125,8 @@ class BackupRepositoryTest {
         assertEquals(20270131L, restoredFutureModel.repeatEndDayId)
         assertTrue(restoredFutureModel.isFavourite)
         assertTrue(restoredFuture.isFavourite)
+        assertEquals(listOf("work", "important"), restoredFutureModel.tags)
+        assertEquals(ItemColor.BLUE, restoredFutureModel.color)
 
         val restoredNotes = fixture.notesDao.getAllHistory()
         assertEquals(1, restoredNotes.size)
@@ -127,6 +134,8 @@ class BackupRepositoryTest {
         assertEquals("Note text", restoredNotes.single().text)
         assertTrue(restoredNotes.single().isCompleted)
         assertTrue(restoredNotes.single().isFavourite)
+        assertEquals("personal", restoredNotes.single().tags)
+        assertEquals("PURPLE", restoredNotes.single().color)
         assertEquals(20261222L, restoredNotes.single().dayId)
         assertEquals("Draft text", fixture.notesDao.getDraftText())
 

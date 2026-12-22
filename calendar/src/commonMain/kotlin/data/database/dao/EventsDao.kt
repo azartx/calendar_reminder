@@ -33,7 +33,9 @@ interface EventsDao {
     @Query(
         """
         SELECT * FROM events_table
-        WHERE title LIKE '%' || :query || '%' OR description LIKE '%' || :query || '%'
+        WHERE title LIKE '%' || :query || '%'
+           OR description LIKE '%' || :query || '%'
+           OR tags LIKE '%' || :query || '%'
         ORDER BY day_id ASC,
                  CASE WHEN event_time_millis = 0 THEN 0 ELSE 1 END,
                  event_time_millis ASC

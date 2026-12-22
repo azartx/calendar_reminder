@@ -2,8 +2,11 @@ package com.solo4.calendarreminder.data.mapper
 
 import com.solo4.calendarreminder.data.database.entity.DayEntity
 import com.solo4.calendarreminder.data.database.entity.DayEventRelation
+import com.solo4.calendarreminder.calendar.utils.encodeTags
+import com.solo4.calendarreminder.calendar.utils.parseTags
 import com.solo4.calendarreminder.data.database.entity.EventEntity
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.model.ItemColor
 import com.solo4.core.calendar.model.Millis
 import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.domain.eventmanager.MAX_REMINDERS_PER_EVENT
@@ -55,6 +58,8 @@ class CalendarEventMapper {
             repeatFrequency = parseRepeatFrequency(event.repeatFrequency),
             repeatEndDayId = event.repeatEndDayId,
             isFavourite = event.isFavourite,
+            tags = parseTags(event.tags),
+            color = parseItemColor(event.color),
         )
     }
 
@@ -71,11 +76,17 @@ class CalendarEventMapper {
             repeatFrequency = event.repeatFrequency.name,
             repeatEndDayId = event.repeatEndDayId,
             isFavourite = event.isFavourite,
+            tags = encodeTags(event.tags),
+            color = event.color.name,
         )
     }
 
     private fun parseRepeatFrequency(raw: String): RepeatFrequency {
         return RepeatFrequency.entries.firstOrNull { it.name == raw } ?: RepeatFrequency.NONE
+    }
+
+    private fun parseItemColor(raw: String): ItemColor {
+        return ItemColor.entries.firstOrNull { it.name == raw } ?: ItemColor.DEFAULT
     }
 
     companion object {

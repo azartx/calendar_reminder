@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.data.model.NotesHistory
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.dayIdToDisplayDate
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
+import com.solo4.calendarreminder.calendar.presentation.common.ColorDot
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
 import com.solo4.calendarreminder.shared.calendar.generated.resources.search_clear_content_desc
@@ -191,17 +192,29 @@ private fun SearchEventRow(
             } else {
                 event.eventTimeMillis.toDateByPattern("dd.MM.yyyy HH:mm")
             }
-            Text(
-                text = dateText,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ColorDot(color = event.color)
+                Text(
+                    text = dateText,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             Text(
                 modifier = Modifier.padding(top = 2.dp),
                 text = event.title,
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
             )
+            if (event.tags.isNotEmpty()) {
+                Text(
+                    modifier = Modifier.padding(top = 2.dp),
+                    text = event.tags.joinToString(" ") { "#$it" },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                    maxLines = 1,
+                )
+            }
             if (event.description.isNotBlank()) {
                 Text(
                     modifier = Modifier.padding(top = 2.dp),
@@ -230,17 +243,29 @@ private fun SearchNoteRow(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(
-                text = note.createdAtMillis.toDateByPattern("dd.MM.yyyy HH:mm"),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ColorDot(color = note.color)
+                Text(
+                    text = note.createdAtMillis.toDateByPattern("dd.MM.yyyy HH:mm"),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             Text(
                 modifier = Modifier.padding(top = 2.dp),
                 text = note.title,
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
             )
+            if (note.tags.isNotEmpty()) {
+                Text(
+                    modifier = Modifier.padding(top = 2.dp),
+                    text = note.tags.joinToString(" ") { "#$it" },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                    maxLines = 1,
+                )
+            }
             if (note.text.isNotBlank()) {
                 Text(
                     modifier = Modifier.padding(top = 2.dp),

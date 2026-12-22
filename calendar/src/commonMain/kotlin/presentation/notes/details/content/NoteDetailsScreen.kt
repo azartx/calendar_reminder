@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.dayIdToDisplayDate
+import com.solo4.calendarreminder.calendar.presentation.common.ColorPickerRow
 import com.solo4.calendarreminder.calendar.presentation.notes.details.checklistItemAt
 import com.solo4.calendarreminder.calendar.presentation.notes.details.state.NoteDetailsScreenState
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
@@ -49,6 +50,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
 import com.solo4.calendarreminder.shared.calendar.generated.resources.favourite_add_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.favourite_remove_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
+import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_color
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_create_event_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_delete_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_delete_dialog_description
@@ -60,7 +62,9 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_mark
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_pin_to_day
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_pinned_to
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_save_edit_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_tags_placeholder
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_unpin
+import com.solo4.core.calendar.model.ItemColor
 import com.solo4.core.uicomponents.Dialog
 import com.solo4.core.uicomponents.Toolbar
 import org.jetbrains.compose.resources.painterResource
@@ -73,6 +77,8 @@ fun NoteDetailsScreen(
     screenState: NoteDetailsScreenState,
     onBackPressed: () -> Unit,
     onEditedTextChanged: (String) -> Unit,
+    onEditedTagsChanged: (String) -> Unit,
+    onColorSelected: (ItemColor) -> Unit,
     onEditClicked: () -> Unit,
     onEditSaved: () -> Unit,
     onCompletedChanged: (Boolean) -> Unit,
@@ -266,7 +272,36 @@ fun NoteDetailsScreen(
                     }
                 }
             }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(Res.string.notes_color),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ColorPickerRow(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 8.dp),
+                    selected = note.color,
+                    onColorSelected = onColorSelected,
+                )
+            }
             if (screenState.isEditMode) {
+                TextField(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 4.dp, bottom = 8.dp)
+                        .fillMaxWidth(),
+                    value = screenState.editedTags,
+                    placeholder = { Text(stringResource(Res.string.notes_tags_placeholder)) },
+                    singleLine = true,
+                    onValueChange = onEditedTagsChanged,
+                )
                 TextField(
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
@@ -277,6 +312,17 @@ fun NoteDetailsScreen(
                     onValueChange = onEditedTextChanged,
                 )
             } else {
+                if (note.tags.isNotEmpty()) {
+                    Text(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .padding(top = 4.dp),
+                        text = note.tags.joinToString(" ") { "#$it" },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                }
                 val lines = note.text.split('\n')
                 val hasChecklist = lines.any { checklistItemAt(it) != null }
                 if (hasChecklist) {

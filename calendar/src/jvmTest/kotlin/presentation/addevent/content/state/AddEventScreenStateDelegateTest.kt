@@ -1,5 +1,6 @@
 package com.solo4.calendarreminder.calendar.presentation.addevent.content.state
 
+import com.solo4.core.calendar.model.ItemColor
 import com.solo4.core.calendar.model.Millis
 import com.solo4.core.calendar.model.RepeatFrequency
 import kotlinx.coroutines.runBlocking
@@ -62,5 +63,19 @@ class AddEventScreenStateDelegateTest {
         delegate.handleEvent(AddEventScreenEvent.OnRepeatFrequencySelected(RepeatFrequency.NONE))
         assertEquals(RepeatFrequency.NONE, delegate.screenState.value.repeatFrequency)
         assertNull(delegate.screenState.value.repeatEndDayId)
+    }
+
+    @Test
+    fun tagsAndColorAreUpdated() = runBlocking {
+        val delegate = AddEventScreenStateDelegate(
+            initialSelectedDate = "22.12.2026 10:00",
+            initialTags = "old",
+        )
+
+        delegate.handleEvent(AddEventScreenEvent.OnTagsChanged("work, home"))
+        delegate.handleEvent(AddEventScreenEvent.OnColorSelected(ItemColor.GREEN))
+
+        assertEquals("work, home", delegate.screenState.value.tagsText)
+        assertEquals(ItemColor.GREEN, delegate.screenState.value.color)
     }
 }

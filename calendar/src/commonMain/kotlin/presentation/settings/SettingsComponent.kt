@@ -36,6 +36,7 @@ class SettingsComponent(
             settings = settings,
             onThemeModeSelected = viewModel::onThemeModeSelected,
             onWeekStartSelected = viewModel::onWeekStartSelected,
+            onDefaultReminderSelected = viewModel::onDefaultReminderSelected,
             onBackPressed = navigation::pop,
         )
     }

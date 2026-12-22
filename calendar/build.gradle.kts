@@ -89,6 +89,10 @@ kotlin {
 
             implementation(libs.kotlin.coroutines)
         }
+
+        jvmTest.dependencies {
+            implementation(kotlin("test"))
+        }
     }
 }
 

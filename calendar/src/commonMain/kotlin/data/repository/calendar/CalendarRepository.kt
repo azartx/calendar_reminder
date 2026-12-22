@@ -16,7 +16,7 @@ class CalendarRepository(
         return withContext(Dispatchers.IO) {
             mapper.mapToCalendarEvents(
                 dayEventRelation = eventsDao.getDayById(yearMonthDay) ?: return@withContext emptyList()
-            )
+            ).sortedWith(dayEventComparator)
         }
     }
 
@@ -24,5 +24,16 @@ class CalendarRepository(
         return withContext(Dispatchers.IO) {
             eventsDao.hasEvents(dayId)
         }
+    }
+
+    suspend fun getDayIdsWithEvents(startDayId: Long, endDayId: Long): Set<Long> {
+        return withContext(Dispatchers.IO) {
+            eventsDao.getDayIdsWithEvents(startDayId, endDayId).toSet()
+        }
+    }
+
+    private companion object {
+        val dayEventComparator = compareBy<CalendarEvent> { if (it.eventTimeMillis == 0L) 0 else 1 }
+            .thenBy { it.eventTimeMillis }
     }
 }

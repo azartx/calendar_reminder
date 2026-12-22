@@ -4,6 +4,7 @@ import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TimePickerState
 import com.solo4.calendarreminder.calendar.data.repository.addevent.AddEventRepository
+import com.solo4.calendarreminder.calendar.data.repository.settings.SettingsRepository
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventErrorState
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenEvent
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenState
@@ -46,8 +47,14 @@ class AddEventViewModel(
     private val calendar: CalendarWrapper,
     private val eventsNotificationManager: EventsNotificationManager,
     private val concreteDay: Long?,
+    private val settingsRepository: SettingsRepository,
     private val editingEvent: CalendarEvent? = null,
-    private val initialSelection: InitialSelection = computeInitialSelection(calendar, concreteDay, editingEvent),
+    private val initialSelection: InitialSelection = computeInitialSelection(
+        calendar = calendar,
+        concreteDay = concreteDay,
+        editingEvent = editingEvent,
+        defaultReminder = settingsRepository.settings.value.defaultReminder,
+    ),
 ) : ViewModel(),
     ScreenStateDelegate<AddEventScreenState, AddEventErrorState, AddEventScreenEvent> by AddEventScreenStateDelegate(
         initialSelectedDate = initialSelection.formattedDate,
@@ -251,6 +258,7 @@ private fun computeInitialSelection(
     calendar: CalendarWrapper,
     concreteDay: Long?,
     editingEvent: CalendarEvent?,
+    defaultReminder: Millis,
 ): InitialSelection {
     val now = calendar.millisNow
     val formatter = getDateFormatter()
@@ -302,6 +310,7 @@ private fun computeInitialSelection(
         hour = roundedHour,
         minute = roundedMinute,
         formattedDate = millis.toDateByPattern(),
+        scheduleBefore = if (defaultReminder == Millis.NONE) Millis.MINUTES_15 else defaultReminder,
     )
 }
 

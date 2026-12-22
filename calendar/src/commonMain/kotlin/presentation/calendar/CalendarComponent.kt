@@ -34,20 +34,26 @@ class CalendarComponent(
 
     @Composable
     fun Content(modifier: Modifier) {
-        LaunchedEffect("") {
+        LaunchedEffect(Unit) {
             lifecycle.doOnResume {
                 viewModel.loadScreenData()
             }
         }
-        val screenState by viewModel.calendarModel.collectAsState()
+        val screenState by viewModel.screenState.collectAsState()
         CalendarScreen(
-            modifier,
-            calendarState = screenState,
-            onCalendarDayClicked = { dayId ->
+            modifier = modifier,
+            screenState = screenState,
+            onCalendarDayClicked = viewModel::onDaySelected,
+            onEventClicked = {
+                navigation.push(NavTarget.EventDetailsScreen(it))
+            },
+            onOpenDayClicked = { dayId ->
                 navigation.push(NavTarget.DayDetailsScreen(dayId))
             },
+            onTodayClicked = viewModel::onTodayClick,
+            onDatePicked = viewModel::onDatePicked,
             onAddEventClick = {
-                navigation.push(NavTarget.AddEventScreen(concreteDay = null))
+                navigation.push(NavTarget.AddEventScreen(concreteDay = screenState.selectedDayId))
             },
             onSettingsClick = {
                 navigation.push(NavTarget.SettingsScreen)

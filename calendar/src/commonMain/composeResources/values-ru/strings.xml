@@ -11,6 +11,9 @@
     <string name="screen_calendar_settings_content_desc">Настройки</string>
     <string name="screen_calendar_previous_month_content_desc">Предыдущий месяц</string>
     <string name="screen_calendar_next_month_content_desc">Следующий месяц</string>
+    <string name="calendar_today_content_desc">Перейти к сегодняшнему дню</string>
+    <string name="calendar_open_day">Открыть день</string>
+    <string name="calendar_select_day_hint">Выберите день, чтобы увидеть события</string>
 
     <string name="tab_calendar">Календарь</string>
     <string name="tab_notes">Заметки</string>
@@ -80,6 +83,7 @@
     <string name="settings_week_start">Первый день недели</string>
     <string name="settings_week_monday">Понедельник</string>
     <string name="settings_week_sunday">Воскресенье</string>
+    <string name="settings_default_reminder">Напоминание по умолчанию</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_version">Calendar Reminder 1.0</string>
 </resources>

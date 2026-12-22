@@ -23,6 +23,7 @@ val addEventModule = module {
                 calendar = get(),
                 eventsNotificationManager = get(),
                 concreteDay = param.dayId,
+                settingsRepository = get(),
                 editingEvent = param.editingEvent,
             )
         }

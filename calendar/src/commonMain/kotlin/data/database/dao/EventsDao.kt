@@ -35,6 +35,20 @@ interface EventsDao {
     @Query("SELECT EXISTS(SELECT * FROM events_table WHERE day_id = :dayId)")
     suspend fun hasEvents(dayId: Long): Boolean
 
+    @Query("SELECT DISTINCT day_id FROM events_table WHERE day_id BETWEEN :startDayId AND :endDayId")
+    suspend fun getDayIdsWithEvents(startDayId: Long, endDayId: Long): List<Long>
+
+    @Query(
+        """
+        SELECT * FROM events_table
+        WHERE day_id BETWEEN :startDayId AND :endDayId
+        ORDER BY day_id ASC,
+                 CASE WHEN event_time_millis = 0 THEN 0 ELSE 1 END,
+                 event_time_millis ASC
+        """
+    )
+    suspend fun getEventsBetweenDays(startDayId: Long, endDayId: Long): List<EventEntity>
+
     @Insert(entity = DayEntity::class, onConflict = OnConflictStrategy.IGNORE)
     suspend fun setDay(dayEntity: DayEntity)
 

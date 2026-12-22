@@ -35,6 +35,7 @@ fun AppCalendar(
     model: AppCalendarModel,
     weekDayNames: WeekDayNames,
     modifier: Modifier,
+    selectedDayId: Long? = null,
     onHorizontalSwipe: (HorizontalSwipeDirection) -> Unit,
     onItemClick: (AppCalendarItemModel) -> Unit
 ) {
@@ -68,6 +69,7 @@ fun AppCalendar(
                     CalendarDayCell(
                         rowItem = rowItem,
                         model = model,
+                        isSelected = rowItem.dayId == selectedDayId,
                         modifier = Modifier.weight(1f),
                         onClick = { onItemClick.invoke(rowItem) },
                     )
@@ -81,6 +83,7 @@ fun AppCalendar(
 private fun CalendarDayCell(
     rowItem: AppCalendarItemModel,
     model: AppCalendarModel,
+    isSelected: Boolean,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
@@ -100,8 +103,16 @@ private fun CalendarDayCell(
                 .size(44.dp)
                 .clickable(onClick = onClick)
         ) {
-            if (isToday) {
-                drawRoundRect(
+            when {
+                isSelected && isToday -> drawRoundRect(
+                    color = colorScheme.primary,
+                    cornerRadius = CornerRadius(size.width / 2f, size.height / 2f)
+                )
+                isSelected -> drawRoundRect(
+                    color = colorScheme.secondaryContainer,
+                    cornerRadius = CornerRadius(size.width / 2f, size.height / 2f)
+                )
+                isToday -> drawRoundRect(
                     color = colorScheme.primaryContainer,
                     cornerRadius = CornerRadius(size.width / 2f, size.height / 2f)
                 )
@@ -113,11 +124,13 @@ private fun CalendarDayCell(
             text = rowItem.day.toString(),
             textAlign = TextAlign.Center,
             color = when {
+                isSelected && isToday -> colorScheme.onPrimary
+                isSelected -> colorScheme.onSecondaryContainer
                 isToday -> colorScheme.onPrimaryContainer
                 isCurrentMonth -> colorScheme.onSurface
                 else -> colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
             },
-            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+            fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
         )
         if (rowItem.hasEvents) {
             Notifier(

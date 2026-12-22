@@ -86,5 +86,6 @@
 ## Platform notes
 * [ ] Android — приоритет релиза; Desktop (Windows) — следом как бета (сейчас уведомления работают только при запущенном приложении)
 * [x] iOS: реализованы `CalendarWrapper`/`YearMonth`/`DateFormatter`/`LocaleUtils` и локальные уведомления через `UNUserNotificationCenter`; компиляция `iosArm64` и `iosSimulatorArm64` проходит
-* [ ] iOS: Xcode host-app и проверка на устройстве/симуляторе; share и файловый backup пока заглушки
+* [x] iOS: share через `UIActivityViewController` (с popover для iPad), файловый backup через `UIDocumentPickerViewController` (экспорт/импорт JSON), точка входа `MainViewController` и host-app scaffold в `iosApp/`
+* [ ] iOS: запуск на устройстве/симуляторе — в текущем окружении Xcode 15.4 (iOS 17.5 SDK) не линкует Compose 1.11.1 (требуется Xcode 16+ / iOS 18 SDK: отсутствует `UIViewLayoutRegion`)
 * [ ] Desktop: проверить уведомления в фоне/трее и автозапуск, при необходимости добавить минимальный размер окна и горячие клавиши

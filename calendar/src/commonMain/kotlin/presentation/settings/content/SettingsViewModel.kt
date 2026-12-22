@@ -8,6 +8,7 @@ import com.solo4.calendarreminder.calendar.utils.AppLanguage
 import com.solo4.calendarreminder.calendar.utils.BackupFileHandlerProvider
 import com.solo4.calendarreminder.calendar.utils.isAutostartEnabled
 import com.solo4.calendarreminder.calendar.utils.isAutostartSupported
+import com.solo4.calendarreminder.calendar.utils.refreshHomeWidgets
 import com.solo4.calendarreminder.calendar.utils.setAutostartEnabled
 import com.solo4.calendarreminder.data.database.dao.EventsDao
 import com.solo4.calendarreminder.data.database.dao.NotesDao
@@ -157,6 +158,7 @@ class SettingsViewModel(
             eventsDao.clearDays()
             notesDao.clearHistory()
             notesDao.clearDraft()
+            refreshHomeWidgets()
             _dataClearedToken.update { it + 1 }
         }
     }
@@ -192,6 +194,7 @@ class SettingsViewModel(
             val raw = runCatching { handler.importJson() }.getOrNull()
             if (raw == null) return@launch
             val imported = runCatching { backupRepository.importJson(raw) }.getOrDefault(false)
+            if (imported) refreshHomeWidgets()
             showMessage(
                 if (imported) SettingsMessage.Imported else SettingsMessage.ImportFailed
             )

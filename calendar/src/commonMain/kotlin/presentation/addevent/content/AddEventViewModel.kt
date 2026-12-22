@@ -19,6 +19,7 @@ import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.r
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
 import com.solo4.calendarreminder.calendar.utils.getDefaultLocale
 import com.solo4.calendarreminder.calendar.utils.parseTags
+import com.solo4.calendarreminder.calendar.utils.refreshHomeWidgets
 import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.getDateFormatter
 import com.solo4.core.calendar.model.CalendarEvent
@@ -379,6 +380,7 @@ class AddEventViewModel(
                     reminderOffsets
                 )
             }.onSuccess {
+                refreshHomeWidgets()
                 _navigationState.emit(Unit)
             }.onFailure {
                 handleEvent(AddEventScreenEvent.OnSaveFailed)

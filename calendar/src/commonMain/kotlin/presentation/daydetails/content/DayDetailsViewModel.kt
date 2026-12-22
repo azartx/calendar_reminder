@@ -4,6 +4,7 @@ import com.solo4.calendarreminder.calendar.data.repository.calendar.CalendarRepo
 import com.solo4.calendarreminder.calendar.data.repository.daydetails.DayDetailsRepository
 import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.calendarreminder.calendar.data.repository.notes.NotesRepository
+import com.solo4.calendarreminder.calendar.utils.refreshHomeWidgets
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.DATE_PATTERN
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.formatDateIdToDayMillis
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
@@ -68,6 +69,7 @@ class DayDetailsViewModel(
             }
             eventsNotificationManager.cancelEvent(eventId)
             dayDetailsRepository.removeEvent(eventId)
+            refreshHomeWidgets()
             if (event != null) {
                 _deletedEvent.value = event
             }
@@ -81,6 +83,7 @@ class DayDetailsViewModel(
             if (event.eventTimeMillis > 0L && event.hasReminders) {
                 eventsNotificationManager.rescheduleReminders(event, event.reminderOffsets)
             }
+            refreshHomeWidgets()
             _deletedEvent.value = null
         }
     }

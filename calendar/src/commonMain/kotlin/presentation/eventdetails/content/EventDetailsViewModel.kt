@@ -2,6 +2,7 @@ package com.solo4.calendarreminder.calendar.presentation.eventdetails.content
 
 import com.solo4.calendarreminder.calendar.data.repository.eventdetails.EventDetailsRepository
 import com.solo4.calendarreminder.calendar.data.repository.templates.TemplatesRepository
+import com.solo4.calendarreminder.calendar.utils.refreshHomeWidgets
 import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.mvi.decompose.ViewModel
 import com.solo4.domain.eventmanager.EventsNotificationManager
@@ -70,6 +71,7 @@ class EventDetailsViewModel(
             if (saved.eventTimeMillis > 0L && saved.hasReminders) {
                 eventsNotificationManager.rescheduleReminders(saved, saved.reminderOffsets)
             }
+            refreshHomeWidgets()
             onDuplicated(saved)
         }
     }
@@ -78,6 +80,7 @@ class EventDetailsViewModel(
         viewModelScope.launch {
             eventsNotificationManager.cancelEvent(baseEvent.eventId)
             eventDetailsRepository.removeEvent(baseEvent.eventId)
+            refreshHomeWidgets()
             onBackListener.invoke()
             onBackListener = {}
         }

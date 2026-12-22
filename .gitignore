@@ -19,3 +19,6 @@ local.properties
 *.md
 calendar/icons
 calendar/schemas
+keystore.properties
+*.jks
+*.keystore

@@ -40,8 +40,9 @@
 * [x] экспорт/импорт данных: JSON-файл (события, история и черновик заметок, настройки) с восстановлением напоминаний; Android SAF, Desktop JFileChooser
 * [ ] настройки: переключение языка в рантайме
 * [x] release-сборка Android: R8/minify и правила `proguard-rules.pro` (проверено `assembleRelease`)
-* [ ] signingConfig/keystore для релизной подписи
-* [ ] Play-требования: политика конфиденциальности, Data Safety, проверка политики `USE_EXACT_ALARM`
+* [x] signingConfig из `keystore.properties` (шаблон в `androidApp/build.gradle.kts`, секреты в `.gitignore`; создать сам keystore перед релизом)
+* [x] черновик политики конфиденциальности и Data Safety (`PRIVACY.md`, добавить через `git add -f` из-за `*.md` в `.gitignore`)
+* [ ] Play-требования: опубликовать политику по URL, указать контактный email, проверить политику `USE_EXACT_ALARM`
 
 ## UX / Design (P1)
 * [x] главный экран календаря: выбор месяца/года, кнопка «Сегодня», выделение сегодня/выбранного дня, приглушённые дни соседних месяцев, точки событий под числом

@@ -13,7 +13,7 @@ val dayDetailsModule = module {
         // data
         scoped { CalendarEventMapper() }
         scoped { CalendarRepository(get(), get()) }
-        scoped { DayDetailsRepository(get()) }
+        scoped { DayDetailsRepository(get(), get()) }
 
         // domain
 

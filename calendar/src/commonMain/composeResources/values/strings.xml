@@ -28,6 +28,7 @@
     <string name="day_details_all_day">All day</string>
     <string name="day_details_reminder">Reminder</string>
     <string name="day_details_remove_event_content_desc">Remove event</string>
+    <string name="event_deleted">Event deleted</string>
 
     <string name="add_event_title">Create new event</string>
     <string name="edit_event_title">Edit event</string>

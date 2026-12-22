@@ -28,6 +28,7 @@
     <string name="day_details_all_day">Весь день</string>
     <string name="day_details_reminder">Напоминание</string>
     <string name="day_details_remove_event_content_desc">Удалить событие</string>
+    <string name="event_deleted">Событие удалено</string>
 
     <string name="add_event_title">Новое событие</string>
     <string name="edit_event_title">Редактировать событие</string>

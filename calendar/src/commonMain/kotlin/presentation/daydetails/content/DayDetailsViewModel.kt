@@ -7,11 +7,13 @@ import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.f
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
 import com.solo4.calendarreminder.calendar.presentation.daydetails.content.state.DayDetailsScreenState
 import com.solo4.core.calendar.CalendarWrapper
+import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.mvi.decompose.ViewModel
 import com.solo4.domain.eventmanager.EventsNotificationManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DayDetailsViewModel(
@@ -25,6 +27,9 @@ class DayDetailsViewModel(
     private val _screenState =
         MutableStateFlow<DayDetailsScreenState>(DayDetailsScreenState.Loading)
     val screenState = _screenState.asStateFlow()
+
+    private val _deletedEvent = MutableStateFlow<CalendarEvent?>(null)
+    val deletedEvent = _deletedEvent.asStateFlow()
 
     val currentDate = calendar.formatDateIdToDayMillis(dayId)
         .toDateByPattern(DATE_PATTERN)
@@ -42,8 +47,31 @@ class DayDetailsViewModel(
 
     fun removeEvent(eventId: Int) {
         viewModelScope.launch {
+            val event = (_screenState.value as? DayDetailsScreenState.Content)
+                ?.dayEvents
+                ?.firstOrNull { it.eventId == eventId }
             eventsNotificationManager.cancelEvent(eventId)
             dayDetailsRepository.removeEvent(eventId)
+            if (event != null) {
+                _deletedEvent.value = event
+            }
+        }
+    }
+
+    fun undoDelete() {
+        val event = _deletedEvent.value ?: return
+        viewModelScope.launch {
+            dayDetailsRepository.saveEvent(event)
+            if (event.eventTimeMillis > 0L && event.scheduleBeforeMillis >= 0L) {
+                eventsNotificationManager.rescheduleEvent(event, event.scheduleBeforeMillis)
+            }
+            _deletedEvent.value = null
+        }
+    }
+
+    fun onDeleteSnackbarDismissed(eventId: Int) {
+        _deletedEvent.update { current ->
+            if (current?.eventId == eventId) null else current
         }
     }
 }

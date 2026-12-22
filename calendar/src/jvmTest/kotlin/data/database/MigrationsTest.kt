@@ -1,0 +1,83 @@
+package com.solo4.calendarreminder.data.database
+
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class MigrationsTest {
+
+    private lateinit var connection: SQLiteConnection
+
+    @BeforeTest
+    fun setUp() {
+        connection = BundledSQLiteDriver().open(":memory:")
+    }
+
+    @AfterTest
+    fun tearDown() {
+        connection.close()
+    }
+
+    @Test
+    fun migration4to5_convertsZeroReminderToNoReminder() {
+        connection.execSQL(
+            """
+            CREATE TABLE events_table (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                day_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL,
+                event_time_millis INTEGER NOT NULL,
+                schedule_before_millis INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent()
+        )
+        connection.execSQL(
+            """
+            INSERT INTO events_table (id, day_id, title, description, event_time_millis, schedule_before_millis)
+            VALUES
+                (1, 20261221, 'Old no reminder', '', 2000, 0),
+                (2, 20261221, 'Reminder', '', 2000, 900000),
+                (3, 20261221, 'Already migrated', '', 2000, -1)
+            """.trimIndent()
+        )
+
+        MIGRATION_4_5.migrate(connection)
+
+        assertEquals(-1L, queryLong("SELECT schedule_before_millis FROM events_table WHERE id = 1"))
+        assertEquals(900000L, queryLong("SELECT schedule_before_millis FROM events_table WHERE id = 2"))
+        assertEquals(-1L, queryLong("SELECT schedule_before_millis FROM events_table WHERE id = 3"))
+    }
+
+    @Test
+    fun migration5to6_createsSettingsTable() {
+        MIGRATION_5_6.migrate(connection)
+        MIGRATION_5_6.migrate(connection) // idempotent
+
+        connection.execSQL("INSERT INTO settings_table (`key`, `value`) VALUES ('theme_mode', 'Dark')")
+
+        assertEquals(1L, queryLong("SELECT COUNT(*) FROM settings_table"))
+        val statement = connection.prepare("SELECT `value` FROM settings_table WHERE `key` = 'theme_mode'")
+        try {
+            assertTrue(statement.step())
+            assertEquals("Dark", statement.getText(0))
+        } finally {
+            statement.close()
+        }
+    }
+
+    private fun queryLong(sql: String): Long {
+        val statement = connection.prepare(sql)
+        return try {
+            assertTrue(statement.step())
+            statement.getLong(0)
+        } finally {
+            statement.close()
+        }
+    }
+}

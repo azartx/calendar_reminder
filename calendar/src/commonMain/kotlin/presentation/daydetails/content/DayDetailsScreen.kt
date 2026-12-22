@@ -3,6 +3,7 @@ package com.solo4.calendarreminder.calendar.presentation.daydetails.content
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,9 +19,14 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,7 +47,9 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.day_detail
 import com.solo4.calendarreminder.shared.calendar.generated.resources.day_details_remove_dialog_description
 import com.solo4.calendarreminder.shared.calendar.generated.resources.day_details_remove_dialog_title
 import com.solo4.calendarreminder.shared.calendar.generated.resources.day_details_remove_event_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.event_deleted
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
+import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_undo
 import com.solo4.calendarreminder.shared.calendar.generated.resources.screen_calendar_button_add_event_label
 import com.solo4.core.calendar.model.CalendarEvent
 import com.solo4.core.uicomponents.Dialog
@@ -56,12 +64,31 @@ fun DayDetailsScreen(
     screenState: DayDetailsScreenState,
     currentDate: String,
     dayId: Long,
+    deletedEvent: CalendarEvent?,
     onEventDetailsClick: (event: CalendarEvent) -> Unit,
     onAddEventClick: (dayId: Long) -> Unit,
     onBackPressed: (() -> Unit),
     onRemoveEventLongTap: (eventId: Int) -> Unit,
+    onUndoDeleteClick: () -> Unit,
+    onDeleteSnackbarDismissed: (eventId: Int) -> Unit,
 ) {
     var dialogState by remember { mutableStateOf(0 to false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val deletedMessage = stringResource(Res.string.event_deleted)
+    val undoLabel = stringResource(Res.string.notes_undo)
+    LaunchedEffect(deletedEvent?.eventId) {
+        val event = deletedEvent ?: return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = deletedMessage,
+            actionLabel = undoLabel,
+            duration = SnackbarDuration.Short,
+        )
+        if (result == SnackbarResult.ActionPerformed) {
+            onUndoDeleteClick()
+        } else {
+            onDeleteSnackbarDismissed(event.eventId)
+        }
+    }
     Dialog(
         title = stringResource(Res.string.day_details_remove_dialog_title),
         description = stringResource(Res.string.day_details_remove_dialog_description),
@@ -74,59 +101,67 @@ fun DayDetailsScreen(
         confirmText = stringResource(Res.string.action_ok),
         dismissText = stringResource(Res.string.action_cancel),
     )
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Toolbar(
-            title = currentDate,
-            onBackPressed = onBackPressed
-        )
-
-        if (screenState is DayDetailsScreenState.Loading) {
-            CircularProgressIndicator(modifier = Modifier.padding(top = 24.dp))
-        }
-
-        (screenState as? DayDetailsScreenState.Content)
-            ?.dayEvents
-            ?.takeIf { it.isNotEmpty() }
-            ?.also { events ->
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .clipToBounds(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(events, key = { it.eventId }) { event ->
-                        EventCard(
-                            event = event,
-                            onClick = { onEventDetailsClick.invoke(event) },
-                            onRemoveClick = { dialogState = event.eventId to true },
-                        )
-                    }
-                }
-            } ?: Text(
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
             modifier = Modifier
-                .padding(top = 48.dp)
-                .weight(1f)
-                .fillMaxWidth(),
-            text = stringResource(Res.string.day_details_no_events),
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Button(
-            modifier = Modifier
-                .padding(bottom = 16.dp)
-                .fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            onClick = { onAddEventClick.invoke(dayId) }
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = stringResource(Res.string.screen_calendar_button_add_event_label))
+            Toolbar(
+                title = currentDate,
+                onBackPressed = onBackPressed
+            )
+
+            if (screenState is DayDetailsScreenState.Loading) {
+                CircularProgressIndicator(modifier = Modifier.padding(top = 24.dp))
+            }
+
+            (screenState as? DayDetailsScreenState.Content)
+                ?.dayEvents
+                ?.takeIf { it.isNotEmpty() }
+                ?.also { events ->
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .clipToBounds(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(events, key = { it.eventId }) { event ->
+                            EventCard(
+                                event = event,
+                                onClick = { onEventDetailsClick.invoke(event) },
+                                onRemoveClick = { dialogState = event.eventId to true },
+                            )
+                        }
+                    }
+                } ?: Text(
+                modifier = Modifier
+                    .padding(top = 48.dp)
+                    .weight(1f)
+                    .fillMaxWidth(),
+                text = stringResource(Res.string.day_details_no_events),
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Button(
+                modifier = Modifier
+                    .padding(bottom = 16.dp)
+                    .fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                onClick = { onAddEventClick.invoke(dayId) }
+            ) {
+                Text(text = stringResource(Res.string.screen_calendar_button_add_event_label))
+            }
         }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(16.dp),
+        )
     }
 }
 

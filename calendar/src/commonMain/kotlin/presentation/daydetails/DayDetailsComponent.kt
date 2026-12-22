@@ -46,11 +46,13 @@ class DayDetailsComponent(
             }
         }
         val screenState by viewModel.screenState.collectAsState()
+        val deletedEvent by viewModel.deletedEvent.collectAsState()
         DayDetailsScreen(
             modifier,
             screenState = screenState,
             currentDate = viewModel.currentDate,
             dayId = viewModel.dayId,
+            deletedEvent = deletedEvent,
             onEventDetailsClick = {
                 navigation.push(NavTarget.EventDetailsScreen(it))
 
@@ -59,7 +61,9 @@ class DayDetailsComponent(
                 navigation.push(NavTarget.AddEventScreen(it))
             },
             onBackPressed = navigation::pop,
-            onRemoveEventLongTap = viewModel::removeEvent
+            onRemoveEventLongTap = viewModel::removeEvent,
+            onUndoDeleteClick = viewModel::undoDelete,
+            onDeleteSnackbarDismissed = viewModel::onDeleteSnackbarDismissed,
         )
     }
 

@@ -115,6 +115,8 @@
     <string name="settings_week_monday">Monday</string>
     <string name="settings_week_sunday">Sunday</string>
     <string name="settings_default_reminder">Default reminder</string>
+    <string name="settings_autostart">Run at system startup</string>
+    <string name="settings_autostart_description">Launch the app automatically when you sign in (Desktop)</string>
     <string name="settings_permissions">Permissions</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_exact_alarm">Exact reminders</string>

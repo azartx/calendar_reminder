@@ -114,6 +114,24 @@ class RootComponent(
         )
     }
 
+    @OptIn(com.arkivanov.decompose.DelicateDecomposeApi::class)
+    fun openNewEvent() {
+        selectTab(RootTab.Calendar)
+        navigation.push(NavTarget.AddEventScreen(concreteDay = null))
+    }
+
+    @OptIn(com.arkivanov.decompose.DelicateDecomposeApi::class)
+    fun openSearch() {
+        selectTab(RootTab.Calendar)
+        navigation.push(NavTarget.SearchScreen)
+    }
+
+    @OptIn(com.arkivanov.decompose.DelicateDecomposeApi::class)
+    fun openSettings() {
+        selectTab(RootTab.Calendar)
+        navigation.push(NavTarget.SettingsScreen)
+    }
+
     /**
      * Opens event details by id, e.g. after a tap on a reminder notification.
      */

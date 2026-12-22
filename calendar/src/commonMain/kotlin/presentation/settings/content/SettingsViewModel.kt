@@ -6,6 +6,9 @@ import com.solo4.calendarreminder.calendar.data.repository.settings.ThemeMode
 import com.solo4.calendarreminder.calendar.data.repository.settings.WeekStart
 import com.solo4.calendarreminder.calendar.utils.AppLanguage
 import com.solo4.calendarreminder.calendar.utils.BackupFileHandlerProvider
+import com.solo4.calendarreminder.calendar.utils.isAutostartEnabled
+import com.solo4.calendarreminder.calendar.utils.isAutostartSupported
+import com.solo4.calendarreminder.calendar.utils.setAutostartEnabled
 import com.solo4.calendarreminder.data.database.dao.EventsDao
 import com.solo4.calendarreminder.data.database.dao.NotesDao
 import com.solo4.core.calendar.model.Millis
@@ -14,10 +17,12 @@ import com.solo4.core.permissions.ExactAlarm
 import com.solo4.core.permissions.Notifications
 import com.solo4.core.permissions.PermissionHandlerProvider
 import com.solo4.domain.eventmanager.EventsNotificationManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class PermissionStatus(
     val notificationsGranted: Boolean = true,
@@ -55,6 +60,12 @@ class SettingsViewModel(
     private val _messageEvent = MutableStateFlow<SettingsMessageEvent?>(null)
     val messageEvent = _messageEvent.asStateFlow()
 
+    private val _autostartSupported = MutableStateFlow(isAutostartSupported())
+    val autostartSupported = _autostartSupported.asStateFlow()
+
+    private val _autostartEnabled = MutableStateFlow(false)
+    val autostartEnabled = _autostartEnabled.asStateFlow()
+
     private var messageIdCounter = 0
 
     init {
@@ -62,6 +73,7 @@ class SettingsViewModel(
             settingsRepository.load()
         }
         refreshPermissions()
+        refreshAutostart()
     }
 
     fun onThemeModeSelected(mode: ThemeMode) {
@@ -85,6 +97,28 @@ class SettingsViewModel(
     fun onLanguageSelected(language: AppLanguage) {
         viewModelScope.launch {
             settingsRepository.setLanguage(language)
+        }
+    }
+
+    fun refreshAutostart() {
+        val supported = isAutostartSupported()
+        _autostartSupported.value = supported
+        if (!supported) {
+            _autostartEnabled.value = false
+            return
+        }
+        viewModelScope.launch {
+            _autostartEnabled.value = withContext(Dispatchers.Default) { isAutostartEnabled() }
+        }
+    }
+
+    fun onAutostartChanged(enabled: Boolean) {
+        viewModelScope.launch {
+            val changed = withContext(Dispatchers.Default) { setAutostartEnabled(enabled) }
+            _autostartEnabled.value = withContext(Dispatchers.Default) { isAutostartEnabled() }
+            if (!changed && enabled) {
+                _autostartEnabled.value = false
+            }
         }
     }
 

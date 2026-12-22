@@ -35,6 +35,7 @@ internal class JvmEventsNotificationManager(
     private var trayIcon: TrayIcon? = null
 
     init {
+        SwingUtilities.invokeLater { ensureTrayIcon() }
         Runtime.getRuntime().addShutdownHook(
             Thread {
                 shutdown()

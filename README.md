@@ -88,4 +88,4 @@
 * [x] iOS: реализованы `CalendarWrapper`/`YearMonth`/`DateFormatter`/`LocaleUtils` и локальные уведомления через `UNUserNotificationCenter`; компиляция `iosArm64` и `iosSimulatorArm64` проходит
 * [x] iOS: share через `UIActivityViewController` (с popover для iPad), файловый backup через `UIDocumentPickerViewController` (экспорт/импорт JSON), точка входа `MainViewController` и host-app scaffold в `iosApp/`
 * [ ] iOS: запуск на устройстве/симуляторе — в текущем окружении Xcode 15.4 (iOS 17.5 SDK) не линкует Compose 1.11.1 (требуется Xcode 16+ / iOS 18 SDK: отсутствует `UIViewLayoutRegion`)
-* [ ] Desktop: проверить уведомления в фоне/трее и автозапуск, при необходимости добавить минимальный размер окна и горячие клавиши
+* [x] Desktop: уведомления в трее (иконка создаётся при старте, напоминания работают, пока приложение запущено/свёрнуто; полностью фоновый режим после закрытия окна — отдельный этап), автозапуск в настройках (Windows Run-реестр / macOS LaunchAgent / Linux `.desktop`), минимальный размер окна 400×640, горячие клавиши Ctrl/Cmd+N (новое событие), Ctrl/Cmd+F (поиск), Ctrl/Cmd+, (настройки), Esc (назад)

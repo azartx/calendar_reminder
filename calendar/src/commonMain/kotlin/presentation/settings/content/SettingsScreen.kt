@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -16,6 +17,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +47,8 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_b
 import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_before_minutes
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_about
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_allow
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_autostart
+import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_autostart_description
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_clear_data
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_clear_data_dialog_description
 import com.solo4.calendarreminder.shared.calendar.generated.resources.settings_clear_data_dialog_title
@@ -97,10 +101,13 @@ fun SettingsScreen(
     permissionStatus: PermissionStatus,
     dataClearedToken: Int,
     messageEvent: SettingsMessageEvent?,
+    autostartSupported: Boolean,
+    autostartEnabled: Boolean,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onWeekStartSelected: (WeekStart) -> Unit,
     onDefaultReminderSelected: (Millis) -> Unit,
     onLanguageSelected: (AppLanguage) -> Unit,
+    onAutostartChanged: (Boolean) -> Unit,
     onRequestNotificationsPermission: () -> Unit,
     onRequestExactAlarmPermission: () -> Unit,
     onClearAllData: () -> Unit,
@@ -234,6 +241,40 @@ fun SettingsScreen(
                         selected = settings.defaultReminder == reminder,
                         onClick = { onDefaultReminderSelected(reminder) },
                     )
+                }
+
+                if (autostartSupported) {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+
+                    SectionTitle(text = stringResource(Res.string.settings_autostart))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp)
+                            .toggleable(
+                                value = autostartEnabled,
+                                role = Role.Switch,
+                                onValueChange = onAutostartChanged,
+                            )
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(Res.string.settings_autostart),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            Text(
+                                text = stringResource(Res.string.settings_autostart_description),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = autostartEnabled,
+                            onCheckedChange = null,
+                        )
+                    }
                 }
 
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))

@@ -1,6 +1,9 @@
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -29,6 +32,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.koin.core.context.startKoin
 import org.koin.mp.KoinPlatform.getKoin
 import utils.runOnUiThread
+import java.awt.Dimension
 
 @OptIn(ExperimentalDecomposeApi::class)
 fun main() {
@@ -67,13 +71,34 @@ fun main() {
             icon = painterResource(Res.drawable.ic_app),
             resizable = true,
             onKeyEvent = { event ->
-                if (event.key == Key.Escape && event.type == KeyEventType.KeyUp) {
+                if (event.type != KeyEventType.KeyUp) {
+                    false
+                } else if (event.key == Key.Escape) {
                     backDispatcher.back()
+                } else if (event.isMetaPressed || event.isCtrlPressed) {
+                    when (event.key) {
+                        Key.N -> {
+                            rootComponent.openNewEvent()
+                            true
+                        }
+                        Key.F -> {
+                            rootComponent.openSearch()
+                            true
+                        }
+                        Key.Comma -> {
+                            rootComponent.openSettings()
+                            true
+                        }
+                        else -> false
+                    }
                 } else {
                     false
                 }
             },
         ) {
+            LaunchedEffect(Unit) {
+                window.minimumSize = Dimension(400, 640)
+            }
             LifecycleController(
                 lifecycleRegistry = lifecycle,
                 windowState = windowState,

@@ -115,6 +115,8 @@
     <string name="settings_week_monday">Понедельник</string>
     <string name="settings_week_sunday">Воскресенье</string>
     <string name="settings_default_reminder">Напоминание по умолчанию</string>
+    <string name="settings_autostart">Запускать при входе в систему</string>
+    <string name="settings_autostart_description">Автоматически запускать приложение при входе в систему (Desktop)</string>
     <string name="settings_permissions">Разрешения</string>
     <string name="settings_notifications">Уведомления</string>
     <string name="settings_exact_alarm">Точные напоминания</string>

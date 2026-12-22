@@ -37,6 +37,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import appcalendar.AppCalendar
 import appcalendar.model.AppCalendarModel
 import com.solo4.calendarreminder.calendar.appcalendar.model.WeekDayNames
+import com.solo4.calendarreminder.calendar.presentation.calendar.content.model.CalendarViewMode
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.model.HorizontalSwipeDirection
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.dayIdToDisplayDate
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
@@ -76,6 +78,8 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_s
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_select_month_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_swipe_hint
 import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_today_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_view_month
+import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_view_week
 import com.solo4.calendarreminder.shared.calendar.generated.resources.day_details_all_day
 import com.solo4.calendarreminder.shared.calendar.generated.resources.day_details_no_events
 import com.solo4.calendarreminder.shared.calendar.generated.resources.day_details_reminder
@@ -110,6 +114,8 @@ fun CalendarScreen(
     onPreviousMonthClick: () -> Unit,
     onNextMonthClick: () -> Unit,
     onCalendarHorizontalSwipe: (HorizontalSwipeDirection) -> Unit,
+    onViewModeSelected: (CalendarViewMode) -> Unit,
+    onMoveEventToDay: (CalendarEvent, Long) -> Unit,
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     if (showDatePicker) {
@@ -157,7 +163,22 @@ fun CalendarScreen(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
-            Box(modifier = Modifier.weight(1f))
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FilterChip(
+                    selected = screenState.viewMode == CalendarViewMode.MONTH,
+                    onClick = { onViewModeSelected(CalendarViewMode.MONTH) },
+                    label = { Text(text = stringResource(Res.string.calendar_view_month)) },
+                )
+                FilterChip(
+                    selected = screenState.viewMode == CalendarViewMode.WEEK,
+                    onClick = { onViewModeSelected(CalendarViewMode.WEEK) },
+                    label = { Text(text = stringResource(Res.string.calendar_view_week)) },
+                )
+            }
             IconButton(onClick = onSearchClick) {
                 Icon(
                     imageVector = Icons.Filled.Search,
@@ -203,47 +224,67 @@ fun CalendarScreen(
                 )
             }
         }
-        CalendarSwipeHint(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 2.dp),
-        )
-        AnimatedContent(
-            modifier = Modifier
-                .padding(vertical = 8.dp)
-                .fillMaxWidth(),
-            targetState = screenState.calendarModel to screenState.slideNewMonthFromLeft,
-            transitionSpec = {
-                val slideFromLeft = targetState.second
-                val duration = 220
-                (slideInHorizontally(tween(duration)) { width ->
-                    if (slideFromLeft) -width / 3 else width / 3
-                } + fadeIn(tween(duration))) togetherWith
-                    (slideOutHorizontally(tween(duration)) { width ->
-                        if (slideFromLeft) width / 3 else -width / 3
-                    } + fadeOut(tween(duration)))
-            },
-            label = "monthTransition",
-        ) { (model, _) ->
-            AppCalendar(
-                modifier = Modifier.fillMaxWidth(),
-                model = model,
-                weekDayNames = rememberWeekDays(
-                    weekStartsOnSunday = model.weekStartsOnSunday
-                ),
-                selectedDayId = screenState.selectedDayId,
-                onItemClick = { onCalendarDayClicked.invoke(it.dayId) },
-                onHorizontalSwipe = onCalendarHorizontalSwipe,
-            )
+        when (screenState.viewMode) {
+            CalendarViewMode.MONTH -> {
+                CalendarSwipeHint(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 2.dp),
+                )
+                AnimatedContent(
+                    modifier = Modifier
+                        .padding(vertical = 8.dp)
+                        .fillMaxWidth(),
+                    targetState = screenState.calendarModel to screenState.slideNewMonthFromLeft,
+                    transitionSpec = {
+                        val slideFromLeft = targetState.second
+                        val duration = 220
+                        (slideInHorizontally(tween(duration)) { width ->
+                            if (slideFromLeft) -width / 3 else width / 3
+                        } + fadeIn(tween(duration))) togetherWith
+                            (slideOutHorizontally(tween(duration)) { width ->
+                                if (slideFromLeft) width / 3 else -width / 3
+                            } + fadeOut(tween(duration)))
+                    },
+                    label = "monthTransition",
+                ) { (model, _) ->
+                    AppCalendar(
+                        modifier = Modifier.fillMaxWidth(),
+                        model = model,
+                        weekDayNames = rememberWeekDays(
+                            weekStartsOnSunday = model.weekStartsOnSunday
+                        ),
+                        selectedDayId = screenState.selectedDayId,
+                        onItemClick = { onCalendarDayClicked.invoke(it.dayId) },
+                        onHorizontalSwipe = onCalendarHorizontalSwipe,
+                    )
+                }
+                AgendaSection(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    screenState = screenState,
+                    onEventClicked = onEventClicked,
+                    onOpenDayClicked = onOpenDayClicked,
+                )
+            }
+            CalendarViewMode.WEEK -> {
+                WeekAgendaSection(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    weekDays = screenState.weekDays,
+                    selectedDayId = screenState.selectedDayId,
+                    weekDayNames = rememberWeekDays(
+                        weekStartsOnSunday = screenState.calendarModel.weekStartsOnSunday
+                    ),
+                    onDaySelected = onCalendarDayClicked,
+                    onEventClicked = onEventClicked,
+                    onMoveEventToDay = onMoveEventToDay,
+                )
+            }
         }
-        AgendaSection(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            screenState = screenState,
-            onEventClicked = onEventClicked,
-            onOpenDayClicked = onOpenDayClicked,
-        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()

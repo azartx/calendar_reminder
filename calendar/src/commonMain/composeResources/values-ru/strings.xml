@@ -13,6 +13,11 @@
     <string name="screen_calendar_next_month_content_desc">Следующий месяц</string>
     <string name="calendar_today_content_desc">Перейти к сегодняшнему дню</string>
     <string name="calendar_swipe_hint">Свайп влево/вправо — смена месяца</string>
+    <string name="calendar_view_month">Месяц</string>
+    <string name="calendar_view_week">Неделя</string>
+    <string name="week_day_empty">Нет событий</string>
+    <string name="week_drag_hint">Удерживайте ручку и перетащите событие на другой день</string>
+    <string name="move_event_content_desc">Перенести событие</string>
     <string name="calendar_open_day">Открыть день</string>
     <string name="calendar_select_day_hint">Выберите день, чтобы увидеть события</string>
     <string name="calendar_select_month_content_desc">Выбрать дату</string>

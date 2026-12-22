@@ -82,6 +82,34 @@ class CalendarRepositoryTest {
     }
 
     @Test
+    fun moveEventToDay_preservesTimeOfDayAndMovesEvent() = runBlocking {
+        val eventsDao = InMemoryEventsDao()
+        val baseDayStart = calendar.millisOf(2026, 12, 21)
+        eventsDao.setEvent(
+            EventEntity(
+                id = 5,
+                dayId = 20261221L,
+                title = "Move me",
+                description = "",
+                eventTimeMillis = baseDayStart + 10 * 3_600_000L + 30 * 60_000L,
+                scheduleBeforeMillis = -1L,
+            )
+        )
+        val repository = CalendarRepository(CalendarEventMapper(), eventsDao, calendar)
+        val event = repository.observeDayEvents(20261221L).first().single()
+
+        repository.moveEventToDay(event, 20261224L)
+
+        val moved = repository.observeDayEvents(20261224L).first().single()
+        assertEquals(20261224L, moved.dayMillis)
+        assertEquals(
+            calendar.millisOf(2026, 12, 24) + 10 * 3_600_000L + 30 * 60_000L,
+            moved.eventTimeMillis,
+        )
+        assertEquals(emptyList(), repository.observeDayEvents(20261221L).first())
+    }
+
+    @Test
     fun observeDayEvents_returnsOccurrenceForRecurringDay() = runBlocking {
         val eventsDao = InMemoryEventsDao()
         val baseDayStart = calendar.millisOf(2026, 12, 21)

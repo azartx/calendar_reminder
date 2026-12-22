@@ -13,6 +13,11 @@
     <string name="screen_calendar_next_month_content_desc">Next month</string>
     <string name="calendar_today_content_desc">Go to today</string>
     <string name="calendar_swipe_hint">Swipe left/right to change month</string>
+    <string name="calendar_view_month">Month</string>
+    <string name="calendar_view_week">Week</string>
+    <string name="week_day_empty">No events</string>
+    <string name="week_drag_hint">Hold the handle and drag an event to another day</string>
+    <string name="move_event_content_desc">Move event</string>
     <string name="calendar_open_day">Open day</string>
     <string name="calendar_select_day_hint">Select a day to see its events</string>
     <string name="calendar_select_month_content_desc">Pick date</string>

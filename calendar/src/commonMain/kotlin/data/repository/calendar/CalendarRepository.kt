@@ -5,6 +5,7 @@ import com.solo4.calendarreminder.data.database.entity.EventEntity
 import com.solo4.calendarreminder.data.mapper.CalendarEventMapper
 import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.model.RepeatFrequency
 import com.solo4.core.calendar.recurrence.expandOccurrences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -40,6 +41,33 @@ class CalendarRepository(
             .map { entities ->
                 expandEntities(entities, dayId, dayId)
             }
+    }
+
+    suspend fun moveEventToDay(event: CalendarEvent, targetDayId: Long): CalendarEvent {
+        if (event.repeatFrequency != RepeatFrequency.NONE) return event
+        return withContext(Dispatchers.IO) {
+            val newEventTime = if (event.eventTimeMillis > 0L) {
+                val baseStart = dayStartMillis(event.dayMillis)
+                val timeOfDay = event.eventTimeMillis - baseStart
+                dayStartMillis(targetDayId) + timeOfDay
+            } else {
+                0L
+            }
+            val updated = event.copy(
+                dayMillis = targetDayId,
+                eventTimeMillis = newEventTime,
+            )
+            eventsDao.setDayEvent(mapper.mapToDayEventRelation(updated))
+            updated
+        }
+    }
+
+    private fun dayStartMillis(dayId: Long): Long {
+        return calendar.millisOf(
+            year = (dayId / 10_000L).toInt(),
+            month = ((dayId / 100L) % 100L).toInt(),
+            day = (dayId % 100L).toInt(),
+        )
     }
 
     suspend fun hasDayEvents(dayId: Long): Boolean {

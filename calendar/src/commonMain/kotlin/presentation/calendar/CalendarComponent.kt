@@ -64,6 +64,8 @@ class CalendarComponent(
             onPreviousMonthClick = viewModel::onPreviousMonthClicked,
             onNextMonthClick = viewModel::onNextMonthClicked,
             onCalendarHorizontalSwipe = viewModel::onCalendarSwiped,
+            onViewModeSelected = viewModel::onViewModeSelected,
+            onMoveEventToDay = viewModel::onMoveEventToDay,
         )
     }
 

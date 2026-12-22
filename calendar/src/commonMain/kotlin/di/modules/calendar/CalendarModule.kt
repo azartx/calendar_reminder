@@ -18,7 +18,7 @@ val calendarModule = module {
         scoped { CalendarItemMapper() }
 
         // presentation
-        scoped { CalendarViewModel(get(), get(), get() ,get()) }
+        scoped { CalendarViewModel(get(), get(), get(), get(), get()) }
         scoped { CalendarModelFactory(get(), get()) }
     }
 }

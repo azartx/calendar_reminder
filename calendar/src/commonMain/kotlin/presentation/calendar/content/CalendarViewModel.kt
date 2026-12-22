@@ -4,16 +4,27 @@ import appcalendar.model.AppCalendarModel
 import com.solo4.calendarreminder.calendar.data.repository.calendar.CalendarRepository
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.factory.CalendarModelFactory
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.mapper.CalendarItemMapper
+import com.solo4.calendarreminder.calendar.presentation.calendar.content.model.CalendarViewMode
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.model.HorizontalSwipeDirection
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.formatDateIdToDayMillis
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.getFormattedDateId
+import com.solo4.calendarreminder.calendar.utils.refreshHomeWidgets
 import com.solo4.core.calendar.CalendarWrapper
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.calendar.model.RepeatFrequency
+import com.solo4.core.calendar.recurrence.RecurrenceCalculator
 import com.solo4.core.mvi.decompose.ViewModel
+import com.solo4.domain.eventmanager.EventsNotificationManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+
+data class WeekDayAgenda(
+    val dayId: Long,
+    val weekdayNumber: Int,
+    val events: List<CalendarEvent>,
+)
 
 data class CalendarScreenState(
     val calendarModel: AppCalendarModel,
@@ -22,13 +33,16 @@ data class CalendarScreenState(
     val selectedDayPickerMillis: Long?,
     val hasEventsInMonth: Boolean = false,
     val slideNewMonthFromLeft: Boolean = false,
+    val viewMode: CalendarViewMode = CalendarViewMode.MONTH,
+    val weekDays: List<WeekDayAgenda> = emptyList(),
 )
 
 class CalendarViewModel(
     private val calendarRepository: CalendarRepository,
     private val calendarItemMapper: CalendarItemMapper,
     private val calendarFactory: CalendarModelFactory,
-    private val calendar: CalendarWrapper
+    private val calendar: CalendarWrapper,
+    private val eventsNotificationManager: EventsNotificationManager,
 ) : ViewModel() {
 
     private var calendarDate = calendar.yearOf(calendar.millisNow) to
@@ -36,8 +50,10 @@ class CalendarViewModel(
 
     private var selectedDayId: Long? = todayDayId()
     private var currentMonthEvents: List<CalendarEvent> = emptyList()
+    private var currentWeekEvents: List<CalendarEvent> = emptyList()
     private var observationJob: Job? = null
     private var slideNewMonthFromLeft: Boolean = false
+    private var viewMode: CalendarViewMode = CalendarViewMode.MONTH
 
     private val _screenState = MutableStateFlow(
         CalendarScreenState(
@@ -50,15 +66,34 @@ class CalendarViewModel(
     val screenState = _screenState.asStateFlow()
 
     fun loadScreenData() {
-        observeCurrentMonth()
+        if (viewMode == CalendarViewMode.WEEK) {
+            observeCurrentWeek(selectedDayId ?: todayDayId())
+        } else {
+            observeCurrentMonth()
+        }
+    }
+
+    fun onViewModeSelected(mode: CalendarViewMode) {
+        if (viewMode == mode) return
+        viewMode = mode
+        if (mode == CalendarViewMode.WEEK) {
+            val anchor = selectedDayId ?: todayDayId()
+            selectedDayId = anchor
+            setCalendarDateFromDayId(anchor)
+            observeCurrentWeek(anchor)
+        } else {
+            currentWeekEvents = emptyList()
+            observeCurrentMonth()
+        }
     }
 
     fun onDaySelected(dayId: Long) {
         selectedDayId = dayId
         val current = _screenState.value
+        val events = if (viewMode == CalendarViewMode.WEEK) currentWeekEvents else currentMonthEvents
         _screenState.value = current.copy(
             selectedDayId = dayId,
-            selectedDayEvents = eventsForDay(currentMonthEvents, dayId),
+            selectedDayEvents = eventsForDay(events, dayId),
             selectedDayPickerMillis = pickerMillisOf(dayId),
         )
     }
@@ -70,7 +105,11 @@ class CalendarViewModel(
         slideNewMonthFromLeft = isBeforeCurrentMonth(targetYear, targetMonth)
         calendarDate = targetYear to targetMonth
         selectedDayId = todayDayId()
-        observeCurrentMonth()
+        if (viewMode == CalendarViewMode.WEEK) {
+            observeCurrentWeek(selectedDayId ?: todayDayId())
+        } else {
+            observeCurrentMonth()
+        }
     }
 
     fun onDatePicked(datePickerUtcMillis: Long) {
@@ -82,10 +121,18 @@ class CalendarViewModel(
         slideNewMonthFromLeft = isBeforeCurrentMonth(year, month)
         calendarDate = year to month
         selectedDayId = dayId
-        observeCurrentMonth()
+        if (viewMode == CalendarViewMode.WEEK) {
+            observeCurrentWeek(dayId)
+        } else {
+            observeCurrentMonth()
+        }
     }
 
     fun onCalendarSwiped(swipeDirection: HorizontalSwipeDirection) {
+        if (viewMode == CalendarViewMode.WEEK) {
+            shiftWeek(forward = swipeDirection == HorizontalSwipeDirection.RIGHT)
+            return
+        }
         if (swipeDirection == HorizontalSwipeDirection.LEFT) {
             // Finger right -> left: go back; the new month slides in from the right.
             loadPreviousCalendar()
@@ -102,6 +149,10 @@ class CalendarViewModel(
     }
 
     fun onPreviousMonthClicked() {
+        if (viewMode == CalendarViewMode.WEEK) {
+            shiftWeek(forward = false)
+            return
+        }
         loadPreviousCalendar()
         slideNewMonthFromLeft = true
         clearSelectionForNonCurrentMonth()
@@ -109,10 +160,49 @@ class CalendarViewModel(
     }
 
     fun onNextMonthClicked() {
+        if (viewMode == CalendarViewMode.WEEK) {
+            shiftWeek(forward = true)
+            return
+        }
         loadNextCalendar()
         slideNewMonthFromLeft = false
         clearSelectionForNonCurrentMonth()
         observeCurrentMonth()
+    }
+
+    fun onMoveEventToDay(event: CalendarEvent, targetDayId: Long) {
+        if (event.repeatFrequency != RepeatFrequency.NONE) return
+        viewModelScope.launch {
+            val moved = calendarRepository.moveEventToDay(event, targetDayId)
+            eventsNotificationManager.rescheduleReminders(
+                moved,
+                if (moved.eventTimeMillis > 0L) moved.reminderOffsets else emptyList(),
+            )
+            refreshHomeWidgets()
+            selectedDayId = targetDayId
+            setCalendarDateFromDayId(targetDayId)
+            if (viewMode == CalendarViewMode.WEEK) {
+                observeCurrentWeek(targetDayId)
+            } else {
+                observeCurrentMonth()
+            }
+        }
+    }
+
+    private fun shiftWeek(forward: Boolean) {
+        val anchor = selectedDayId ?: todayDayId()
+        val anchorEpoch = RecurrenceCalculator.dayIdToEpochDay(anchor)
+        val newAnchor = RecurrenceCalculator.epochDayToDayId(
+            anchorEpoch + if (forward) 7L else -7L
+        )
+        selectedDayId = newAnchor
+        setCalendarDateFromDayId(newAnchor)
+        observeCurrentWeek(newAnchor)
+    }
+
+    private fun setCalendarDateFromDayId(dayId: Long) {
+        val dayStart = calendar.formatDateIdToDayMillis(dayId)
+        calendarDate = calendar.yearOf(dayStart) to calendar.monthOf(dayStart)
     }
 
     private fun clearSelectionForNonCurrentMonth() {
@@ -139,11 +229,13 @@ class CalendarViewModel(
                 selectedDayEvents = emptyList(),
                 selectedDayPickerMillis = selectedDayId?.let(::pickerMillisOf),
                 slideNewMonthFromLeft = slideNewMonthFromLeft,
+                viewMode = CalendarViewMode.MONTH,
             )
             return
         }
         observationJob = viewModelScope.launch {
             calendarRepository.observeMonthEvents(minDayId, maxDayId).collect { events ->
+                if (viewMode != CalendarViewMode.MONTH) return@collect
                 currentMonthEvents = events
                 val eventDayIds = events.map { it.dayMillis }.toSet()
                 val updatedModel = calendarItemMapper.updateEventVisibility(model) { dayId ->
@@ -157,9 +249,56 @@ class CalendarViewModel(
                     selectedDayPickerMillis = selectedDay?.let(::pickerMillisOf),
                     hasEventsInMonth = events.isNotEmpty(),
                     slideNewMonthFromLeft = slideNewMonthFromLeft,
+                    viewMode = CalendarViewMode.MONTH,
                 )
             }
         }
+    }
+
+    private fun observeCurrentWeek(anchorDayId: Long) {
+        observationJob?.cancel()
+        val baseModel = calendarFactory.createMonthModels(calendarDate.first, calendarDate.second)
+        val weekStartsOnSunday = baseModel.weekStartsOnSunday
+        val anchorEpoch = RecurrenceCalculator.dayIdToEpochDay(anchorDayId)
+        val anchorWeekday = weekdayNumber(anchorEpoch)
+        val offset = if (weekStartsOnSunday) {
+            anchorWeekday % 7L
+        } else {
+            anchorWeekday - 1L
+        }
+        val startEpoch = anchorEpoch - offset
+        val startDayId = RecurrenceCalculator.epochDayToDayId(startEpoch)
+        val endDayId = RecurrenceCalculator.epochDayToDayId(startEpoch + 6)
+        observationJob = viewModelScope.launch {
+            calendarRepository.observeMonthEvents(startDayId, endDayId).collect { events ->
+                if (viewMode != CalendarViewMode.WEEK) return@collect
+                currentWeekEvents = events
+                val weekDays = (0L..6L).map { dayOffset ->
+                    val epoch = startEpoch + dayOffset
+                    val dayId = RecurrenceCalculator.epochDayToDayId(epoch)
+                    WeekDayAgenda(
+                        dayId = dayId,
+                        weekdayNumber = weekdayNumber(epoch).toInt(),
+                        events = eventsForDay(events, dayId),
+                    )
+                }
+                val selectedDay = selectedDayId
+                _screenState.value = CalendarScreenState(
+                    calendarModel = baseModel,
+                    selectedDayId = selectedDay,
+                    selectedDayEvents = selectedDay?.let { eventsForDay(events, it) } ?: emptyList(),
+                    selectedDayPickerMillis = selectedDay?.let(::pickerMillisOf),
+                    hasEventsInMonth = events.isNotEmpty(),
+                    slideNewMonthFromLeft = slideNewMonthFromLeft,
+                    viewMode = CalendarViewMode.WEEK,
+                    weekDays = weekDays,
+                )
+            }
+        }
+    }
+
+    private fun weekdayNumber(epochDay: Long): Long {
+        return ((epochDay + 3L) % 7L + 7L) % 7L + 1L
     }
 
     private fun eventsForDay(events: List<CalendarEvent>, dayId: Long): List<CalendarEvent> {

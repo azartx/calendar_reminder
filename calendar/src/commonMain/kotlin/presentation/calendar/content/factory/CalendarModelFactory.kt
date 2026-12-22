@@ -17,8 +17,10 @@ class CalendarModelFactory(
     fun createMonthModels(year: Int, month: Int): AppCalendarModel {
         val yearMonth = YearMonth.create(year, month)
         val weekStartsOnSunday = settingsRepository.settings.value.weekStart == WeekStart.Sunday
+        val monthName = calendar.getDisplayMonthName(month)
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
         return AppCalendarModel(
-            modelFormattedDate = "${calendar.getDisplayMonthName(month)} $year",
+            modelFormattedDate = "$monthName $year",
             rows = getCalendarWeeks(yearMonth, weekStartsOnSunday),
             dayNow = calendar.dayOfMonthOf(calendar.millisNow),
             yearNow = calendar.yearOf(calendar.millisNow),

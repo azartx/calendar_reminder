@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -187,52 +188,52 @@ class RootComponent(
 
         CalendarReminderTheme(isDarkTheme = isDarkTheme) {
             key(appSettings.language) {
-            Surface(
-                modifier = modifier.fillMaxSize(),
-                color = androidx.compose.material3.MaterialTheme.colorScheme.background,
-            ) {
-                Scaffold(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding(),
-                contentWindowInsets = WindowInsets(0),
-                bottomBar = {
-                    if (showTabBar) {
-                        RootTabBar(
-                            selectedTab = currentTab,
-                            onTabSelected = ::selectTab,
-                        )
-                    }
-                },
-            ) { innerPadding ->
                 Surface(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .then(
-                            if (showTabBar) Modifier else Modifier.navigationBarsPadding()
-                        )
-                        .imePadding(),
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.background,
+                    modifier = modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
                 ) {
-                    when (currentTab) {
-                        RootTab.Calendar -> {
-                            Children(stack, Modifier.fillMaxSize()) {
-                                when (val child = it.instance) {
-                                    is CalendarComponent -> child.Content(Modifier.fillMaxSize())
-                                    is DayDetailsComponent -> child.Content(Modifier.fillMaxSize())
-                                    is EventDetailsComponent -> child.Content(Modifier.fillMaxSize())
-                                    is AddEventComponent -> child.Content(Modifier.fillMaxSize())
-                                    is SearchComponent -> child.Content(Modifier.fillMaxSize())
-                                    is SettingsComponent -> child.Content(Modifier.fillMaxSize())
+                    Scaffold(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .statusBarsPadding(),
+                        contentWindowInsets = WindowInsets(0),
+                        bottomBar = {
+                            if (showTabBar) {
+                                RootTabBar(
+                                    selectedTab = currentTab,
+                                    onTabSelected = ::selectTab,
+                                )
+                            }
+                        },
+                    ) { innerPadding ->
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(innerPadding)
+                                .then(
+                                    if (showTabBar) Modifier else Modifier.navigationBarsPadding()
+                                )
+                                .imePadding(),
+                            color = MaterialTheme.colorScheme.background,
+                        ) {
+                            when (currentTab) {
+                                RootTab.Calendar -> {
+                                    Children(stack, Modifier.fillMaxSize()) {
+                                        when (val child = it.instance) {
+                                            is CalendarComponent -> child.Content(Modifier.fillMaxSize())
+                                            is DayDetailsComponent -> child.Content(Modifier.fillMaxSize())
+                                            is EventDetailsComponent -> child.Content(Modifier.fillMaxSize())
+                                            is AddEventComponent -> child.Content(Modifier.fillMaxSize())
+                                            is SearchComponent -> child.Content(Modifier.fillMaxSize())
+                                            is SettingsComponent -> child.Content(Modifier.fillMaxSize())
+                                        }
+                                    }
                                 }
+                                RootTab.Notes -> notesComponent.Content(Modifier.fillMaxSize())
                             }
                         }
-                        RootTab.Notes -> notesComponent.Content(Modifier.fillMaxSize())
                     }
                 }
-            }
-            }
             }
         }
     }

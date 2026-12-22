@@ -180,7 +180,7 @@ fun NoteDetailsScreen(
             Text(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 text = screenState.formattedDate,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Right,
@@ -195,7 +195,7 @@ fun NoteDetailsScreen(
                         role = Role.Switch,
                         onValueChange = onCompletedChanged,
                     )
-                    .padding(horizontal = 20.dp, vertical = 4.dp),
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -211,7 +211,7 @@ fun NoteDetailsScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val pinnedDayId = note.dayId
@@ -244,7 +244,7 @@ fun NoteDetailsScreen(
             if (screenState.isEditMode) {
                 TextField(
                     modifier = Modifier
-                        .padding(horizontal = 20.dp)
+                        .padding(horizontal = 16.dp)
                         .padding(bottom = 16.dp)
                         .weight(1f)
                         .fillMaxWidth(),
@@ -257,7 +257,7 @@ fun NoteDetailsScreen(
                 if (hasChecklist) {
                     Column(
                         modifier = Modifier
-                            .padding(horizontal = 20.dp)
+                            .padding(horizontal = 16.dp)
                             .padding(bottom = 16.dp)
                             .weight(1f)
                             .fillMaxWidth()
@@ -308,7 +308,7 @@ fun NoteDetailsScreen(
                 } else {
                     Text(
                         modifier = Modifier
-                            .padding(horizontal = 20.dp)
+                            .padding(horizontal = 16.dp)
                             .padding(bottom = 16.dp)
                             .weight(1f)
                             .fillMaxWidth()

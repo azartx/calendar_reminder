@@ -32,8 +32,8 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -42,8 +42,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
@@ -76,6 +79,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_undo
 import com.solo4.calendarreminder.shared.calendar.generated.resources.search_clear_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.tab_notes
 import com.solo4.core.uicomponents.Dialog
+import com.solo4.core.uicomponents.EmptyState
 import com.solo4.core.uicomponents.Toolbar
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.painterResource
@@ -135,7 +139,7 @@ fun NotesScreen(
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             Toolbar(title = stringResource(Res.string.tab_notes))
-            TabRow(
+            PrimaryTabRow(
                 selectedTabIndex = if (screenState.selectedTab == NotesTab.Entries) 0 else 1,
             ) {
                 Tab(
@@ -346,18 +350,22 @@ private fun HistoryList(
             }
         }
         historyItems.isEmpty() -> {
-            Text(
-                modifier = modifier.padding(24.dp),
-                text = stringResource(Res.string.notes_history_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            EmptyState(
+                message = stringResource(Res.string.notes_history_empty),
+                modifier = modifier,
             )
         }
         else -> {
             LazyColumn(
                 modifier = modifier.clipToBounds(),
                 state = listState,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 4.dp,
+                    bottom = 16.dp,
+                ),
             ) {
                 items(
                     items = historyItems,
@@ -373,7 +381,7 @@ private fun HistoryList(
                             Text(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    .padding(horizontal = 4.dp, vertical = 8.dp),
                                 text = item.label,
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -415,48 +423,56 @@ private fun HistoryEntryRow(
     onCompletedToggle: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val shape = RoundedCornerShape(16.dp)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Text(
-            modifier = Modifier.weight(1f),
-            text = entry.title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (entry.isCompleted) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            textDecoration = if (entry.isCompleted) TextDecoration.LineThrough else null,
-        )
-        IconButton(onClick = onCompletedToggle) {
-            Icon(
-                imageVector = if (entry.isCompleted) {
-                    Icons.Filled.CheckCircle
-                } else {
-                    Icons.Filled.RadioButtonUnchecked
-                },
-                contentDescription = stringResource(
-                    if (entry.isCompleted) Res.string.notes_mark_uncompleted
-                    else Res.string.notes_mark_completed
-                ),
-                tint = if (entry.isCompleted) {
-                    MaterialTheme.colorScheme.primary
-                } else {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = entry.title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (entry.isCompleted) {
                     MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurface
                 },
+                textDecoration = if (entry.isCompleted) TextDecoration.LineThrough else null,
             )
-        }
-        IconButton(onClick = onDeleteClick) {
-            Icon(
-                painter = painterResource(Res.drawable.ic_delete),
-                contentDescription = stringResource(Res.string.notes_delete_content_desc),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            IconButton(onClick = onCompletedToggle) {
+                Icon(
+                    imageVector = if (entry.isCompleted) {
+                        Icons.Filled.CheckCircle
+                    } else {
+                        Icons.Filled.RadioButtonUnchecked
+                    },
+                    contentDescription = stringResource(
+                        if (entry.isCompleted) Res.string.notes_mark_uncompleted
+                        else Res.string.notes_mark_completed
+                    ),
+                    tint = if (entry.isCompleted) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
+            IconButton(onClick = onDeleteClick) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_delete),
+                    contentDescription = stringResource(Res.string.notes_delete_content_desc),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

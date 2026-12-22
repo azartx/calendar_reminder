@@ -1,9 +1,9 @@
 package com.solo4.core.uicomponents
 
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
@@ -21,29 +21,21 @@ fun Dialog(
         AlertDialog(
             onDismissRequest = onDismissClicked,
             modifier = Modifier,
-            icon = {},
             title = {
-                Text(
-                    text = title
-                )
+                Text(text = title)
             },
             text = {
-                Text(
-                    text = description
-                )
+                if (description.isNotEmpty()) {
+                    Text(text = description)
+                }
             },
-            shape = AlertDialogDefaults.shape,
             confirmButton = {
-                Button(
-                    onClick = onConfirmClicked
-                ) {
+                Button(onClick = onConfirmClicked) {
                     Text(text = confirmText)
                 }
             },
             dismissButton = {
-                Button(
-                    onClick = onDismissClicked
-                ) {
+                TextButton(onClick = onDismissClicked) {
                     Text(text = dismissText)
                 }
             },

@@ -92,78 +92,80 @@ fun EventDetailsScreen(
     )
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-        Toolbar(
-            title = event.title,
-            onBackPressed = onBackPressed,
-            backContentDescription = stringResource(Res.string.action_back),
-            actions = {
-                IconButton(onClick = onSaveTemplateClick) {
-                    Icon(
-                        imageVector = Icons.Default.BookmarkAdd,
-                        contentDescription = stringResource(Res.string.event_details_save_template_content_desc)
-                    )
+            Toolbar(
+                title = event.title,
+                onBackPressed = onBackPressed,
+                backContentDescription = stringResource(Res.string.action_back),
+                actions = {
+                    IconButton(onClick = onSaveTemplateClick) {
+                        Icon(
+                            imageVector = Icons.Default.BookmarkAdd,
+                            contentDescription = stringResource(Res.string.event_details_save_template_content_desc)
+                        )
+                    }
+                    IconButton(onClick = { shareText(event.toShareText()) }) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = stringResource(Res.string.event_details_share_content_desc)
+                        )
+                    }
+                    IconButton(onClick = onDuplicateClick) {
+                        Icon(
+                            imageVector = Icons.Default.ContentCopy,
+                            contentDescription = stringResource(Res.string.event_details_duplicate_content_desc)
+                        )
+                    }
+                    IconButton(onClick = { isDialogVisible = true }) {
+                        Icon(
+                            painterResource(Res.drawable.ic_delete),
+                            contentDescription = stringResource(Res.string.event_details_remove_content_desc)
+                        )
+                    }
+                    IconButton(onClick = onEditClick) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = stringResource(Res.string.event_details_edit_content_desc)
+                        )
+                    }
                 }
-                IconButton(onClick = { shareText(event.toShareText()) }) {
-                    Icon(
-                        imageVector = Icons.Default.Share,
-                        contentDescription = stringResource(Res.string.event_details_share_content_desc)
-                    )
-                }
-                IconButton(onClick = onDuplicateClick) {
-                    Icon(
-                        imageVector = Icons.Default.ContentCopy,
-                        contentDescription = stringResource(Res.string.event_details_duplicate_content_desc)
-                    )
-                }
-                IconButton(onClick = { isDialogVisible = true }) {
-                    Icon(
-                        painterResource(Res.drawable.ic_delete),
-                        contentDescription = stringResource(Res.string.event_details_remove_content_desc)
-                    )
-                }
-                IconButton(onClick = onEditClick) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = stringResource(Res.string.event_details_edit_content_desc)
-                    )
-                }
-            }
-        )
-        Text(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .padding(top = 12.dp)
-                .fillMaxWidth(),
-            text = if (event.eventTimeMillis == 0L) {
-                event.dayMillis.dayIdToDisplayDate()
-            } else {
-                event.eventTimeMillis.toDateByPattern("dd.MM.yyyy HH:mm")
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.End
-        )
-        val reminderLabel = event.reminderLabel()
-        if (reminderLabel != null) {
-            Text(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 4.dp)
-                    .fillMaxWidth(),
-                text = reminderLabel,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.End
             )
-        }
-        MarkdownText(
-            markdown = event.description,
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .padding(top = 12.dp)
-                .weight(1f)
-                .fillMaxWidth(),
-        )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = if (event.eventTimeMillis == 0L) {
+                        event.dayMillis.dayIdToDisplayDate()
+                    } else {
+                        event.eventTimeMillis.toDateByPattern("dd.MM.yyyy HH:mm")
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.End
+                )
+                val reminderLabel = event.reminderLabel()
+                if (reminderLabel != null) {
+                    Text(
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .fillMaxWidth(),
+                        text = reminderLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.End
+                    )
+                }
+                MarkdownText(
+                    markdown = event.description,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .weight(1f)
+                        .fillMaxWidth(),
+                )
+            }
         }
         SnackbarHost(
             hostState = snackbarHostState,

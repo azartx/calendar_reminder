@@ -6,6 +6,7 @@ import com.solo4.calendarreminder.data.database.dao.SettingsDao
 import com.solo4.calendarreminder.data.database.entity.SettingEntity
 import com.solo4.core.calendar.JvmCalendar
 import kotlinx.coroutines.runBlocking
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -51,6 +52,21 @@ class CalendarModelFactoryTest {
         val lastRow = model.rows.last().rowItems
         assertEquals(listOf(27, 28, 29, 30, 31, 1, 2), lastRow.map { it.day })
         assertEquals(1, lastRow.last().month)
+    }
+
+    @Test
+    fun monthNameIsCapitalizedInRussian() = runBlocking {
+        val originalLocale = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ru-RU"))
+            val factory = CalendarModelFactory(calendar, SettingsRepository(FakeSettingsDao()))
+
+            val model = factory.createMonthModels(2026, 12)
+
+            assertEquals("Декабрь 2026", model.modelFormattedDate)
+        } finally {
+            Locale.setDefault(originalLocale)
+        }
     }
 
     private class FakeSettingsDao : SettingsDao {

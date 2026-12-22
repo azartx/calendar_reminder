@@ -254,19 +254,16 @@ fun SettingsScreen(
 
                 SectionTitle(text = stringResource(Res.string.settings_data))
                 TextButton(
-                    modifier = Modifier.padding(horizontal = 4.dp),
                     onClick = onExportData,
                 ) {
                     Text(text = stringResource(Res.string.settings_export_data))
                 }
                 TextButton(
-                    modifier = Modifier.padding(horizontal = 4.dp),
                     onClick = { showImportDialog = true },
                 ) {
                     Text(text = stringResource(Res.string.settings_import_data))
                 }
                 TextButton(
-                    modifier = Modifier.padding(horizontal = 4.dp),
                     onClick = { showClearDataDialog = true },
                 ) {
                     Text(
@@ -279,7 +276,7 @@ fun SettingsScreen(
 
                 SectionTitle(text = stringResource(Res.string.settings_about))
                 Text(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(vertical = 8.dp),
                     text = stringResource(Res.string.settings_version),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -310,7 +307,7 @@ private fun reminderLabel(millis: Millis): String {
 private fun SectionTitle(text: String) {
     Text(
         modifier = Modifier
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(vertical = 8.dp)
             .semantics { heading() },
         text = text,
         style = MaterialTheme.typography.titleSmall,
@@ -327,7 +324,8 @@ private fun PermissionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .defaultMinSize(minHeight = 48.dp)
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -370,7 +368,7 @@ private fun SettingsRadioRow(
                 role = Role.RadioButton,
                 onClick = onClick,
             )
-            .padding(horizontal = 4.dp, vertical = 2.dp),
+            .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(

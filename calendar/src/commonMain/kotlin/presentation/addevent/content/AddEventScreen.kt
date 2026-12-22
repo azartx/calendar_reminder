@@ -159,7 +159,7 @@ fun AddEventScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
             if (templates.isNotEmpty()) {
                 Text(

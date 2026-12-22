@@ -45,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -80,6 +81,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.week_day_t
 import com.solo4.calendarreminder.shared.calendar.generated.resources.week_day_tuesday
 import com.solo4.calendarreminder.shared.calendar.generated.resources.week_day_wednesday
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.uicomponents.EmptyState
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -264,17 +266,10 @@ private fun AgendaSection(
     val selectedDayId = screenState.selectedDayId
     Column(modifier = modifier.clipToBounds()) {
         if (selectedDayId == null) {
-            Box(
+            EmptyState(
+                message = stringResource(Res.string.calendar_select_day_hint),
                 modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(Res.string.calendar_select_day_hint),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            )
             return@Column
         }
         Row(
@@ -291,32 +286,24 @@ private fun AgendaSection(
             }
         }
         if (screenState.selectedDayEvents.isEmpty()) {
-            Box(
+            val model = screenState.calendarModel
+            val isCurrentMonth = model.year == model.yearNow && model.month == model.monthNow
+            EmptyState(
+                message = if (isCurrentMonth && !screenState.hasEventsInMonth) {
+                    stringResource(Res.string.calendar_onboarding_hint)
+                } else {
+                    stringResource(Res.string.day_details_no_events)
+                },
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                val model = screenState.calendarModel
-                val isCurrentMonth = model.year == model.yearNow && model.month == model.monthNow
-                Text(
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                    text = if (isCurrentMonth && !screenState.hasEventsInMonth) {
-                        stringResource(Res.string.calendar_onboarding_hint)
-                    } else {
-                        stringResource(Res.string.day_details_no_events)
-                    },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            )
         } else {
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(screenState.selectedDayEvents, key = { it.eventId }) { event ->
                     AgendaEventRow(
@@ -334,16 +321,18 @@ private fun AgendaEventRow(
     event: CalendarEvent,
     onClick: () -> Unit,
 ) {
+    val shape = RoundedCornerShape(16.dp)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
+            .clip(shape)
             .clickable(role = Role.Button, onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val timeLabel = if (event.eventTimeMillis == 0L) {

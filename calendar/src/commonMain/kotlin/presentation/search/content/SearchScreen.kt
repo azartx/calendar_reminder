@@ -24,8 +24,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.data.model.NotesHistory
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.dayIdToDisplayDate
@@ -40,6 +40,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.search_not
 import com.solo4.calendarreminder.shared.calendar.generated.resources.search_placeholder
 import com.solo4.calendarreminder.shared.calendar.generated.resources.search_title
 import com.solo4.core.calendar.model.CalendarEvent
+import com.solo4.core.uicomponents.EmptyState
 import com.solo4.core.uicomponents.Toolbar
 import org.jetbrains.compose.resources.stringResource
 
@@ -85,7 +86,12 @@ fun SearchScreen(
         )
         when {
             screenState.query.isBlank() -> {
-                CenteredMessage(stringResource(Res.string.search_hint))
+                CenteredMessage(
+                    text = stringResource(Res.string.search_hint),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                )
             }
             screenState.isSearching && screenState.events.isEmpty() && screenState.notes.isEmpty() -> {
                 Box(
@@ -98,7 +104,12 @@ fun SearchScreen(
                 }
             }
             screenState.events.isEmpty() && screenState.notes.isEmpty() -> {
-                CenteredMessage(stringResource(Res.string.search_empty))
+                CenteredMessage(
+                    text = stringResource(Res.string.search_empty),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                )
             }
             else -> {
                 LazyColumn(
@@ -140,20 +151,14 @@ fun SearchScreen(
 }
 
 @Composable
-private fun CenteredMessage(text: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = text,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-        )
-    }
+private fun CenteredMessage(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    EmptyState(
+        message = text,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -171,14 +176,16 @@ private fun SearchEventRow(
     event: CalendarEvent,
     onClick: () -> Unit,
 ) {
+    val shape = RoundedCornerShape(16.dp)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(shape)
             .clickable(role = Role.Button, onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             val dateText = if (event.eventTimeMillis == 0L) {
                 event.dayMillis.dayIdToDisplayDate()
             } else {
@@ -213,14 +220,16 @@ private fun SearchNoteRow(
     note: NotesHistory,
     onClick: () -> Unit,
 ) {
+    val shape = RoundedCornerShape(16.dp)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(shape)
             .clickable(role = Role.Button, onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(
                 text = note.createdAtMillis.toDateByPattern("dd.MM.yyyy HH:mm"),
                 style = MaterialTheme.typography.labelMedium,

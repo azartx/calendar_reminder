@@ -49,6 +49,7 @@
     <string name="event_details_remove_dialog_title">Remove the event</string>
     <string name="event_details_remove_dialog_description">Are you sure you want to remove the event \"%1$s\"?</string>
     <string name="event_details_remove_content_desc">Remove event</string>
+    <string name="event_details_share_content_desc">Share event</string>
     <string name="event_details_duplicate_content_desc">Duplicate event</string>
     <string name="event_details_edit_content_desc">Edit event</string>
     <string name="event_details_apply_content_desc">Apply changes</string>
@@ -84,6 +85,17 @@
     <string name="settings_week_monday">Monday</string>
     <string name="settings_week_sunday">Sunday</string>
     <string name="settings_default_reminder">Default reminder</string>
+    <string name="settings_permissions">Permissions</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_exact_alarm">Exact reminders</string>
+    <string name="settings_granted">Granted</string>
+    <string name="settings_not_granted">Not granted</string>
+    <string name="settings_allow">Allow</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_clear_data">Clear all events and notes</string>
+    <string name="settings_clear_data_dialog_title">Clear all data?</string>
+    <string name="settings_clear_data_dialog_description">All events, notes and reminders will be deleted. This cannot be undone.</string>
+    <string name="settings_data_cleared">All data cleared</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Calendar Reminder 1.0</string>
 </resources>

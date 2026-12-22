@@ -55,4 +55,10 @@ interface NotesDao {
 
     @Query("DELETE FROM notes_history_table WHERE id = :id")
     suspend fun deleteHistory(id: Long)
+
+    @Query("DELETE FROM notes_history_table")
+    suspend fun clearHistory()
+
+    @Query("DELETE FROM notes_draft_table")
+    suspend fun clearDraft()
 }

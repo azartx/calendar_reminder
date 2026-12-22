@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.dayIdToDisplayDate
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
+import com.solo4.calendarreminder.calendar.utils.shareText
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
@@ -29,6 +31,7 @@ import com.solo4.calendarreminder.shared.calendar.generated.resources.event_deta
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_remove_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_remove_dialog_description
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_remove_dialog_title
+import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_share_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
 import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_at_time
 import com.solo4.calendarreminder.shared.calendar.generated.resources.reminder_before_days
@@ -70,6 +73,12 @@ fun EventDetailsScreen(
             title = event.title,
             onBackPressed = onBackPressed,
             actions = {
+                IconButton(onClick = { shareText(event.toShareText()) }) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = stringResource(Res.string.event_details_share_content_desc)
+                    )
+                }
                 IconButton(onClick = onDuplicateClick) {
                     Icon(
                         imageVector = Icons.Default.ContentCopy,
@@ -125,6 +134,25 @@ fun EventDetailsScreen(
                 .weight(1f)
                 .fillMaxWidth(),
         )
+    }
+}
+
+private fun CalendarEvent.toShareText(): String {
+    val dateText = if (eventTimeMillis == 0L) {
+        dayMillis.dayIdToDisplayDate()
+    } else {
+        eventTimeMillis.toDateByPattern("dd.MM.yyyy HH:mm")
+    }
+    return buildString {
+        append(title)
+        if (dateText.isNotBlank()) {
+            append('\n')
+            append(dateText)
+        }
+        if (description.isNotBlank()) {
+            append("\n\n")
+            append(description)
+        }
     }
 }
 

@@ -61,6 +61,12 @@ interface EventsDao {
     @Query("DELETE FROM events_table WHERE id = :eventId")
     suspend fun removeEventById(eventId: Int)
 
+    @Query("DELETE FROM events_table")
+    suspend fun clearEvents()
+
+    @Query("DELETE FROM days_table")
+    suspend fun clearDays()
+
     @Transaction
     suspend fun setDayEvent(dayEvent: DayEventRelation) {
         if (!isDayExists(dayEvent.day.yearMonthDaySum)) {

@@ -49,6 +49,7 @@
     <string name="event_details_remove_dialog_title">Удалить событие</string>
     <string name="event_details_remove_dialog_description">Удалить событие «%1$s»?</string>
     <string name="event_details_remove_content_desc">Удалить событие</string>
+    <string name="event_details_share_content_desc">Поделиться событием</string>
     <string name="event_details_duplicate_content_desc">Дублировать событие</string>
     <string name="event_details_edit_content_desc">Редактировать событие</string>
     <string name="event_details_apply_content_desc">Сохранить изменения</string>
@@ -84,6 +85,17 @@
     <string name="settings_week_monday">Понедельник</string>
     <string name="settings_week_sunday">Воскресенье</string>
     <string name="settings_default_reminder">Напоминание по умолчанию</string>
+    <string name="settings_permissions">Разрешения</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_exact_alarm">Точные напоминания</string>
+    <string name="settings_granted">Разрешено</string>
+    <string name="settings_not_granted">Не разрешено</string>
+    <string name="settings_allow">Разрешить</string>
+    <string name="settings_data">Данные</string>
+    <string name="settings_clear_data">Очистить все события и заметки</string>
+    <string name="settings_clear_data_dialog_title">Очистить все данные?</string>
+    <string name="settings_clear_data_dialog_description">Все события, заметки и напоминания будут удалены. Это действие нельзя отменить.</string>
+    <string name="settings_data_cleared">Все данные удалены</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_version">Calendar Reminder 1.0</string>
 </resources>

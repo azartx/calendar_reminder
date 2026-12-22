@@ -44,7 +44,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 
@@ -104,9 +103,8 @@ class RootComponent(
     fun openEvent(eventId: Int) {
         if (eventId <= 0) return
         scope.launch {
-            val event = withContext(Dispatchers.IO) {
-                eventsDao.getEventById(eventId)?.let(eventMapper::mapToCalendarEvent)
-            } ?: return@launch
+            val event = eventsDao.getEventById(eventId)?.let(eventMapper::mapToCalendarEvent)
+                ?: return@launch
             selectTab(RootTab.Calendar)
             navigation.push(NavTarget.EventDetailsScreen(event))
         }

@@ -24,6 +24,7 @@ import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.d
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
 import com.solo4.calendarreminder.calendar.utils.shareText
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
+import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
 import com.solo4.calendarreminder.shared.calendar.generated.resources.event_details_duplicate_content_desc
@@ -72,6 +73,7 @@ fun EventDetailsScreen(
         Toolbar(
             title = event.title,
             onBackPressed = onBackPressed,
+            backContentDescription = stringResource(Res.string.action_back),
             actions = {
                 IconButton(onClick = { shareText(event.toShareText()) }) {
                     Icon(

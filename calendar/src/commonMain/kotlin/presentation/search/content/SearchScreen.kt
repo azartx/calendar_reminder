@@ -30,6 +30,7 @@ import com.solo4.calendarreminder.calendar.data.model.NotesHistory
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.dayIdToDisplayDate
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
+import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
 import com.solo4.calendarreminder.shared.calendar.generated.resources.search_clear_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.search_empty
 import com.solo4.calendarreminder.shared.calendar.generated.resources.search_events
@@ -54,6 +55,7 @@ fun SearchScreen(
         Toolbar(
             title = stringResource(Res.string.search_title),
             onBackPressed = onBackPressed,
+            backContentDescription = stringResource(Res.string.action_back),
         )
         OutlinedTextField(
             modifier = Modifier

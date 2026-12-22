@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.presentation.notes.details.checklistItemAt
 import com.solo4.calendarreminder.calendar.presentation.notes.details.state.NoteDetailsScreenState
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
+import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
 import com.solo4.calendarreminder.shared.calendar.generated.resources.ic_delete
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_create_event_content_desc
 import com.solo4.calendarreminder.shared.calendar.generated.resources.notes_delete_dialog_description
@@ -75,6 +76,7 @@ fun NoteDetailsScreen(
         Toolbar(
             title = note?.title.orEmpty(),
             onBackPressed = onBackPressed,
+            backContentDescription = stringResource(Res.string.action_back),
             actions = {
                 IconButton(
                     onClick = {

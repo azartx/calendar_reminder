@@ -15,6 +15,8 @@
     <string name="calendar_open_day">Open day</string>
     <string name="calendar_select_day_hint">Select a day to see its events</string>
     <string name="calendar_search_content_desc">Search</string>
+    <string name="calendar_day_content_desc">%1$s</string>
+    <string name="calendar_day_with_events_content_desc">%1$s, has events</string>
 
     <string name="search_title">Search</string>
     <string name="search_placeholder">Search events and notes</string>
@@ -30,6 +32,7 @@
     <string name="action_ok">OK</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_delete">Delete</string>
+    <string name="action_back">Back</string>
 
     <string name="day_details_remove_dialog_title">Remove the event</string>
     <string name="day_details_remove_dialog_description">Are you sure you want to remove the event?</string>

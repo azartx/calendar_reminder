@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventErrorState
 import com.solo4.calendarreminder.calendar.presentation.addevent.content.state.AddEventScreenState
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
+import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
 import com.solo4.calendarreminder.shared.calendar.generated.resources.add_event_description_placeholder
@@ -90,7 +91,8 @@ fun AddEventScreen(
             title = stringResource(
                 if (isEditMode) Res.string.edit_event_title else Res.string.add_event_title
             ),
-            onBackPressed = onBackPressed
+            onBackPressed = onBackPressed,
+            backContentDescription = stringResource(Res.string.action_back),
         )
         if (screenState.isDatePickerVisible) {
             DatePickerDialog(

@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 fun Toolbar(
     title: String,
     onBackPressed: (() -> Unit)? = null,
+    backContentDescription: String = "Back",
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     TopAppBar(
@@ -36,7 +37,7 @@ fun Toolbar(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
+                        contentDescription = backContentDescription
                     )
                 }
             }

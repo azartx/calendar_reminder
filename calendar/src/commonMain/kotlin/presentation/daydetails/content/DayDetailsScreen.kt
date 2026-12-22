@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.toDateByPattern
 import com.solo4.calendarreminder.calendar.presentation.daydetails.content.state.DayDetailsScreenState
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
+import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
 import com.solo4.calendarreminder.shared.calendar.generated.resources.day_details_all_day
@@ -110,7 +111,8 @@ fun DayDetailsScreen(
         ) {
             Toolbar(
                 title = currentDate,
-                onBackPressed = onBackPressed
+                onBackPressed = onBackPressed,
+                backContentDescription = stringResource(Res.string.action_back),
             )
 
             if (screenState is DayDetailsScreenState.Loading) {

@@ -32,7 +32,8 @@ class DayDetailsViewModel(
     val deletedEvent = _deletedEvent.asStateFlow()
 
     val currentDate = calendar.formatDateIdToDayMillis(dayId)
-        .toDateByPattern(DATE_PATTERN)
+        .toDateByPattern("EEEE, $DATE_PATTERN")
+        .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
 
     private var observeJob: Job? = null
 

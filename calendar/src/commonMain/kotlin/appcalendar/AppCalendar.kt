@@ -22,6 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -29,6 +35,11 @@ import appcalendar.model.AppCalendarItemModel
 import appcalendar.model.AppCalendarModel
 import com.solo4.calendarreminder.calendar.appcalendar.model.WeekDayNames
 import com.solo4.calendarreminder.calendar.presentation.calendar.content.model.HorizontalSwipeDirection
+import com.solo4.calendarreminder.calendar.presentation.calendar.content.utils.dayIdToDisplayDate
+import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
+import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_day_content_desc
+import com.solo4.calendarreminder.shared.calendar.generated.resources.calendar_day_with_events_content_desc
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AppCalendar(
@@ -92,16 +103,28 @@ private fun CalendarDayCell(
         rowItem.month == model.monthNow &&
         rowItem.day == model.dayNow
     val isCurrentMonth = rowItem.year == model.year && rowItem.month == model.month
+    val dateText = rowItem.dayId.dayIdToDisplayDate()
+    val description = if (rowItem.hasEvents) {
+        stringResource(Res.string.calendar_day_with_events_content_desc, dateText)
+    } else {
+        stringResource(Res.string.calendar_day_content_desc, dateText)
+    }
 
     Box(
-        modifier = modifier.defaultMinSize(48.dp),
+        modifier = modifier
+            .defaultMinSize(48.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = description
+                role = Role.Button
+                selected = isSelected
+            }
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Canvas(
             modifier = Modifier
                 .padding(4.dp)
                 .size(44.dp)
-                .clickable(onClick = onClick)
         ) {
             when {
                 isSelected && isToday -> drawRoundRect(
@@ -119,7 +142,9 @@ private fun CalendarDayCell(
             }
         }
         Text(
-            modifier = Modifier.align(Alignment.Center),
+            modifier = Modifier
+                .align(Alignment.Center)
+                .clearAndSetSemantics {},
             maxLines = 1,
             text = rowItem.day.toString(),
             textAlign = TextAlign.Center,

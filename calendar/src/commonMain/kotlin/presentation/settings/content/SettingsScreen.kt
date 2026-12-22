@@ -30,6 +30,7 @@ import com.solo4.calendarreminder.calendar.data.repository.settings.AppSettings
 import com.solo4.calendarreminder.calendar.data.repository.settings.ThemeMode
 import com.solo4.calendarreminder.calendar.data.repository.settings.WeekStart
 import com.solo4.calendarreminder.shared.calendar.generated.resources.Res
+import com.solo4.calendarreminder.shared.calendar.generated.resources.action_back
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_cancel
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_delete
 import com.solo4.calendarreminder.shared.calendar.generated.resources.action_ok
@@ -160,6 +161,7 @@ fun SettingsScreen(
             Toolbar(
                 title = stringResource(Res.string.settings_title),
                 onBackPressed = onBackPressed,
+                backContentDescription = stringResource(Res.string.action_back),
             )
             Column(
                 modifier = Modifier

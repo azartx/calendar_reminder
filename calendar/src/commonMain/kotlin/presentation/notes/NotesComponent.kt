@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.decompose.DelicateDecomposeApi
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
@@ -30,6 +31,7 @@ class NotesComponent(
             childFactory = ::childFactory,
         )
 
+    @OptIn(DelicateDecomposeApi::class)
     fun openDetails(historyId: Long) {
         navigation.push(NotesNavTarget.Details(historyId))
     }
